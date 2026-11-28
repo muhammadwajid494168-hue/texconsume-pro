@@ -1,6 +1,6 @@
 /* TexConsume Pro ERP - offline service worker.
    Change VERSION whenever you upload a new index.html so users get the update. */
-const VERSION = 'texconsume-pro-v1';
+const VERSION = 'texconsume-pro-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
