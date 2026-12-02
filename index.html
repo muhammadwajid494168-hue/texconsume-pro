@@ -1311,6 +1311,198 @@ async function dbBulk(store,list,op,onProgress){
   }
   return ok;
 }
+/* =====================================================================
+   CLOUD SYNC  (users + inventory)
+   Every PC / browser keeps a local copy (works offline) and syncs it with ONE shared Google Sheet through the
+   Apps Script web app. Fill CLOUD_URL (the Web app URL). While CLOUD_URL is empty the app works exactly as before.
+   ===================================================================== */
+const CLOUD_URL='https://script.google.com/macros/s/AKfycbyerx_pmMmwhedhXA6hY74avACOoeLNJNrSb6p6vGUv419-1JcCAvfMA-IrEud2FpU-/exec';
+const CLOUD_KEY='tc-0a536b30217cbfecdbc014e7';   /* must match SECRET in the Apps Script */
+const CLOUD_STORES=['users','inv'];
+const CLOUD={on:!!(String(CLOUD_URL).trim()&&String(CLOUD_KEY).trim()),q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
+const cloudKey=(c,id)=>c+'|'+id;
+const _dbPut0=dbPut,_dbDel0=dbDel,_dbPutMany0=dbPutMany,_dbClear0=dbClear,_dbDelFast0=dbDelFast,_dbBulk0=dbBulk,_dbAll0=dbAll;
+let _cloudPT=null,_cloudFT=null;
+function cloudEnq(c,id,val){
+  if(!CLOUD.on||CLOUD_STORES.indexOf(c)<0||id==null)return;
+  CLOUD.q.set(cloudKey(c,id),{c:c,id:String(id),d:val?0:1,j:val?JSON.stringify(val):''});
+  clearTimeout(_cloudPT);_cloudPT=setTimeout(cloudPersist,400);
+  clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,1500);
+  cloudChip();
+}
+function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
+/* every local write to a synced store is also queued for the cloud */
+dbPut=function(store,val){if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);return _dbPut0(store,val);};
+dbDel=function(store,key){if(CLOUD.on)cloudEnq(store,key,null);return _dbDel0(store,key);};
+dbPutMany=function(store,list){if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
+dbBulk=function(store,list,op,prog){
+  if(CLOUD.on&&list)list.forEach(v=>{if(op==='put'){if(v&&v.id!=null)cloudEnq(store,v.id,v);}else if(typeof v==='string')cloudEnq(store,v,null);});
+  return _dbBulk0(store,list,op,prog);
+};
+dbDelFast=function(store,ids,prog){if(CLOUD.on&&ids)ids.forEach(id=>{if(typeof id==='string')cloudEnq(store,id,null);});return _dbDelFast0(store,ids,prog);};
+dbClear=async function(store){
+  if(CLOUD.on&&CLOUD_STORES.indexOf(store)>=0){const rows=await _dbAll0(store);rows.forEach(r=>cloudEnq(store,r.id,null));}
+  return _dbClear0(store);
+};
+async function cloudCall(body){
+  const ac=typeof AbortController!=='undefined'?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),25000):0;
+  try{
+    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:CLOUD_KEY},body)),signal:ac?ac.signal:undefined});
+    const tx=await r.text();let j;
+    try{j=JSON.parse(tx);}catch(e){throw new Error('Cloud gave an unexpected reply — in Apps Script deploy the web app with "Who has access: Anyone".');}
+    if(!j||!j.ok)throw new Error((j&&j.error)||'Cloud error');
+    return j;
+  }catch(e){throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
+  finally{if(t)clearTimeout(t);}
+}
+/* send queued changes (300 per call) */
+async function cloudFlush(){
+  if(!CLOUD.on||CLOUD.flushing||!CLOUD.q.size)return;
+  CLOUD.flushing=true;
+  try{
+    while(CLOUD.q.size){
+      const batch=Array.from(CLOUD.q.values()).slice(0,300);
+      await cloudCall({op:'push',recs:batch});
+      batch.forEach(x=>{const k=cloudKey(x.c,x.id);if(CLOUD.q.get(k)===x){CLOUD.q.delete(k);CLOUD.echo.set(k,x.j);}});
+      cloudPersist();cloudChip();
+    }
+    CLOUD.err='';
+  }catch(e){CLOUD.err=String(e.message||e);clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,15000);}
+  finally{CLOUD.flushing=false;cloudChip();}
+}
+function cloudAssign(t,s){Object.keys(t).forEach(k=>{if(!(k in s))delete t[k];});Object.assign(t,s);}
+/* put changes received from the cloud into the in-memory state (existing row objects are updated in place) */
+function cloudMerge(P,D){
+  if(P.users||D.users){
+    (P.users||[]).forEach(o=>{const i=state.users.findIndex(u=>u.id===o.id);if(i<0)state.users.push(o);else cloudAssign(state.users[i],o);});
+    (D.users||[]).forEach(id=>{const i=state.users.findIndex(u=>u.id===id);if(i>=0)state.users.splice(i,1);});
+  }
+  if(P.inv||D.inv){
+    const all=new Map(),dirty=new Set();
+    Object.keys(state.inv).forEach(k=>state.inv[k].forEach(r=>all.set(r.id,[k,r])));
+    (P.inv||[]).forEach(o=>{
+      if(!state.inv[o.kind])state.inv[o.kind]=[];
+      const h=all.get(o.id);
+      if(h&&h[0]===o.kind)cloudAssign(h[1],o);
+      else{if(h)state.inv[h[0]].splice(state.inv[h[0]].indexOf(h[1]),1);state.inv[o.kind].push(o);dirty.add(o.kind);}
+    });
+    (D.inv||[]).forEach(id=>{const h=all.get(id);if(h)state.inv[h[0]].splice(state.inv[h[0]].indexOf(h[1]),1);});
+    dirty.forEach(k=>state.inv[k].sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0));   /* newest first, same as a normal load */
+  }
+}
+/* the signed-in person's access may have been changed (or removed) by the Admin on another PC */
+function cloudFixSession(){
+  const cu=state.currentUser;if(!cu)return;
+  const me=state.users.find(u=>u.id===cu.id);
+  if(!me){
+    state.currentUser=null;try{localStorage.removeItem('tcSession');}catch(e){}
+    closeModal();updateUserBadge();renderLogin();showLoginMsg('Your access was removed by the Admin.','note');return;
+  }
+  state.currentUser=me;updateUserBadge();buildNav();
+  if(!canAccess(state.view)){state.view=homeView();render();}
+}
+function cloudNotify(ch){
+  if(ch.has('users'))cloudFixSession();
+  try{window.dispatchEvent(new CustomEvent('tc-cloud',{detail:Array.from(ch)}));}catch(e){}
+}
+/* fetch everything changed on the cloud since our cursor */
+async function cloudPull(seen){
+  if(!CLOUD.on||CLOUD.pulling)return 0;
+  CLOUD.pulling=true;const changed=new Set();
+  try{
+    for(let guard=0;guard<1000;guard++){
+      const r=await cloudCall({op:'pull',since:CLOUD.cur,cols:CLOUD_STORES,limit:2000});
+      const P={},D={};
+      for(const x of r.recs){
+        CLOUD.cur[x.c]=Math.max(CLOUD.cur[x.c]||0,x.u);
+        const k=cloudKey(x.c,x.id);
+        if(seen)seen.add(k);
+        if(CLOUD.q.has(k))continue;                                   /* our newer change is still waiting to be sent */
+        const e=CLOUD.echo.get(k);if(e!==undefined&&e===x.j){CLOUD.echo.delete(k);continue;}   /* our own write coming back */
+        if(x.d)(D[x.c]=D[x.c]||[]).push(x.id);
+        else{let o;try{o=JSON.parse(x.j);}catch(er){continue;}(P[x.c]=P[x.c]||[]).push(o);}
+      }
+      for(const c of Object.keys(P)){await _dbPutMany0(c,P[c]);changed.add(c);}
+      for(const c of Object.keys(D)){for(const id of D[c])await _dbDel0(c,id);changed.add(c);}
+      if(CLOUD.live)cloudMerge(P,D);
+      _dbPut0('meta',{id:'cloudCursor',value:CLOUD.cur});
+      if(!r.more)break;
+    }
+    CLOUD.last=Date.now();CLOUD.err='';
+    if(CLOUD.live&&changed.size)cloudNotify(changed);
+    return changed.size;
+  }finally{CLOUD.pulling=false;}
+}
+/* first connection of this browser: take the cloud's data, then upload whatever only exists on this PC */
+async function cloudBind(){
+  try{
+    const first=!CLOUD.bound,seen=first?new Set():null;
+    if(first)CLOUD.cur={users:0,inv:0};
+    await cloudPull(seen);
+    if(first){
+      for(const c of CLOUD_STORES){
+        const rows=await _dbAll0(c);
+        rows.forEach(r=>{const k=cloudKey(c,r.id);if(!seen.has(k)&&!CLOUD.q.has(k))CLOUD.q.set(k,{c:c,id:String(r.id),d:0,j:JSON.stringify(r)});});
+      }
+      CLOUD.bound=true;await _dbPut0('meta',{id:'cloudBound',value:true});cloudPersist();
+      clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,300);
+    }
+    CLOUD.err='';return true;
+  }catch(e){CLOUD.err=String(e.message||e);return false;}
+}
+async function cloudInit(){   /* before the app loads its data, so a new PC already has the users when the login box appears */
+  if(!CLOUD.on)return;
+  try{
+    const meta=await _dbAll0('meta'),g=id=>{const m=meta.find(x=>x.id===id);return m?m.value:undefined;};
+    (g('cloudQueue')||[]).forEach(x=>CLOUD.q.set(cloudKey(x.c,x.id),x));
+    CLOUD.cur=Object.assign({users:0,inv:0},g('cloudCursor')||{});
+    CLOUD.bound=!!g('cloudBound');
+  }catch(e){}
+  await cloudBind();
+}
+function cloudChip(m){
+  const c=document.getElementById('cloudChip');if(!c)return;
+  const n=CLOUD.q.size;let t,col='';
+  if(CLOUD.err){t='☁ Offline'+(n?' · '+n+' pending':'');col='#c0392b';}
+  else if(m==='sync'){t='☁ Syncing…';}
+  else if(n){t='☁ Saving '+n+'…';col='#b9770e';}
+  else{t='☁ Synced';col='#1e8e3e';}
+  c.textContent=t;c.style.color=col;
+  c.title=(CLOUD.err||'Everything is saved to the cloud')+' · last check: '+(CLOUD.last?new Date(CLOUD.last).toLocaleTimeString():'—')+' · click to sync now';
+}
+async function cloudSyncNow(){
+  if(!CLOUD.on)return;
+  cloudChip('sync');
+  try{
+    if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
+    else await cloudPull();
+  }catch(e){CLOUD.err=String(e.message||e);}
+  await cloudFlush();cloudChip();
+}
+/* upload every user and inventory row of THIS pc again (repair button) */
+async function cloudPushAll(){
+  if(!CLOUD.on)return 0;let n=0;
+  for(const c of CLOUD_STORES){const rows=await _dbAll0(c);rows.forEach(r=>{CLOUD.q.set(cloudKey(c,r.id),{c:c,id:String(r.id),d:0,j:JSON.stringify(r)});n++;});}
+  cloudPersist();await cloudFlush();return n;
+}
+function cloudStart(){
+  if(!CLOUD.on)return;
+  CLOUD.live=true;
+  const pill=document.getElementById('dbState');
+  if(pill&&!document.getElementById('cloudChip')){const c=document.createElement('span');c.id='cloudChip';c.className='pill';c.style.cursor='pointer';c.onclick=()=>cloudSyncNow();pill.insertAdjacentElement('afterend',c);}
+  const tick=()=>{if(!document.hidden)cloudSyncNow();};
+  setInterval(tick,15000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPersist();else tick();});
+  window.addEventListener('online',tick);window.addEventListener('focus',tick);window.addEventListener('pagehide',cloudPersist);
+  /* Users & Access list refreshes by itself when another PC changes users (not while a box is open or being typed in) */
+  window.addEventListener('tc-cloud',ev=>{
+    if(state.view!=='users'||ev.detail.indexOf('users')<0)return;
+    const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+    const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;
+    try{render();}catch(e){}
+  });
+  cloudChip();if(CLOUD.q.size)cloudFlush();
+}
 const state={view:'dashboard',decimals:3,orders:[],standards:[],formulas:[],history:[],stock:[],machines:[],customFactors:[],theme:'light',users:[],currentUser:null,
   inv:{opening:[],receiving:[],issue:[],return:[],fusing:[]}};
 /* ---- lightweight local password obfuscation (this is a client-only, offline file — not a substitute
@@ -1333,6 +1525,8 @@ async function loadAll(){
   state.customFactors=state.customFactors||[];
   if(us&&us.length){
     state.users=us;
+  }else if(CLOUD.on&&!CLOUD.bound){
+    state.users=[];   /* cloud mode, cloud not reached yet: never invent default users that could overwrite the real ones */
   }else if(googleOn()){
     state.users=[];   /* Google mode: the first Google-verified sign-in becomes the Admin (no default passwords) */
   }else{
@@ -4024,10 +4218,10 @@ function invDate(v){
   if(m)return invIso(+m[3]<100?2000+ +m[3]:m[3],m[2],m[1]);
   const d=new Date(s);return isNaN(d)?null:invIso(d.getFullYear(),d.getMonth()+1,d.getDate());
 }
-/* Issue to Transfer: every field except Remarks must be filled (0 is fine, blank is not) */
+/* Issue to Transfer: every field must be filled except Returned Unused, PO / WEB and Remarks (0 is fine, blank is not) */
 function invMissing(kind,r,cols){
   if(kind!=='issue')return [];
-  return cols.filter(c=>c.t!=='ro'&&c.k!=='remarks').filter(c=>{const v=r[c.k];return v===null||v===undefined||String(v).trim()==='';}).map(c=>c.l);
+  return cols.filter(c=>c.t!=='ro'&&['remarks','returned','po'].indexOf(c.k)<0).filter(c=>{const v=r[c.k];return v===null||v===undefined||String(v).trim()==='';}).map(c=>c.l);
 }
 function invBuildRows(rows,kind,cols){
   const fcols=cols.filter(c=>c.t!=='ro'),prim=cols.find(c=>c.k==='qty'||c.k==='issued');
@@ -4380,21 +4574,46 @@ VIEWS.inventory=function(root){
       {k:'qty',l:'Returned to WH',t:'number',w:105},{k:'remarks',l:'Remarks',t:'text',w:160}
     ],'+ Add return entry','Fabric sent back from this stock to the main warehouse.')
   };
+  let curITab='report';
   const switchITab=t=>{
+    curITab=t;
     invFlush();
     $$('.tab',root).forEach(x=>x.classList.toggle('active',x.dataset.itab===t));
     panels[t]($('#invHost'));
   };
   $$('.tab',root).forEach(t=>t.onclick=()=>switchITab(t.dataset.itab));
   switchITab('report');
+  /* another PC saved / changed / deleted inventory rows: refresh this tab, but never while someone is typing in it */
+  if(window._invCloudH)window.removeEventListener('tc-cloud',window._invCloudH);
+  let invPend=false;
+  const typing=()=>{const a=document.activeElement;return !!(a&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));};
+  const invRefresh=()=>{if(!$('#invHost')||!root.querySelector('[data-itab]'))return;if(typing()){invPend=true;return;}invPend=false;switchITab(curITab);};
+  window._invCloudH=ev=>{if(ev.detail.indexOf('inv')<0)return;invRefresh();};
+  window.addEventListener('tc-cloud',window._invCloudH);
+  root.addEventListener('focusout',()=>{if(invPend)setTimeout(()=>{if(invPend)invRefresh();},400);});
 };
 
 /* =====================================================================
    19. DATA & BACKUP
    ===================================================================== */
+
+function cloudCardHTML(){
+  if(!CLOUD.on)return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" style="margin:0">Not set up. Paste the Apps Script web-app link into <b>CLOUD_URL</b> in this file to share users and inventory between PCs.</p></div>';
+  return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" id="cSt" style="margin:0 0 10px"></p>'+
+    '<div class="row"><button class="btn primary" id="cNow">Sync now</button><button class="btn" id="cAll">Upload everything from this PC again</button></div>'+
+    '<p class="sub" style="margin:8px 0 0">Users and inventory entries are saved to the cloud automatically and appear on every PC within about 15 seconds. Orders and the rest stay on each PC.</p></div>';
+}
+function cloudCardBind(){
+  const st=$('#cSt');if(!st)return;
+  const paint=()=>{st.innerHTML=(CLOUD.err?'<b style="color:#c0392b">Offline / error:</b> '+esc(CLOUD.err):'<b style="color:#1e8e3e">Connected.</b>')+' · '+nf(CLOUD.q.size,0)+' change(s) waiting to upload · last check '+(CLOUD.last?new Date(CLOUD.last).toLocaleTimeString():'—');};
+  paint();
+  $('#cNow').onclick=async()=>{await cloudSyncNow();paint();toast(CLOUD.err?'Not synced: '+CLOUD.err:'Synced','ok');};
+  $('#cAll').onclick=async()=>{if(!confirm('Upload every user and inventory row of this PC to the cloud again?'))return;const n=await cloudPushAll();paint();toast(CLOUD.err?'Not uploaded: '+CLOUD.err:nf(n,0)+' rows uploaded','ok');};
+}
 VIEWS.data=function(root){
   root.innerHTML=
     '<div class="page-head"><div><h1>Data & Backup</h1><p class="sub">Offline persistence via IndexedDB · full backup, restore and diagnostics.</p></div></div>'+
+    cloudCardHTML()+
     '<div class="grid2">'+
       '<div class="card"><h2>Backup & Restore</h2>'+
         '<div class="row"><button class="btn primary" id="dExport">Export JSON Backup</button>'+
@@ -4436,6 +4655,7 @@ VIEWS.data=function(root){
       kpiCard('Inventory',String(state.inv.opening.length+state.inv.receiving.length+state.inv.issue.length+state.inv.return.length),'')+'</div>';
   };
   status();
+  cloudCardBind();
   $('#dExport').onclick=()=>{
     const payload={app:'TexConsume Pro',version:1,exportedAt:new Date().toISOString(),
       orders:state.orders,standards:state.standards,formulas:state.formulas,history:state.history,
@@ -5422,7 +5642,9 @@ function applyTheme(){
 }
 async function init(){
   await openDB();
+  await cloudInit();
   await loadAll();
+  cloudStart();
   if(!state.machines.length){state.machines=defaultMachines();for(const m of state.machines)await dbPut('machines',m);}
   applyTheme();
   $('#dbState').textContent='DB: '+(dbOK?'IndexedDB':'Memory');
@@ -5430,6 +5652,7 @@ async function init(){
   /* every time the app is opened (or reloaded) the person must sign in again: no login is ever remembered */
   try{localStorage.removeItem('tcSession');}catch(e){}
   renderLogin();
+  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
   /* auto-lock after AUTO_LOCK_MIN minutes of no mouse, keyboard, touch or scroll activity */
