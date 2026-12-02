@@ -117,6 +117,18 @@ canvas{width:100%;height:auto;display:block}
 #toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:99}
 .toast{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);padding:9px 13px;border-radius:9px;box-shadow:var(--sh);font-size:12.5px;max-width:340px}
 .toast.ok{border-left-color:var(--ok)}.toast.err{border-left-color:var(--err)}
+/* login */
+.login-screen{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(circle at 25% 20%,rgba(59,130,246,.22),transparent 55%),radial-gradient(circle at 80% 85%,rgba(242,184,75,.14),transparent 55%),var(--bg)}
+.login-card{width:min(380px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:26px 26px 22px}
+.login-card .lbrand{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+.login-card .lbrand .lmk{width:36px;height:36px;border-radius:10px;background:#141a3b;display:grid;place-items:center;flex:none}
+.login-card .lbrand b{font-size:16.5px}
+.login-card .lbrand em{font-style:normal;color:var(--acc)}
+.login-card .lbrand small{display:block;color:var(--txt3);font-size:11.5px;margin-top:1px}
+.login-card .field{margin-bottom:12px}
+.login-err{color:var(--err);font-size:12px;min-height:16px;margin:2px 0 4px}
+.login-hint{font-size:11px;color:var(--txt3);margin-top:16px;text-align:center;line-height:1.55;padding-top:14px;border-top:1px solid var(--line)}
 /* modal */
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:90;padding:20px}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(720px,100%);max-height:86vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -560,6 +572,27 @@ input:focus,select:focus,textarea:focus,.fq-pro .fq-conv .field:focus-within{bor
 .in-by::after{transform:scaleX(-1)}
 .in-by b{font-size:21px;font-weight:800;letter-spacing:.05em;background:linear-gradient(90deg,#f2b84b,#ffe6ae,#ff7a00,#f2b84b);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:inShift 2.4s linear infinite}
 
+/* ===== FAST OPEN: intro compressed to ~1.7 s (tap or any key skips it) ===== */
+#intro{animation:inOut .3s ease-in 1.45s forwards}
+.in-p1{animation:inDraw .45s ease-out .05s forwards}.in-p2{animation:inDraw .2s ease-out .35s forwards}
+.in-w{animation-duration:.3s}.in-w1{animation-delay:.4s}.in-w2{animation-delay:.48s}.in-w3{animation-delay:.56s}
+.in-tag{animation:inPop .25s cubic-bezier(.2,1.6,.4,1) .6s forwards}
+.in-sp{animation-duration:.6s}.in-s1{animation-delay:.4s}.in-s2{animation-delay:.5s}.in-s3{animation-delay:.6s}.in-s4{animation-delay:.7s}
+.in-t{animation:inUp .3s ease-out .55s forwards}.in-s{animation:inUp .3s ease-out .7s forwards}.in-f{animation:inUp .2s ease-out .8s forwards}
+.in-f i{animation:inType .3s steps(23) .85s forwards,inCaret .5s step-end 4}
+.in-bar u{animation:inBar 1.3s ease-in-out .05s forwards}.in-by{animation:inUp .4s ease-out .95s forwards}
+/* ===== SMOOTH + EASY CONTROLS ===== */
+button,.btn,.nav-item,.qtile,select,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn,.nav-item,.qtile,.kpi{transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s,border-color .16s,background-color .16s,color .16s}
+.btn:active,.qtile:active{transform:scale(.97)}.qtile:hover,.kpi:hover{transform:translateY(-2px)}
+input:focus,select:focus,textarea:focus{border-color:#f2b84b;box-shadow:0 0 0 3px rgba(242,184,75,.22)}
+:focus-visible{outline:2px solid #f2b84b;outline-offset:2px}
+#view{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#view.vin>*{animation:vIn .22s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes vIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:820px){.btn{min-height:40px}input,select,textarea{font-size:16px;min-height:40px}.nav-item{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){#view.vin>*{animation:none}.btn,.kpi,.qtile,.nav-item{transition:none}}
+
 /* ===== ICONS: automatic colour cycling on every icon, jewel chips behind them ===== */
 @keyframes icHue{0%,100%{color:#00d4ff}20%{color:#7c5cff}40%{color:#ff3d9a}60%{color:#ff9f1c}80%{color:#2ee6a6}}
 .nav-item:nth-child(6n+1),.qtile:nth-child(6n+1),.tab:nth-child(6n+1){--d:0s}
@@ -604,6 +637,44 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .rl-box svg{display:block}.rl-box line{stroke:var(--txt);stroke-width:1}.rl-box text{fill:var(--txt);font:600 11px system-ui,sans-serif}
 .rl-card{height:56px;max-width:100%;border:2px dashed var(--gold);border-radius:10px;display:grid;place-items:center;font-size:12px;color:var(--txt2);margin:12px 0 10px;overflow:hidden;white-space:nowrap}
 
+/* ===== live clock + AI buddy button ===== */
+.clk{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-variant-numeric:tabular-nums;padding:0 12px;margin-left:4px;border-left:1px solid var(--line);min-width:98px}
+.clk b{font-size:15px;font-weight:750;letter-spacing:.2px;white-space:nowrap}
+.clk b::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--ok);vertical-align:2px;animation:clkP 1s infinite}
+.clk span{font-size:10.5px;color:var(--txt2)}
+@keyframes clkP{0%,100%{opacity:1}50%{opacity:.25}}
+@media(max-width:520px){.clk{min-width:0;padding:0 4px}.clk b{font-size:12.5px}.clk span{display:none}}
+.ai-fab{width:58px;height:58px;padding:4px;background:radial-gradient(circle at 30% 22%,#262d4a,#0c1022);box-shadow:0 0 0 2px var(--gold),0 12px 26px -8px rgba(242,184,75,.8),0 2px 6px rgba(0,0,0,.4)}
+.ai-fab .aib{width:100%;height:100%;overflow:visible;animation:aibBob 3s ease-in-out infinite}
+.aib-e{transform-box:fill-box;transform-origin:center;animation:aibBlink 4.5s infinite}
+.aib-sp{transform-box:fill-box;transform-origin:center;animation:aibTw 2s ease-in-out infinite}
+@keyframes aibBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes aibBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes aibTw{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.55}}
+@media(max-width:820px){.ai-fab{width:50px;height:50px}}
+@media(prefers-reduced-motion:reduce){.ai-fab .aib,.aib-e,.aib-sp,.clk b::before{animation:none!important}}
+
+/* ===== OWNER MODE (full-screen live screen) + voice ===== */
+#ownerRoot{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;color:#fff;background:radial-gradient(1200px 700px at 80% -10%,#3a2a78 0,transparent 60%),radial-gradient(900px 600px at 0 110%,#7a5a14 0,transparent 55%),#0a0d1c;padding:28px 44px;overflow:hidden}
+.ow-top{display:flex;align-items:center;gap:20px}.ow-top>b{font-size:22px;color:#f2b84b;letter-spacing:.5px}.ow-top span{margin-left:auto;font-size:18px;color:#b9c2e8;font-variant-numeric:tabular-nums}.ow-top span b{font-size:34px;color:#fff;margin-right:10px}
+.ow-stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px;cursor:pointer;min-height:0}.ow-stage.in{animation:owIn .7s cubic-bezier(.2,.8,.2,1)}
+.ow-stage h2{margin:0;font-size:clamp(34px,6vw,76px);font-weight:800;letter-spacing:-1px;background:linear-gradient(90deg,#fff,#f2b84b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ow-stage h2.ow-w{background:linear-gradient(90deg,#fff,#ffb020);-webkit-background-clip:text;background-clip:text}.ow-stage h2.ow-ok{background:linear-gradient(90deg,#fff,#34d399);-webkit-background-clip:text;background-clip:text}
+.ow-stage>p{margin:0;font-size:clamp(15px,2vw,24px);color:#b9c2e8}
+.ow-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:18px}
+.ow-k{padding:26px 24px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column}
+.ow-k b{font-size:clamp(38px,6.5vw,92px);line-height:1;font-weight:800;color:#f2b84b;font-variant-numeric:tabular-nums}.ow-k i{font-style:normal;color:#8ea0d8;font-size:16px;margin-top:4px}.ow-k span{margin-top:10px;font-size:18px;color:#dfe6ff;font-weight:600}
+.ow-bar2{display:grid;grid-template-columns:minmax(120px,32%) 1fr auto;gap:18px;align-items:center;font-size:clamp(15px,2vw,24px)}
+.ow-bar2>div{height:18px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.ow-bar2 u{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#f2b84b);animation:owW 1.2s .2s cubic-bezier(.2,.8,.2,1) forwards}.ow-bar2.w u{background:linear-gradient(90deg,#f59e0b,#ef4444)}.ow-bar2 b{font-variant-numeric:tabular-nums}
+.ow-big{font-size:clamp(90px,16vw,220px);color:#34d399;line-height:1}
+.ow-dots{display:flex;gap:10px;justify-content:center;margin:10px 0}.ow-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.ow-dots i.on{background:#f2b84b;width:28px;border-radius:6px}
+.ow-prog{height:3px;background:rgba(255,255,255,.1)}.ow-prog u{display:block;height:100%;width:0;background:#f2b84b}.ow-by{text-align:center;color:#6f7cb0;font-size:12px;margin-top:8px}
+@keyframes owIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes owW{to{width:var(--w)}}@keyframes owP{to{width:100%}}
+.btn.rec{background:#ef4444!important;border-color:#ef4444!important;color:#fff!important;animation:clkP 1s infinite}
+@media print{#ownerRoot{display:none!important}}
+@media(max-width:520px){#ownerRoot{padding:16px}.ow-top span{font-size:12px}.ow-top span b{font-size:20px}.ow-bar2{grid-template-columns:1fr auto}.ow-bar2>div{grid-column:1/-1;order:3}#ownerBtn .ow-l{display:none}}
+@media(prefers-reduced-motion:reduce){.ow-stage.in,.ow-bar2 u{animation:none!important}.ow-bar2 u{width:var(--w)}}
+
 /* ===== AI tag on every assistant reply ===== */
 .ai-m.b::before{content:"AI";display:inline-block;margin-right:8px;padding:1px 7px;border-radius:6px;background:#101018;color:var(--gold);font:800 10px/1.5 Georgia,"Times New Roman",serif;letter-spacing:.06em;vertical-align:1px;box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 70%,transparent)}
 </style>
@@ -644,6 +715,8 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 <div id="liveBg" aria-hidden="true"><div class="aur2"></div><div class="aur"></div><canvas id="meshBg"></canvas></div>
 <i id="spec" aria-hidden="true"></i>
 
+<div id="loginScreen" class="login-screen" style="display:none"></div>
+
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="brand"><div class="mk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141a3b" stroke-width="2.3" stroke-linecap="round"><path d="M4 7c4-3 12-3 16 0M4 12c4-3 12-3 16 0M4 17c4-3 12-3 16 0"/></svg></div><div><b>TexConsume<em>Pro</em></b><small>Raw Material ERP</small></div></div>
@@ -655,9 +728,13 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
       <button class="btn sm ghost" id="menuBtn" title="Menu">☰</button>
       <span class="crumb" id="crumb">Dashboard</span>
       <span class="spacer"></span>
+      <span class="clk" id="liveClk" title="Live local time"></span>
       <span class="ct-ico" id="ctIcons"><a class="ct wa" href="https://wa.me/923250043448" target="_blank" rel="noopener" title="WhatsApp: 0325-0043448" aria-label="Open WhatsApp"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm0 18.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.22-8.23 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></a><a class="ct ph" href="tel:+923250043448" title="Call: 0325-0043448" aria-label="Open dialer"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></a></span>
       <button class="btn sm primary" id="qNew">+ New Order</button>
 <span class="pill" id="dbState">DB: —</span>
+      <span class="pill" id="userBadge" title="Signed in as"></span>
+      <button class="btn sm ghost" id="logoutBtn" title="Sign out">⏻</button>
+      <button class="btn sm ghost" id="ownerBtn" title="Owner Mode - full-screen live screen for the office TV">&#9819; <span class="ow-l">Owner</span></button>
       <button class="btn sm ghost" id="themeBtn" title="Toggle theme">◐</button>
       <button class="btn sm ghost" id="testBtn" title="Run self-tests">✓ Tests</button>
     </div>
@@ -667,7 +744,7 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 <div id="toast"></div>
 <div id="modalRoot"></div>
 <div id="printArea"></div>
-<button id="aiFab" class="ai-fab" title="AI Assistant" aria-label="Open AI Assistant">🏆</button>
+<button id="aiFab" class="ai-fab" title="AI Assistant" aria-label="Open AI Assistant"><svg viewBox="0 0 64 64" class="aib" aria-hidden="true"><defs><linearGradient id="aibG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#f2b84b"/></linearGradient></defs><path d="M32 11v6" stroke="#f2b84b" stroke-width="2.4" stroke-linecap="round"/><path class="aib-sp" d="M32 2.5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z" fill="#22d3ee"/><rect x="4" y="29" width="6" height="12" rx="3" fill="#f2b84b"/><rect x="54" y="29" width="6" height="12" rx="3" fill="#f2b84b"/><rect x="10" y="17" width="44" height="36" rx="16" fill="url(#aibG)"/><rect x="15" y="23" width="34" height="24" rx="11" fill="#101018"/><g class="aib-e"><ellipse cx="25" cy="33" rx="3.6" ry="4.6" fill="#22d3ee"/><ellipse cx="39" cy="33" rx="3.6" ry="4.6" fill="#22d3ee"/><circle cx="23.6" cy="31" r="1.2" fill="#fff"/><circle cx="37.6" cy="31" r="1.2" fill="#fff"/></g><path d="M27 41.5q5 4.2 10 0" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/><circle cx="19.5" cy="40" r="2.4" fill="#ff7aa8" opacity=".8"/><circle cx="44.5" cy="40" r="2.4" fill="#ff7aa8" opacity=".8"/><rect x="36" y="46" width="26" height="16" rx="8" fill="#101018" stroke="#f2b84b" stroke-width="1.6"/><text x="49" y="58" text-anchor="middle" font-family="Georgia,serif" font-weight="800" font-size="11" fill="#f2b84b">AI</text></svg></button>
 
 <script>
 "use strict";
@@ -1001,12 +1078,12 @@ function fabricConvert(value,from,to,fc){
 /* =====================================================================
    6. STORAGE (IndexedDB with graceful fallback)
    ===================================================================== */
-const STORES=['orders','standards','formulas','history','stock','machines','meta'];
+const STORES=['orders','standards','formulas','history','stock','machines','meta','users'];
 let db=null,dbOK=false;
 function openDB(){
   return new Promise(res=>{
     if(!('indexedDB' in window)){dbOK=false;res();return;}
-    const r=indexedDB.open('texconsume_pro',1);
+    const r=indexedDB.open('texconsume_pro',2);
     r.onupgradeneeded=e=>{
       const d=e.target.result;
       STORES.forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'});});
@@ -1033,16 +1110,52 @@ function dbClear(store){
   if(!dbOK)return Promise.resolve();
   return new Promise(res=>{const r=tx(store,'readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>res();});
 }
-const state={view:'dashboard',decimals:3,orders:[],standards:[],formulas:[],history:[],stock:[],machines:[],customFactors:[],theme:'light'};
+const state={view:'dashboard',decimals:3,orders:[],standards:[],formulas:[],history:[],stock:[],machines:[],customFactors:[],theme:'light',users:[],currentUser:null};
+/* ---- lightweight local password obfuscation (this is a client-only, offline file — not a substitute
+   for a real server-side auth system, but keeps plain passwords out of the stored data). ---- */
+function simpleHash(str){
+  str=String(str==null?'':str);let h=0x811c9dc5;
+  for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}
+  return (h>>>0).toString(16)+'.'+str.length;
+}
+/* ---- admin-only areas: a brand-new "Main User" never gets these unless an admin explicitly turns them on ---- */
+const DEFAULT_MAIN_DENY=['standards','formulas','data'];
+function denyMap(keys){const o={};keys.forEach(k=>o[k]=false);return o;}
 async function loadAll(){
-  const [o,s,f,h,st,m]=await Promise.all([dbAll('orders'),dbAll('standards'),dbAll('formulas'),dbAll('history'),dbAll('stock'),dbAll('machines')]);
+  const [o,s,f,h,st,m,us]=await Promise.all([dbAll('orders'),dbAll('standards'),dbAll('formulas'),dbAll('history'),dbAll('stock'),dbAll('machines'),dbAll('users')]);
   state.orders=o||[];state.standards=s||[];state.formulas=f||[];state.history=h||[];state.stock=st||[];state.machines=m||[];
   if(!state.machines.length)state.machines=defaultMachines();
   state.customFactors=state.customFactors||[];
+  if(us&&us.length){
+    state.users=us;
+  }else{
+    state.users=[
+      {id:'admin',username:'admin',name:'Administrator',pass:simpleHash('admin123'),role:'admin',perms:{}},
+      {id:'user1',username:'user',name:'Staff User',pass:simpleHash('user123'),role:'main',perms:denyMap(DEFAULT_MAIN_DENY)}
+    ];
+    for(const u of state.users)await dbPut('users',u);
+  }
   const meta=await dbAll('meta');
+  const fmm=meta.find(x=>x.id==='fabricMaster');
+  if(fmm&&Array.isArray(fmm.value))applyFabricMaster(fmm.value);   /* admin's Fabric Master replaces the built-in list everywhere */
   const th=meta.find(x=>x.id==='theme');if(th)state.theme=th.value;
   const dc=meta.find(x=>x.id==='decimals');if(dc)state.decimals=dc.value;
   const gs=meta.find(x=>x.id==='gcStd');if(gs&&gs.value)GC_STD=Object.assign({grade:5,gar:{},over:{}},gs.value);
+  const gmm=meta.find(x=>x.id==='garmentMaster');
+  GARMENT_MASTER=(gmm&&Array.isArray(gmm.value))?gmm.value:[];
+  applyGarmentMaster(GARMENT_MASTER);   /* admin's garments + edits are layered on top of the built-in tables */
+  /* one-time fix: earlier builds gave every Main User full access by default — tighten any
+     untouched Main User (no perms ever set) to the admin-only defaults above, once only. */
+  const mig=meta.find(x=>x.id==='main_perms_migrated_v1');
+  if(!mig){
+    for(const u of state.users){
+      if(u.role==='main'&&(!u.perms||!Object.keys(u.perms).length)){
+        u.perms=denyMap(DEFAULT_MAIN_DENY);
+        await dbPut('users',u);
+      }
+    }
+    await dbPut('meta',{id:'main_perms_migrated_v1',value:true});
+  }
 }
 function defaultMachines(){
   return [
@@ -1112,7 +1225,7 @@ function stp(l,a,vals,v,u){const d=fx(a,vals);return {l,a,d,e:d.replace(/^=/,'')
 function stepsTable(steps){
   const M=(s,c)=>'<span style="font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:nowrap;padding:3px 7px;border-radius:6px;background:'+c+'">'+esc(s)+'</span>';
   return '<div class="tbl-scroll"><table class="tbl steps"><thead><tr><th>Item</th><th>Formula (alphabets)</th><th>Formula (digits)</th><th style="text-align:right">Result</th></tr></thead><tbody>'+
-    steps.map(st=>'<tr><td>'+esc(st.l)+'</td><td style="text-align:left">'+(st.a?M(st.a,'rgba(79,70,229,.12)'):'—')+'</td><td style="text-align:left">'+M(st.d||st.e||'','rgba(16,185,129,.14)')+'</td><td style="text-align:right;white-space:nowrap"><b>'+nf(st.v)+'</b> '+esc(st.u||'')+'</td></tr>').join('')+'</tbody></table></div>';
+    steps.map(st=>'<tr><td>'+esc(st.l)+'</td><td style="text-align:left">'+(st.a?M(st.a,'rgba(79,70,229,.12)'):'—')+'</td><td style="text-align:left">'+M(st.d||st.e||'','rgba(16,185,129,.14)')+'</td><td style="text-align:right;white-space:nowrap"><b>'+nf(st.v,Math.abs(st.v)<1?4:3)+'</b> '+esc(st.u||'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function resultHTML(res,extra){
   if(!res.ok)return errorHTML(res.errors,res.warnings);
@@ -1187,32 +1300,93 @@ function closeModal(){$('#modalRoot').innerHTML='';}
    8. NAV / ROUTER
    ===================================================================== */
 /* ===== ICON SET: one line-icon per tab (inline SVG, inherits colour) ===== */
-const ICONS={"dashboard":"<rect x=\"3\" y=\"3\" width=\"8\" height=\"9\" rx=\"2\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"5\" rx=\"2\"/><rect x=\"13\" y=\"10\" width=\"8\" height=\"11\" rx=\"2\"/><rect x=\"3\" y=\"14\" width=\"8\" height=\"7\" rx=\"2\"/>","orders":"<rect x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"2\"/><path d=\"M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h4\"/>","garment":"<path d=\"M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z\"/>","fabric":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>","knit":"<path d=\"M3 6l3 3 3-3 3 3 3-3 3 3 3-3M3 12l3 3 3-3 3 3 3-3 3 3 3-3M3 18l3 3 3-3 3 3 3-3 3 3 3-3\"/>","dyed":"<path d=\"M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z\"/><path d=\"M9.5 14.5a2.6 2.6 0 0 0 2.2 2.2\"/>","sublimation":"<path d=\"M7 9V3h10v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\" rx=\"1\"/>","accessories":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"9.5\" cy=\"10\" r=\".9\"/><circle cx=\"14.5\" cy=\"10\" r=\".9\"/><circle cx=\"9.5\" cy=\"14\" r=\".9\"/><circle cx=\"14.5\" cy=\"14\" r=\".9\"/>","embellishment":"<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/>","mrp":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M8 2v4M16 2v4M8.5 15l2.3 2.3 4.7-4.8\"/>","standards":"<path d=\"M3.5 16.5 16.5 3.5l4 4-13 13z\"/><path d=\"M6.75 13.25l1.8 1.8M10 10l1.8 1.8M13.25 6.75l1.8 1.8\"/>","formulas":"<path d=\"M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7.5 15h9\"/>","history":"<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2\"/>","data":"<ellipse cx=\"12\" cy=\"5.5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>","paper":"<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 13h6M9 17h4\"/>","ink":"<path d=\"M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z\"/>","usage":"<path d=\"M4 17a8 8 0 1 1 16 0\"/><path d=\"M12 17l4-5\"/><circle cx=\"12\" cy=\"17\" r=\"1\"/>"};
+const ICONS={"dashboard":"<rect x=\"3\" y=\"3\" width=\"8\" height=\"9\" rx=\"2\"/><rect x=\"13\" y=\"3\" width=\"8\" height=\"5\" rx=\"2\"/><rect x=\"13\" y=\"10\" width=\"8\" height=\"11\" rx=\"2\"/><rect x=\"3\" y=\"14\" width=\"8\" height=\"7\" rx=\"2\"/>","orders":"<rect x=\"5\" y=\"5\" width=\"14\" height=\"16\" rx=\"2\"/><path d=\"M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h4\"/>","garment":"<path d=\"M8.5 3 3 6l2 4.5 2.5-1V21h9V9.5l2.5 1L21 6l-5.5-3a3.5 3.5 0 0 1-7 0z\"/>","fabric":"<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M3 9h18M3 15h18M9 3v18M15 3v18\"/>","knit":"<path d=\"M3 6l3 3 3-3 3 3 3-3 3 3 3-3M3 12l3 3 3-3 3 3 3-3 3 3 3-3M3 18l3 3 3-3 3 3 3-3 3 3 3-3\"/>","dyed":"<path d=\"M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z\"/><path d=\"M9.5 14.5a2.6 2.6 0 0 0 2.2 2.2\"/>","sublimation":"<path d=\"M7 9V3h10v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><rect x=\"7\" y=\"14\" width=\"10\" height=\"7\" rx=\"1\"/>","accessories":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"9.5\" cy=\"10\" r=\".9\"/><circle cx=\"14.5\" cy=\"10\" r=\".9\"/><circle cx=\"9.5\" cy=\"14\" r=\".9\"/><circle cx=\"14.5\" cy=\"14\" r=\".9\"/>","embellishment":"<path d=\"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z\"/>","mrp":"<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M8 2v4M16 2v4M8.5 15l2.3 2.3 4.7-4.8\"/>","standards":"<path d=\"M3.5 16.5 16.5 3.5l4 4-13 13z\"/><path d=\"M6.75 13.25l1.8 1.8M10 10l1.8 1.8M13.25 6.75l1.8 1.8\"/>","formulas":"<path d=\"M9 3h6M10 3v6l-5.5 9.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3M7.5 15h9\"/>","history":"<path d=\"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2\"/>","data":"<ellipse cx=\"12\" cy=\"5.5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>","paper":"<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 13h6M9 17h4\"/>","ink":"<path d=\"M12 3c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z\"/>","usage":"<path d=\"M4 17a8 8 0 1 1 16 0\"/><path d=\"M12 17l4-5\"/><circle cx=\"12\" cy=\"17\" r=\"1\"/>",
+"users":"<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20.5c0-3.6 2.7-6.2 6-6.2s6 2.6 6 6.2\"/><circle cx=\"17.2\" cy=\"8.2\" r=\"2.4\"/><path d=\"M15.7 14.4c2.7.5 4.6 2.8 4.6 6.1\"/>"};
+ICONS.fabrics=ICONS.fabric;ICONS.garmentmaster=ICONS.garment;
 function ico(k){return ICONS[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[k]+'</svg>':'';}
 const NAV=[
   {g:'Overview',items:[['dashboard','Dashboard','▦']]},
   {g:'Consumption',items:[['orders','Order Master','▤'],['garment','Garment Consumption','◐'],['fabric','Fabric','▥'],['knit','Knitted Fabric','▦'],['dyed','Dyed Fabric','▧'],['sublimation','Sublimation','◈'],['accessories','Accessories & Trims','◉'],['embellishment','Embellishment','✦']]},
-  {g:'Planning',items:[['mrp','Material Requirement Plan','∑'],['standards','Material Standards','☰'],['formulas','Formula Lab','ƒ']]},
+  {g:'Planning',items:[['mrp','Material Requirement Plan','∑']]},
   {g:'Tools',items:[['ai','AI Assistant','✦'],['compass','Compass','◎'],['scales','Measuring Scales','↔']]},
-  {g:'System',items:[['history','Calculation History','◷'],['data','Data & Backup','⛁']]}
+  {g:'System',items:[['history','Calculation History','◷']]},
+  {g:'Admin',items:[['users','Users & Access','☻'],['fabrics','Fabric Master','▥'],['garmentmaster','Garment Master','◐'],['standards','Material Standards','☰'],['formulas','Formula Lab','ƒ'],['data','Data & Backup','⛁']]}
 ];
-const VIEW_TITLES={dashboard:'Dashboard',orders:'Order Master',garment:'Garment Consumption',fabric:'Fabric Consumption',knit:'Knitted Fabric',dyed:'Dyed Fabric',sublimation:'Sublimation Materials',accessories:'Accessories & Trims',embellishment:'Embellishment & Other',mrp:'Material Requirement Planning',standards:'Material Standards',formulas:'Formula Lab',history:'Calculation History',data:'Data & Backup',ai:'AI Assistant',compass:'Compass',scales:'Measuring Scales'};
+const VIEW_TITLES={dashboard:'Dashboard',orders:'Order Master',garment:'Garment Consumption',fabric:'Fabric Consumption',knit:'Knitted Fabric',dyed:'Dyed Fabric',sublimation:'Sublimation Materials',accessories:'Accessories & Trims',embellishment:'Embellishment & Other',mrp:'Material Requirement Planning',standards:'Material Standards',formulas:'Formula Lab',history:'Calculation History',data:'Data & Backup',ai:'AI Assistant',compass:'Compass',scales:'Measuring Scales',users:'Users & Access',fabrics:'Fabric Master',garmentmaster:'Garment Master'};
+/* ---- modules that an admin can allow/deny per "Main User"; admins always see everything ---- */
+const PERM_MODULES=[['orders','Order Master'],['garment','Garment Consumption'],['fabric','Fabric'],['knit','Knitted Fabric'],['dyed','Dyed Fabric'],['sublimation','Sublimation'],['accessories','Accessories & Trims'],['embellishment','Embellishment'],['mrp','Material Requirement Plan'],['standards','Material Standards'],['formulas','Formula Lab'],['ai','AI Assistant'],['compass','Compass'],['scales','Measuring Scales'],['history','Calculation History'],['data','Data & Backup']];
+/* Admin account = control panel only (these screens). Everything else (dashboard, orders, consumption, MRP, tools...) is for Main Users. */
+const ADMIN_VIEWS=['users','fabrics','garmentmaster','standards','formulas','data'];
+function isAdminUser(){return !!state.currentUser&&state.currentUser.role==='admin';}
+function homeView(){return isAdminUser()?'users':'dashboard';}
+function canAccess(view){
+  if(!state.currentUser)return false;
+  if(isAdminUser())return ADMIN_VIEWS.indexOf(view)>=0;
+  if(view==='dashboard')return true;
+  if(view==='users'||view==='fabrics'||view==='garmentmaster')return false;   /* never grantable to a Main User */
+  const p=state.currentUser.perms||{};
+  return p[view]!==false;
+}
 function buildNav(){
-  $('#nav').innerHTML=NAV.map(g=>'<div class="grp">'+g.g+'</div>'+g.items.map(i=>
-    '<div class="nav-item '+(state.view===i[0]?'active':'')+'" data-view="'+i[0]+'"><span class="ic">'+(ico(i[0])||i[2])+'</span>'+i[1]+'</div>').join('')).join('');
+  $('#nav').innerHTML=NAV.map(g=>{
+    const items=g.items.filter(i=>canAccess(i[0]));
+    if(!items.length)return '';
+    return '<div class="grp">'+(g.g==='Admin'&&!isAdminUser()?'More Tools':g.g)+'</div>'+items.map(i=>
+      '<div class="nav-item '+(state.view===i[0]?'active':'')+'" data-view="'+i[0]+'"><span class="ic">'+(ico(i[0])||i[2])+'</span>'+i[1]+'</div>').join('');
+  }).join('');
   $$('#nav .nav-item').forEach(el=>el.onclick=()=>{state.view=el.dataset.view;closeSidebar();render();});
 }
 const QUICK=[['orders','Order Master','▤','Create and save orders'],['garment','Garment','◐','Size-wise fabric'],['fabric','Fabric','▥','Meter ↔ KG'],['sublimation','Sublimation','◈','Paper and ink'],['accessories','Accessories','◉','Trims and packing'],['mrp','Requirement Plan','∑','Shortfall vs stock'],['standards','Standards','☰','Your consumption rates'],['formulas','Formula Lab','ƒ','Custom formulas'],['data','Backup','⛁','Export and restore'],['ai','AI Assistant','✦','Free AI, ask anything'],['compass','Compass','◎','Live direction'],['scales','Scales','↔','Ruler and converters']];
-function quickTiles(){return '<div class="quick">'+QUICK.map(q=>'<button class="qtile" data-go="'+q[0]+'"><span class="qi">'+(ico(q[0])||q[2])+'</span><span><b>'+q[1]+'</b><small>'+q[3]+'</small></span></button>').join('')+'</div>';}
+function quickTiles(){return '<div class="quick">'+QUICK.filter(q=>canAccess(q[0])).map(q=>'<button class="qtile" data-go="'+q[0]+'"><span class="qi">'+(ico(q[0])||q[2])+'</span><span><b>'+q[1]+'</b><small>'+q[3]+'</small></span></button>').join('')+'</div>';}
 function closeSidebar(){$('#sidebar').classList.remove('open');document.body.classList.remove('nav-open');}
+/* =====================================================================
+   8b. LOGIN / SESSION
+   ===================================================================== */
+function updateUserBadge(){
+  const b=$('#userBadge');if(!b)return;
+  b.textContent=state.currentUser?(state.currentUser.name||state.currentUser.username)+' · '+(state.currentUser.role==='admin'?'Admin':'Main'):'';
+}
+function renderLogin(err){
+  const host=$('#loginScreen');
+  host.style.display='flex';
+  host.innerHTML=
+    '<form id="loginForm" method="post" action="#" autocomplete="on" novalidate>'+
+    '<div class="login-card">'+
+      '<div class="lbrand"><div class="lmk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2b84b" stroke-width="2.3" stroke-linecap="round"><path d="M4 7c4-3 12-3 16 0M4 12c4-3 12-3 16 0M4 17c4-3 12-3 16 0"/></svg></div>'+
+      '<div><b>TexConsume<em>Pro</em></b><small>Sign in to continue</small></div></div>'+
+      '<div class="field"><label>Email</label><input id="lUser" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="name@company.com"/></div>'+
+      '<div class="field"><label>Password</label><input id="lPass" name="password" type="password" autocomplete="current-password"/></div>'+
+      '<div class="login-err" id="lErr">'+(err?esc(err):'')+'</div>'+
+      '<button class="btn primary" id="lGo" type="submit" style="width:100%">Sign In</button>'+
+    '</div></form>';
+  const go=async()=>{
+    const uN=$('#lUser').value.trim(),pw=$('#lPass').value;
+    const found=state.users.find(x=>[x.email,x.username].some(v=>v&&String(v).toLowerCase()===uN.toLowerCase()));
+    if(!uN||!found||found.pass!==simpleHash(pw)){$('#lErr').textContent='Invalid username or password.';return;}
+    state.currentUser=found;
+    try{localStorage.setItem('tcSession',found.id);}catch(e){}
+    host.style.display='none';host.innerHTML='';
+    updateUserBadge();
+    if(!canAccess(state.view))state.view=homeView();
+    render();
+  };
+  /* a normal form submit (button or Enter) lets Edge / Chrome offer "Save password" and autofill it next time */
+  $('#loginForm').onsubmit=e=>{e.preventDefault();go();};
+  $('#lUser').onkeydown=e=>{if(e.key==='Enter'&&!$('#lPass').value){e.preventDefault();$('#lPass').focus();}};
+  setTimeout(()=>{const f=$('#lUser');if(f)f.focus();},30);
+}
 function render(){
+  if(!state.currentUser)return; /* nothing renders behind the login screen */
+  if(!canAccess(state.view)){state.view=homeView();}
+  {const adm=isAdminUser();['qNew','ownerBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=adm?'none':'';});}   /* work shortcuts are hidden for the admin account */
   buildNav();
   {const ct=VIEW_TITLES[state.view]||'';$('#crumb').innerHTML=(ico(state.view)?'<i class="cico">'+ico(state.view)+'</i>':'')+ct;}
   const root=$('#view');root.innerHTML='';
   const fn=VIEWS[state.view]||VIEWS.dashboard;
   try{fn(root);}catch(e){root.innerHTML='<div class="card"><div class="err-box">View error: '+esc(e.message)+'</div></div>';console.error(e);}
   root.scrollTop=0;
-  const fab=$('#aiFab');if(fab)fab.classList.toggle('hide',state.view==='ai');
+  if(state.view!==window._lv){window._lv=state.view;root.classList.remove('vin');void root.offsetWidth;root.classList.add('vin');}
+  const fab=$('#aiFab');if(fab)fab.classList.toggle('hide',state.view==='ai'||isAdminUser());
 }
 /* open the AI Assistant from anywhere, optionally pre-filling a question (e.g. with this view's data) */
 function aiOpen(prefill){
@@ -1442,15 +1616,15 @@ const FQ={mode:'quick',fabric:'',gsm:'',gu:'gsm',width:'',wu:'in',basis:'open',v
 const FQU=[['m','Meters'],['yd','Yards'],['kg','KG'],['lb','LB']];
 const FQ_OZ=33.905747474882295; /* 1 oz/yd² = 28.349523125 g ÷ 0.83612736 m² = 33.905747474882295 GSM (exact, from 1 oz = 28.349523125 g and 1 yd = 0.9144 m) */
 FQ.gar={g:'',cs:['UK'],sz:[],ex:'',part:false,pct:'',pm:'wt',pw:'',pu:'kg',init:false};   /* side panel: garments <-> fabric */
-function fqGarList(){return Object.keys(Object.assign({},GC_BASE_M,GC_STD.gar)).sort();}
-function fqGarInit(){const G=FQ.gar;if(G.init)return;G.init=true;const l=fqGarList();G.g=l.indexOf('SHIRT')>=0?'SHIRT':(l[0]||'');G.sz=['UK|'+gcLabel('UK',4)];}
+function fqGarList(){return Object.keys(Object.assign({},GC_BASE_M,GC_VER_M,GC_STD.gar)).sort();}
+function fqGarInit(){const G=FQ.gar;if(G.init)return;G.init=true;const l=fqGarList();G.g=l.indexOf('SHIRT')>=0?'SHIRT':(l[0]||'');G.sz=['UK|'+gcLabel('UK',3)];}
 /* one row per selected country+size: fpm = fabric metres per piece = Area x Share% x (1+ExtraWaste%) / Width(m) */
 function fqGarModel(fc){
   const G=FQ.gar,wm=fc?fc.effIn*0.0254:0,ex=num(G.ex,0),share=fqGarShare(fc);
   const ok=!!fc&&wm>0&&fc.kgPerM>0&&share>0&&share<=100,order=Object.keys(GC_SIZEMAP),rows=[];
   G.sz.slice().sort((a,b)=>{const x=a.split('|'),y=b.split('|');return order.indexOf(x[0])-order.indexOf(y[0])||gcStep(x[0],x[1])-gcStep(y[0],y[1]);}).forEach(k=>{
-    const c=k.split('|')[0],l=k.split('|')[1],step=gcStep(c,l),a=gcStdArea(G.g,step);
-    if(!a){rows.push({c,l,step,bad:true});return;}
+    const c=k.split('|')[0],l=k.split('|')[1],step=gcStep(c,l),a=gcStdArea(G.g,step,wm);
+    if(!a||a.needW){rows.push({c,l,step,bad:true});return;}
     rows.push({c,l,step,src:a.src,area:a.area,fpm:ok?a.area*share/100*(1+ex/100)/wm:0});});
   return {rows,valid:rows.filter(r=>!r.bad&&r.fpm>0),ok,share,ex,wm};
 }
@@ -1464,7 +1638,7 @@ function fqPartShare(fc){
   if(s==='pcs'){
     P=num(FQ.v.pcs,0);
     const wm=(fc&&fc.effIn>0)?fc.effIn*0.0254:0,ex=num(G.ex,0);
-    if(P>0&&wm>0&&kpm>0&&G.sz.length===1)G.sz.forEach(k=>{const p=k.split('|'),a=gcStdArea(G.g,gcStep(p[0],p[1]));if(a)sf+=a.area*(1+ex/100)/wm;});
+    if(P>0&&wm>0&&kpm>0&&G.sz.length===1)G.sz.forEach(k=>{const p=k.split('|'),a=gcStdArea(G.g,gcStep(p[0],p[1]),wm);if(a&&!a.needW)sf+=a.area*(1+ex/100)/wm;});
     tot=P*sf*kpm;mk=tot-pk;
   }else{
     const sv=num(FQ.v[s],0);
@@ -1535,7 +1709,7 @@ function fqGarRender(){
     '<div id="fqGarRes" style="margin-top:12px"></div>';
   box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.use)G.part=d.use==='part';else if(d.pm)G.pm=d.pm;
-    else if(d.c){const i=G.cs.indexOf(d.c);if(i>=0){G.cs.splice(i,1);G.sz=G.sz.filter(x=>x.split('|')[0]!==d.c);}else{G.cs.push(d.c);const l=gcLabel(d.c,4);if(l)G.sz.push(d.c+'|'+l);}}
+    else if(d.c){const i=G.cs.indexOf(d.c);if(i>=0){G.cs.splice(i,1);G.sz=G.sz.filter(x=>x.split('|')[0]!==d.c);}else{G.cs.push(d.c);const l=gcLabel(d.c,3);if(l)G.sz.push(d.c+'|'+l);}}
     else if(d.s){const i=G.sz.indexOf(d.s);if(i>=0)G.sz.splice(i,1);else G.sz.push(d.s);}
     else if(d.all){G.sz=G.sz.filter(x=>x.split('|')[0]!==d.all).concat(GC_SIZEMAP[d.all].map(x=>d.all+'|'+x[0]));}
     else if(d.none){G.sz=G.sz.filter(x=>x.split('|')[0]!==d.none);}
@@ -1561,10 +1735,10 @@ function fqStdSizes(sf){
   if(Q.need){host.innerHTML=W('Enter GSM and fabric width on the left to convert the typed quantity.');return;}
   if(Q.over){host.innerHTML=W('Partial weight is more than the fabric quantity typed on the left. Check the weight or unit.');return;}
   if(byPcs?!(P>0):!(Q.q>0)){host.innerHTML=W('Type the fabric quantity (Meters / Yards / KG / LB) or the PCS on the left.');return;}
-  const ok=!!fc&&fc.kgPerM>0&&isFinite(fc.kgPerM)&&fc.mPerKg>0,aRef=gcStdArea(G.g,ref),order=Object.keys(GC_SIZEMAP),st=[];
+  const ok=!!fc&&fc.kgPerM>0&&isFinite(fc.kgPerM)&&fc.mPerKg>0,aRef=gcStdArea(G.g,ref,(fc&&fc.effIn>0)?fc.effIn*0.0254:0),order=Object.keys(GC_SIZEMAP),st=[];
   const toKg=x=>U==='kg'?x:(ok?x*fc.kgPerM:null),toM=x=>U==='m'?x:(ok?x*fc.mPerKg:null);
   const rows=G.sz.slice().sort((a,b)=>{const x=a.split('|'),y=b.split('|');return order.indexOf(x[0])-order.indexOf(y[0])||gcStep(x[0],x[1])-gcStep(y[0],y[1]);}).map(k=>{
-    const c=k.split('|')[0],l=k.split('|')[1],step=gcStep(c,l),a=gcStdArea(G.g,step);
+    const c=k.split('|')[0],l=k.split('|')[1],step=gcStep(c,l),a=gcStdArea(G.g,step,(fc&&fc.effIn>0)?fc.effIn*0.0254:0);
     if(step<0||(aRef&&!a))return {c,l,step,bad:true};
     const ratio=(a&&aRef)?a.area/aRef.area:1,fpm=std*ratio*(1+ex/100),pcs=byPcs?P:fqWhole(Q.q,fpm),need=pcs*fpm,left=byPcs?0:Math.max(0,Q.q-need),z=c+' '+l;
     st.push(stp(z+' · Fabric per piece',aRef?'=Std*SizeArea/RefArea*(1+ExtraWaste%/100)':'=Std*(1+ExtraWaste%/100)',aRef?{Std:std,SizeArea:a.area,RefArea:aRef.area,'ExtraWaste%':ex}:{Std:std,'ExtraWaste%':ex},fpm,U));
@@ -1576,7 +1750,7 @@ function fqStdSizes(sf){
   host.innerHTML='<p class="sub" style="margin:0 0 8px">'+(byPcs?'<b>'+nf(P,0)+' pcs</b>'+(rows.length>1?' of each selected size':''):(Q.pk>0?'Total <b>'+nf(Q.tot,U==='kg'?3:2)+'</b> &minus; partial <b>'+nf(Q.pk,U==='kg'?3:2)+'</b> = remaining <b>'+nf(Q.q,U==='kg'?3:2)+' '+U+'</b>':'Fabric: <b>'+nf(Q.q,U==='kg'?3:2)+' '+U+'</b>'))+' · <b>'+esc(G.g)+'</b> · company standard = size <b>'+GC_STEPS[ref]+'</b></p>'+
     '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Country / Size</th><th style="text-align:right">Fabric / pc ('+U+')</th><th style="text-align:right">Pieces</th><th style="text-align:right">Fabric used (m)</th><th style="text-align:right">(yd)</th><th style="text-align:right">(kg)</th><th style="text-align:right">Left over ('+U+')</th></tr></thead><tbody>'+
     rows.map(r=>r.bad?'<tr><td>'+esc(r.c)+' '+esc(r.l)+'</td><td colspan="6">No size grading for this garment/size</td></tr>':
-      '<tr><td>'+esc(r.c)+' <b>'+esc(r.l)+'</b>'+(r.l!==GC_STEPS[r.step]?' <span class="pill">= '+GC_STEPS[r.step]+'</span>':'')+' <span class="badge ok">STD'+(Math.abs(r.ratio-1)>1e-9?' ×'+nf(r.ratio,3):'')+'</span></td>'+td(nf(r.fpm,4))+'<td style="text-align:right;font-size:17px"><b>'+nf(r.pcs,0)+'</b></td>'+td(nn(toM(r.need),2))+td(nn(toM(r.need)==null?null:toM(r.need)/0.9144,2))+td(nn(toKg(r.need),3))+td(byPcs?'—':nf(r.left,U==='kg'?3:2))+'</tr>').join('')+
+      '<tr><td>'+esc(r.c)+' <b>'+esc(r.l)+'</b>'+(r.l!==GC_STEPS[r.step]?' <span class="pill">= '+GC_STEPS[r.step]+'</span>':'')+' <span class="badge ok">STD'+(Math.abs(r.ratio-1)>1e-9?' ×'+nf(r.ratio,3):'')+'</span></td>'+td(nf(r.fpm,4))+'<td style="text-align:right;font-size:17px"><b>'+nf(r.pcs,0)+'</b></td>'+td(nn(toM(r.need),r.need<1?4:2))+td(nn(toM(r.need)==null?null:toM(r.need)/0.9144,r.need<1?4:2))+td(nn(toKg(r.need),r.need<1?4:3))+td(byPcs?'—':nf(r.left,U==='kg'?3:2))+'</tr>').join('')+
     '</tbody></table></div><p class="sub" style="margin:6px 0 0">'+(aRef?'Size '+GC_STEPS[ref]+' uses exactly the company standard; other sizes are graded by the '+esc(G.g)+' size grade (area ratio, shown as ×). Change the reference size above if the standard belongs to another size.':'No size grading is stored for this garment, so every size uses the company standard as it is.')+(byPcs?' With several sizes the PCS is counted for each selected size.':' Pieces = whole pieces only (rounded down) if the whole fabric is cut in that one size; the remainder is shown as left over.')+'</p>'+
     (st.length?'<h3 style="margin-top:12px">Formula Breakdown</h3>'+stepsTable(st):'');
 }
@@ -1603,7 +1777,7 @@ function fqGarCalc(){
   host.innerHTML='<p class="sub" style="margin:0 0 8px">'+(byPcs?'<b>'+nf(P,0)+' pcs</b>'+(good.length>1?' of each selected size':''):((G.part&&G.pm==='wt')?'Remaining fabric: <b>':'Fabric: <b>')+nf(mtr,2)+' m</b> = <b>'+nf(mtr/0.9144,2)+' yd</b> = <b>'+nf(mtr*fc.kgPerM,3)+' kg</b>')+' · <b>'+esc(G.g)+'</b>'+((G.part&&G.pm==='wt'&&!byPcs)?'':' · this fabric = <b>'+nf(gm.share)+'%</b> of garment')+'</p>'+
     '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Country / Size</th><th style="text-align:right">Fabric / pc (m)</th><th style="text-align:right">Pieces</th><th style="text-align:right">Fabric used (m)</th><th style="text-align:right">(yd)</th><th style="text-align:right">(kg)</th><th style="text-align:right">Left over (m)</th></tr></thead><tbody>'+
     rows.map(r=>r.bad?'<tr><td>'+esc(r.c)+' '+esc(r.l)+'</td><td colspan="6">No standard for this garment/size</td></tr>':
-      '<tr><td>'+esc(r.c)+' <b>'+esc(r.l)+'</b>'+(r.l!==GC_STEPS[r.step]?' <span class="pill">= '+GC_STEPS[r.step]+'</span>':'')+' <span class="badge '+(r.src==='std'?'ok':'warn')+'">'+(r.src==='std'?'STD':'EST')+'</span></td>'+td(nf(r.fpm,4))+'<td style="text-align:right;font-size:17px"><b>'+nf(r.pcs,0)+'</b></td>'+td(nf(r.need,2))+td(nf(r.need/0.9144,2))+td(nf(r.need*fc.kgPerM,3))+td(byPcs?'—':nf(r.left,2))+'</tr>').join('')+
+      '<tr><td>'+esc(r.c)+' <b>'+esc(r.l)+'</b>'+(r.l!==GC_STEPS[r.step]?' <span class="pill">= '+GC_STEPS[r.step]+'</span>':'')+' <span class="badge '+(r.src==='est'?'warn':'ok')+'">'+(r.src==='std'?'STD':r.src==='ver'?'VERIFIED':'EST')+'</span></td>'+td(nf(r.fpm,4))+'<td style="text-align:right;font-size:17px"><b>'+nf(r.pcs,0)+'</b></td>'+td(nf(r.need,2))+td(nf(r.need/0.9144,2))+td(nf(r.need*fc.kgPerM,3))+td(byPcs?'—':nf(r.left,2))+'</tr>').join('')+
     (byPcs&&good.length>1?'<tr><td><b>Total</b></td><td></td>'+td('<b>'+nf(P*good.length,0)+'</b>')+td('<b>'+nf(tot,2)+'</b>')+td('<b>'+nf(tot/0.9144,2)+'</b>')+td('<b>'+nf(tot*fc.kgPerM,3)+'</b>')+td('')+'</tr>':'')+
     '</tbody></table></div><p class="sub" style="margin:6px 0 0">'+(byPcs?'Fabric used = pieces × fabric per piece. With several sizes the PCS is counted for each selected size.':'Pieces if the whole fabric is cut in that one size.')+' EST = built-in estimate; save your own marker consumption in Garment Consumption → Standards to make it STD.</p>'+
     (st.length?'<h3 style="margin-top:12px">Formula Breakdown</h3>'+stepsTable(st):'');
@@ -1652,7 +1826,10 @@ function xlSheet(fc,V,raw,oz){
        Pcs = Quantity / Std          Quantity = Pcs x Std
    Other boxes (m / yd / kg / lb) are converted with GSM + width exactly as before.
    Clear the Fabric box to go back to the garment / size model. ---------------------------------- */
-function fqStdF(){const n=String(FQ.fabric||'').trim().toUpperCase();return n?(GC_FABRICS.find(x=>x[0].toUpperCase()===n)||null):null;}
+function fqStdF(){const n=String(FQ.fabric||'').trim().toUpperCase();
+  /* a garment with a verified consumption always uses it (meters per piece); the fabric-ledger average is used only for garments without one */
+  if(FQ.gar&&FQ.gar.g&&gcVerKey(gcKey(FQ.gar.g)))return null;
+  return n?(GC_FABRICS.find(x=>x[0].toUpperCase()===n)||null):null;}
 function fqStdUpdate(sf){
   const fc=fqCore(),ok=isFinite(fc.kgPerM)&&fc.kgPerM>0&&isFinite(fc.mPerKg)&&fc.mPerKg>0;
   const ex=num(FQ.gar.ex,0),std0=sf[2],std=std0*(1+ex/100),nat=sf[3]==='m'?'m':'kg',s=FQ.src,sv=num(FQ.v[s],0),wm=fc.effIn*0.0254;   /* extra wastage is applied here too, so this card and the size table always agree */
@@ -2851,49 +3028,109 @@ VIEWS.history=function(root){
    TOOLS: AI ASSISTANT · COMPASS · MEASURING SCALES
    ===================================================================== */
 Object.assign(ICONS,{
-  ai:'<path d="M2.5 19L7.5 8l5 11M4.4 15.2h6.2M16.5 8v11M14.2 8h4.6M14.2 19h4.6"/><path d="M19.5 1.6l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/>',
+  ai:'<rect x="4" y="8.5" width="16" height="12" rx="5"/><path d="M12 8.5V7"/><path d="M12 2l.9 2 2 .9-2 .9-.9 2-.9-2-2-.9 2-.9z"/><circle cx="9" cy="14" r=".8" fill="currentColor"/><circle cx="15" cy="14" r=".8" fill="currentColor"/><path d="M9.5 17.2q2.5 1.8 5 0"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   scales:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6 8v3M9.5 8v4.5M13 8v3M16.5 8v4.5"/>'});
 const tcGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}};
 const tcSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
+/* ---------- live clock (top bar) ---------- */
+(function(){const el=document.getElementById('liveClk');if(!el)return;
+  const tk=()=>{const d=new Date();el.innerHTML='<b>'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})+'</b><span>'+d.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})+'</span>';};
+  tk();setInterval(tk,1000);})();
+/* ---------- OWNER MODE: full-screen live screen (Esc to exit, arrows to move, Space to pause) ---------- */
+function ownerMode(){
+  if(document.getElementById('ownerRoot'))return;
+  const orders=state.orders||[],agg=aggregateOrders(orders),by=sumByUnit(agg),sh=computeMRP().filter(r=>r.shortfall>0).sort((a,b)=>b.shortfall-a.shortfall).slice(0,5);
+  const tq=orders.reduce((a,o)=>a+num(o.qty,0),0),gv=u=>{const x=by.find(y=>y.unit===u);return x?x.value:0;};
+  const cnt=(n,d,l,u)=>'<div class="ow-k"><b data-n="'+n+'" data-d="'+d+'">0</b><i>'+esc(u)+'</i><span>'+esc(l)+'</span></div>';
+  const nm=r=>esc(r.material+(r.quality?' \u00b7 '+r.quality:'')),top=agg.slice(0,5),mx=top.length&&top[0].gross>0?top[0].gross:1;
+  const bar=(r,v,c)=>'<div class="ow-bar2'+c+'"><span>'+nm(r)+'</span><div><u style="--w:'+Math.max(4,Math.min(100,v/mx*100)).toFixed(1)+'%"></u></div><b>'+nf(v,r.unit==='pcs'?0:1)+' '+esc(r.unit)+'</b></div>';
+  const hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const S=[
+    '<h2>'+gr+', Boss</h2><p>Live company snapshot</p><div class="ow-row">'+cnt(orders.length,0,'Orders','orders')+cnt(tq,0,'Order quantity','pcs')+cnt(agg.length,0,'Material lines','lines')+'</div>',
+    '<h2>Material requirement</h2><p>Everything the open orders will consume</p><div class="ow-row">'+cnt(gv('kg'),1,'Fabric','kg')+cnt(gv('m'),0,'Sublimation paper','m')+cnt(gv('g'),0,'Ink','g')+cnt(gv('pcs'),0,'Accessories','pcs')+'</div>',
+    '<h2>Top 5 materials</h2><p>Largest requirement first</p>'+(top.length?top.map(r=>bar(r,r.gross,'')).join(''):'<p>No materials yet. Save an order and this screen comes alive.</p>'),
+    sh.length?'<h2 class="ow-w">Purchase needed</h2><p>Shortfall against stock</p>'+sh.map(r=>bar(r,r.shortfall,' w')).join(''):'<h2 class="ow-ok">All materials covered</h2><p>Stock meets every open requirement</p><div class="ow-big">\u2713</div>'];
+  const root=document.createElement('div');root.id='ownerRoot';
+  root.innerHTML='<div class="ow-top"><b>TexConsume Pro</b><span id="owClk"></span><button class="btn sm" id="owX">\u2715 Exit</button></div><div class="ow-stage" id="owStage"></div><div class="ow-dots" id="owDots"></div><div class="ow-prog"><u id="owProg"></u></div><div class="ow-by">Developed by Wajid</div>';
+  document.body.appendChild(root);
+  let i=-1,paused=false;const tm=[];
+  const go=n=>{i=(n+S.length)%S.length;const st=document.getElementById('owStage');st.className='ow-stage';void st.offsetWidth;st.className='ow-stage in';st.innerHTML=S[i];
+    document.getElementById('owDots').innerHTML=S.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');
+    const pg=document.getElementById('owProg');pg.style.animation='none';void pg.offsetWidth;pg.style.animation=paused?'none':'owP 8s linear forwards';
+    st.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,d=+el.dataset.d,t0=performance.now(),f=x=>{const p=Math.min(1,(x-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(p<1&&document.body.contains(el))requestAnimationFrame(f);};requestAnimationFrame(f);});};
+  const tk=()=>{const d=new Date(),c=document.getElementById('owClk');if(c)c.innerHTML='<b>'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})+'</b>'+d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});};
+  const close=()=>{tm.forEach(clearInterval);document.removeEventListener('keydown',kd);document.removeEventListener('fullscreenchange',fc);root.remove();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}};
+  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);else if(e.key===' '){e.preventDefault();paused=!paused;go(i);}};
+  const fc=()=>{if(!document.fullscreenElement)close();};
+  document.addEventListener('keydown',kd);tk();tm.push(setInterval(tk,1000),setInterval(()=>{if(!paused)go(i+1);},8000));
+  document.getElementById('owX').onclick=close;document.getElementById('owStage').onclick=()=>go(i+1);
+  try{root.requestFullscreen().then(()=>document.addEventListener('fullscreenchange',fc)).catch(()=>{});}catch(e){}
+  go(0);
+}
+document.getElementById('ownerBtn').onclick=ownerMode;
+/* ---------- AI voice: speak a question, hear the answer ---------- */
+let aiRec=null;
+function aiSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_`#]/g,'').slice(0,900));u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
 /* ---------- AI ASSISTANT (free Pollinations gateway; key optional/free) ---------- */
-const AI_SYS='You are TexConsume AI, a precise assistant inside a textile and garment ERP (fabric, GSM, knitted and dyed fabric, sublimation paper and ink, trims, order consumption, material requirement planning). Always reply in clear English only, even if the user writes in Urdu or Roman Urdu. Never use Roman Urdu. Be accurate and concise, show formulas and steps, and never invent standard consumption values: if a value depends on the factory standard, say so. Fabric formulas: Meter to KG = Length(m) x GSM x Width(in) x 0.0254 / 1000; KG to Meter = KG x 1000 / (GSM x Width(in) x 0.0254).';
+const AI_SYS='You are TexConsume AI, a precise assistant inside a textile and garment ERP (fabric, GSM, knitted and dyed fabric, sublimation paper and ink, trims, order consumption, material requirement planning). Always reply in clear English only, even if the user writes in Urdu or Roman Urdu. Never use Roman Urdu. Be accurate and concise, show formulas and steps, and never invent standard consumption values: if a value depends on the factory standard, say so. Fabric formulas: Meter to KG = Length(m) x GSM x Width(in) x 0.0254 / 1000; KG to Meter = KG x 1000 / (GSM x Width(in) x 0.0254). ARITHMETIC RULE: never calculate digits yourself. Write every calculation as {{calc: expression}} using only numbers and + - * / ^ ( ), for example {{calc: 300*205*60*0.0254/1000}} - the app computes it exactly and replaces it. Use {{calc: ...}} for the final answer too, then add the unit. If an input is missing or unclear, ask one short question instead of guessing.';
+const AI_P={
+  pollinations:{n:'Pollinations - no key (small model)',s:'Pollinations',u:'https://text.pollinations.ai/openai',m:['openai'],nokey:1,k:'https://enter.pollinations.ai'},
+  gemini:{n:'Google Gemini - free key (best quality)',s:'Gemini',u:'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',m:['gemini-3.8-flash','gemini-2.5-flash'],k:'https://aistudio.google.com/apikey'},
+  groq:{n:'Groq - free key (fastest)',s:'Groq',u:'https://api.groq.com/openai/v1/chat/completions',m:['openai/gpt-oss-120b','llama-3.3-70b-versatile'],k:'https://console.groq.com/keys'},
+  openrouter:{n:'OpenRouter - free key (free models)',s:'OpenRouter',u:'https://openrouter.ai/api/v1/chat/completions',m:['nvidia/nemotron-3-ultra-550b-a55b:free'],k:'https://openrouter.ai/keys'}};
+const aiKey=p=>tcGet('tcAiKey_'+p,'').trim()||(p==='pollinations'?tcGet('tcAiKey','').trim():'');
+function aiEval(s){
+  const c=String(s).replace(/[\s,]/g,'').replace(/[x\u00d7]/gi,'*'),t=c.match(/\d*\.?\d+(?:e[+-]?\d+)?|[-+*\/^()]/gi);
+  if(!t||t.join('')!==c)throw 0;
+  let i=0;
+  const E=()=>{let v=T();while(t[i]==='+'||t[i]==='-'){const o=t[i++],r=T();v=o==='+'?v+r:v-r}return v},
+  T=()=>{let v=P();while(t[i]==='*'||t[i]==='/'){const o=t[i++],r=P();v=o==='*'?v*r:v/r}return v},
+  P=()=>{const b=U();if(t[i]==='^'){i++;return Math.pow(b,P())}return b},
+  U=()=>{if(t[i]==='-'){i++;return -U()}if(t[i]==='+'){i++;return U()}if(t[i]==='('){i++;const v=E();if(t[i++]!==')')throw 0;return v}const n=parseFloat(t[i++]);if(isNaN(n))throw 0;return n};
+  const v=E();if(i!==t.length||!isFinite(v))throw 0;return v;
+}
+const aiCalc=t=>String(t).replace(/\{\{\s*calc:\s*([^}]+)\}\}/gi,(m,e)=>{try{return String(+aiEval(e).toPrecision(10))}catch(x){return m}});
 let AIH=[],aiBusy=false;
 function aiFmt(t){return esc(String(t)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
 async function aiCall(){
-  const key=tcGet('tcAiKey','').trim(),model=tcGet('tcAiModel','openai');
   const msgs=[{role:'system',content:AI_SYS}].concat(AIH.filter(m=>!m.err).slice(-12).map(m=>({role:m.role,content:m.content})));
-  const eps=key?[['https://gen.pollinations.ai/v1/chat/completions',key]]:[['https://text.pollinations.ai/openai',''],['https://gen.pollinations.ai/v1/chat/completions','']];
-  let last='network';
-  for(const [url,k] of eps){
-    for(const m of (model==='openai'?['openai']:[model,'openai'])){
+  const sel=tcGet('tcAiProv','pollinations'),fails=[];
+  const order=[sel].concat(Object.keys(AI_P).filter(p=>p!==sel&&p!=='pollinations'&&aiKey(p)),sel==='pollinations'?[]:['pollinations']);
+  for(const p of order){
+    const P=AI_P[p],key=aiKey(p);
+    if(!key&&!P.nokey){fails.push(P.s+': no key');continue;}
+    const url=p==='pollinations'&&key?'https://gen.pollinations.ai/v1/chat/completions':P.u;
+    const cm=tcGet('tcAiMod_'+p,'').trim(),models=(cm&&p===sel?[cm]:[]).concat(P.m);
+    for(const m of models){
+      let st='';
       try{
-        const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
-        const r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},k?{Authorization:'Bearer '+k}:{}),body:JSON.stringify({model:m,messages:msgs}),signal:ctl.signal});
+        const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
+        const r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},key?{Authorization:'Bearer '+key}:{}),body:JSON.stringify({model:m,messages:msgs,temperature:.2}),signal:ctl.signal});
         clearTimeout(tm);
-        if(r.status===401||r.status===403){last='key';continue;}
-        if(!r.ok){last='HTTP '+r.status;continue;}
-        const j=await r.json(),t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-        if(t)return t;last='empty reply';
-      }catch(e){last=e&&e.name==='AbortError'?'timeout':'network';}
+        if(r.ok){const j=await r.json(),t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(t)return aiCalc(t);st='empty reply';}
+        else st=(r.status===401||r.status===403)?'key rejected':(r.status===402||r.status===429)?'busy or limit reached':'HTTP '+r.status;
+      }catch(e){st=e&&e.name==='AbortError'?'timeout':'network';}
+      if(st==='key rejected'||st==='busy or limit reached'){fails.push(P.s+': '+st);break;}
+      if(m===models[models.length-1])fails.push(P.s+': '+st);
     }
   }
-  throw new Error(key?(last==='key'?'The key was not accepted. Check the key in Settings (right side) and paste it again.':'Could not reach the AI ('+last+'). Check your internet connection and try again in a moment.')
-    :'The free AI is busy/rate-limited right now. Wait a few seconds and press Send again — or paste a free key in Settings (right side) for unlimited, faster replies.');
+  throw new Error('No AI provider answered ('+fails.join('; ')+'). Wait a few seconds and press Send again, or add a free Gemini or Groq key in AI Settings (right side) for reliable replies.');
 }
 VIEWS.ai=function(root){
   const chips=['How do I convert meters to KG?','GSM 205, width 60 inch: what is the weight of 300 m?','How do I calculate sublimation paper consumption?'];
   root.innerHTML=
-    '<div class="page-head"><div><h1>AI Assistant</h1><p class="sub">Free AI for textile questions, formulas and general help. Replies in English. Tip: the 🏆 button (bottom-right) opens this from any page.</p></div><div class="head-actions"><button class="btn ghost" id="aiClr">New chat</button></div></div>'+
+    '<div class="page-head"><div><h1>AI Assistant</h1><p class="sub">Free AI for textile questions, formulas and general help. Replies in English. Tip: the little AI buddy button (bottom-right) opens this from any page.</p></div><div class="head-actions"><button class="btn ghost" id="aiClr">New chat</button></div></div>'+
     '<div class="grid2"><div class="card"><div class="ai-log" id="aiLog"></div>'+
       '<div class="ai-chips">'+chips.map(c=>'<button class="btn sm ai-chip">'+esc(c)+'</button>').join('')+'</div>'+
-      '<div class="ai-in"><textarea id="aiTxt" rows="2" placeholder="Ask anything... (Enter to send)"></textarea><button class="btn primary" id="aiSend">Send</button></div></div>'+
+      '<div class="ai-in"><textarea id="aiTxt" rows="2" placeholder="Ask anything... (Enter to send)"></textarea><button class="btn" id="aiMic" title="Speak your question">🎤</button><select id="aiVL" title="Voice language" style="max-width:74px"><option value="en-US">EN</option><option value="ur-PK">اردو</option></select><button class="btn" id="aiSpk" title="Read answers aloud">🔇</button><button class="btn primary" id="aiSend">Send</button></div></div>'+
     '<div class="card"><h2>AI Settings</h2>'+
-      '<div class="field"><label>Free API key (optional — speeds things up)</label><input type="password" id="aiKey" placeholder="leave empty to use free, no-key mode" autocomplete="off"></div>'+
-      '<div class="field" style="margin-top:10px"><label>Model</label><select id="aiModel"><option value="openai">openai (default)</option><option value="gemini">gemini</option><option value="deepseek">deepseek</option><option value="mistral">mistral</option></select></div>'+
-      '<div class="row" style="margin-top:12px"><button class="btn primary" id="aiSave">Save</button><a class="btn" href="https://enter.pollinations.ai" target="_blank" rel="noopener">Get free key</a></div>'+
-      '<div class="gcnote"><b>You do NOT need a key to start</b> — Send already works free, no sign-up. It is only rate-limited per internet connection, so on a busy moment it may ask you to wait a few seconds.<br><br><b>Want it faster, with no waiting?</b> Get your own free key:<br>1) Press "Get free key" (enter.pollinations.ai).<br>2) Create a free account, no card needed.<br>3) Copy the key, paste it above and press Save.<br><br>Questions are sent to Pollinations\' servers, so do not type private business data (prices, client names, etc.) — ask about formulas and general consumption instead. Internet is required.</div></div></div>';
+      '<div class="field"><label>AI provider</label><select id="aiProv">'+Object.keys(AI_P).map(k=>'<option value="'+k+'">'+AI_P[k].n+'</option>').join('')+'</select></div>'+
+      '<div class="field" style="margin-top:10px"><label>Free API key (stored only in this browser)</label><input type="password" id="aiKey" placeholder="paste your free key" autocomplete="off"></div>'+
+      '<div class="field" style="margin-top:10px"><label>Model (optional - empty = best default)</label><input type="text" id="aiModel" placeholder="auto" autocomplete="off"></div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn primary" id="aiSave">Save</button><a class="btn" id="aiGet" href="#" target="_blank" rel="noopener">Get free key</a></div>'+
+      '<div class="gcnote"><b>Best free quality:</b> Google Gemini (free key from AI Studio, no card). Groq is the fastest. With no key, Pollinations still answers free, but with a smaller model and a per-connection limit. If a provider is busy or rejects its key, the app automatically tries the next provider that has a key.<br><br>Free tiers have daily limits, and Google may use free-tier prompts to improve its products - do not type private business data (prices, client names). Internet is required.</div></div></div>';
   const log=$('#aiLog');
   const draw=()=>{
     log.innerHTML=(AIH.length?'':'<div class="ai-m b">Hello! I am TexConsume AI. Ask me about fabric, GSM, sublimation, consumption or anything else.</div>')+
@@ -2904,16 +3141,31 @@ VIEWS.ai=function(root){
   const send=async q=>{
     q=(q||'').trim();if(!q||aiBusy)return;
     AIH.push({role:'user',content:q});aiBusy=true;$('#aiTxt').value='';draw();
-    try{AIH.push({role:'assistant',content:await aiCall()});}
+    try{const a=await aiCall();AIH.push({role:'assistant',content:a});if(tcGet('tcSpeak','0')==='1')aiSay(a);}
     catch(e){AIH.push({role:'assistant',content:'⚠ '+e.message,err:true});}
     aiBusy=false;if($('#aiLog')===log)draw();
   };
   $('#aiSend').onclick=()=>send($('#aiTxt').value);
   $('#aiTxt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send($('#aiTxt').value);}};
   $$('.ai-chip').forEach(b=>b.onclick=()=>send(b.textContent));
-  $('#aiClr').onclick=()=>{AIH=[];draw();};
-  $('#aiKey').value=tcGet('tcAiKey','');$('#aiModel').value=tcGet('tcAiModel','openai');
-  $('#aiSave').onclick=()=>{tcSet('tcAiKey',$('#aiKey').value.trim());tcSet('tcAiModel',$('#aiModel').value);toast('AI settings saved','ok');};
+  $('#aiClr').onclick=()=>{AIH=[];draw();try{speechSynthesis.cancel()}catch(e){}};
+  $('#aiSpk').textContent=tcGet('tcSpeak','0')==='1'?'\U0001F50A':'\U0001F507';
+  $('#aiSpk').onclick=()=>{const on=tcGet('tcSpeak','0')!=='1';tcSet('tcSpeak',on?'1':'0');$('#aiSpk').textContent=on?'\U0001F50A':'\U0001F507';if(!on)try{speechSynthesis.cancel()}catch(e){}};
+  $('#aiVL').value=tcGet('tcVL','en-US');$('#aiVL').onchange=e=>tcSet('tcVL',e.target.value);
+  $('#aiMic').onclick=()=>{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){toast('Voice input needs Chrome, Edge or Safari. You can still type.','err');return;}
+    if(aiRec){aiRec.stop();return;}
+    const r=aiRec=new SR(),mic=$('#aiMic');r.lang=$('#aiVL').value;r.interimResults=true;mic.classList.add('rec');
+    r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;const tx=$('#aiTxt');if(tx)tx.value=t;};
+    r.onerror=e=>{toast('Voice error: '+(e.error||'unknown')+'. Allow the microphone and try again.','err');};
+    r.onend=()=>{aiRec=null;mic.classList.remove('rec');const tx=$('#aiTxt'),q=tx?tx.value.trim():'';if(q)send(q);};
+    r.start();
+  };
+  const pv=()=>$('#aiProv').value;
+  const load=()=>{const p=pv();$('#aiKey').value=aiKey(p);$('#aiModel').value=tcGet('tcAiMod_'+p,'');$('#aiGet').href=AI_P[p].k;};
+  $('#aiProv').value=tcGet('tcAiProv','pollinations');load();$('#aiProv').onchange=load;
+  $('#aiSave').onclick=()=>{const p=pv();tcSet('tcAiKey_'+p,$('#aiKey').value.trim());tcSet('tcAiMod_'+p,$('#aiModel').value.trim());tcSet('tcAiProv',p);toast('AI settings saved','ok');};
   draw();
 };
 
@@ -2932,6 +3184,13 @@ function cpSvg(){
   t+='<path d="M150 -2L160 16H140Z" fill="var(--gold)" stroke="#101018" stroke-width="1.5" stroke-linejoin="round"/>';
   return '<svg viewBox="-6 -6 312 312" role="img" aria-label="Compass">'+t+'</svg>';
 }
+function cpHead(a,b,g){
+  const r=Math.PI/180,A=a*r,B=(b||0)*r,G=(g||0)*r;
+  const tx=-Math.sin(A)*Math.cos(B),ty=Math.cos(A)*Math.cos(B);
+  const bx=-Math.cos(A)*Math.sin(G)-Math.sin(A)*Math.cos(G)*Math.sin(B),by=-Math.sin(A)*Math.sin(G)+Math.cos(A)*Math.cos(G)*Math.sin(B);
+  const f=Math.hypot(tx,ty)>=Math.hypot(bx,by);
+  return (Math.atan2(f?tx:bx,f?ty:by)/r+360)%360;
+}
 let cpTok=0;
 VIEWS.compass=function(root){
   const tok=++cpTok;let cur=0,tgt=0,got=false;
@@ -2940,16 +3199,20 @@ VIEWS.compass=function(root){
     '<div class="card"><div class="cp-wrap">'+cpSvg()+'</div><div class="cp-read"><b id="cpDeg">0°</b><span id="cpDir">N</span></div>'+
     '<div class="cp-msg" id="cpMsg">Press Start, then hold the phone flat and turn around.</div>'+
     '<div class="field"><label>Manual bearing (when there is no sensor)</label><input type="range" id="cpMan" min="0" max="359" value="0"></div>'+
-    '<p class="sub" style="margin-top:10px">The compass shows magnetic north, which can differ from true north by a few degrees. Keep it away from magnets and metal. The sensor needs the page to be opened over https or in Chrome.</p></div>';
+    '<div class="field"><label>Magnetic declination for true north (degrees, east +, west -; 0 = magnetic north)</label><input type="number" id="cpDec" step="0.1" min="-30" max="30" value="0"></div>'+
+    '<p class="sub" style="margin-top:10px">Phone compasses read magnetic north. Enter your local declination (look it up on the NOAA declination calculator) to show true north. Accuracy is limited by the phone sensor (typically a few degrees) - keep it away from magnets, metal and speakers. The sensor needs the page to be opened over https or in Chrome.</p></div>';
   const stop=()=>{removeEventListener('deviceorientationabsolute',onO,true);removeEventListener('deviceorientation',onO,true);};
   const onO=e=>{
     if(tok!==cpTok||!$('#cpDial')){stop();return;}
     let h=null;
     if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
-    else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+    else if(e.alpha!=null&&(e.absolute||e.type==='deviceorientationabsolute'))h=cpHead(e.alpha,e.beta,e.gamma);
     if(h==null||isNaN(h))return;
-    tgt=(h+((screen.orientation&&screen.orientation.angle)||0)+720)%360;
-    if(!got){got=true;$('#cpMsg').textContent='Live sensor active';}
+    tgt=(h+((screen.orientation&&screen.orientation.angle)||0)+(parseFloat(tcGet('tcDecl','0'))||0)+720)%360;
+    const ac=e.webkitCompassAccuracy;
+    if(typeof ac==='number'&&ac>=0)$('#cpMsg').textContent='Live sensor - accuracy \u00b1'+Math.round(ac)+'\u00b0'+(ac>20?' - wave the phone in a figure-8 to calibrate':'');
+    else if(!got)$('#cpMsg').textContent='Live sensor active - if it drifts, wave the phone in a figure-8';
+    got=true;
   };
   const loop=()=>{
     if(tok!==cpTok||!$('#cpDial'))return;
@@ -2969,6 +3232,7 @@ VIEWS.compass=function(root){
     $('#cpMsg').textContent='Waiting for the sensor...';
     setTimeout(()=>{if(!got&&tok===cpTok&&$('#cpMsg'))$('#cpMsg').textContent='No compass sensor found on this device. Open it on a phone or use the manual slider.';},2500);
   };
+  $('#cpDec').value=tcGet('tcDecl','0');$('#cpDec').oninput=e=>{const v=parseFloat(e.target.value);tcSet('tcDecl',isFinite(v)?v:0);};
   $('#cpMan').oninput=e=>{tgt=+e.target.value;$('#cpMsg').textContent='Manual mode';};
 };
 
@@ -3008,10 +3272,10 @@ VIEWS.scales=function(root){
       '<div class="tbl-scroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>Unit</th><th style="text-align:right">Result</th></tr></thead><tbody id="cvOut"></tbody></table></div></div>';
   const ruler=()=>{
     $('#rlBox').innerHTML=rlSvg(k);$('#rlCard').style.width=(85.6*k).toFixed(1)+'px';
-    $('#rlInfo').textContent='1 cm = '+(k*10).toFixed(2)+' px · 1 inch = '+(k*25.4).toFixed(2)+' px. Calibration is remembered on this device.';
+    $('#rlInfo').textContent='1 cm = '+(k*10).toFixed(2)+' px · 1 inch = '+(k*25.4).toFixed(2)+' px. Calibration is remembered on this device.'+(parseFloat(tcGet('tcPxMmDpr','0'))&&Math.abs(parseFloat(tcGet('tcPxMmDpr','0'))-devicePixelRatio)>.01?' \u26a0 Browser zoom or screen changed since calibration - calibrate again.':'');
   };
   $('#rlK').value=k;ruler();
-  $('#rlK').oninput=e=>{k=parseFloat(e.target.value);tcSet('tcPxMm',k);ruler();};
+  $('#rlK').oninput=e=>{k=parseFloat(e.target.value);tcSet('tcPxMm',k);tcSet('tcPxMmDpr',devicePixelRatio);ruler();};
   const units=()=>{const u=Object.keys(CV_U[$('#cvCat').value]);$('#cvFrom').innerHTML=u.map(x=>'<option>'+x+'</option>').join('');conv();};
   const conv=()=>{
     const U=CV_U[$('#cvCat').value],v=parseFloat($('#cvVal').value),f=U[$('#cvFrom').value];
@@ -3031,7 +3295,7 @@ VIEWS.data=function(root){
         '<div class="row"><button class="btn primary" id="dExport">Export JSON Backup</button>'+
         '<button class="btn" id="dImport">Import JSON Backup</button></div>'+
         '<input type="file" id="dFile" accept="application/json" style="display:none"/>'+
-        '<p class="sub" style="margin-top:10px">Backup contains orders, standards, formulas, history, stock, machines and conversion factors.</p>'+
+        '<p class="sub" style="margin-top:10px">Backup contains orders, standards, formulas, history, stock, machines, conversion factors, users &amp; access, the fabric master and the garment master.</p>'+
         '<div style="margin-top:12px" class="row"><button class="btn ghost" id="dCsvOrders">Orders CSV</button>'+
         '<button class="btn ghost" id="dCsvStd">Standards CSV</button><button class="btn ghost" id="dPrint">Print Summary</button></div>'+
       '</div>'+
@@ -3055,6 +3319,9 @@ VIEWS.data=function(root){
       '<tr><td>Stock records</td><td>'+state.stock.length+'</td></tr>'+
       '<tr><td>Machines</td><td>'+state.machines.length+'</td></tr>'+
       '<tr><td>Custom factors</td><td>'+state.customFactors.length+'</td></tr>'+
+      '<tr><td>Users</td><td>'+state.users.length+'</td></tr>'+
+      '<tr><td>Fabrics (master list)</td><td>'+GC_FABRICS.length+'</td></tr>'+
+      '<tr><td>Garments (master list)</td><td>'+garmentNames().length+'</td></tr>'+
       '</tbody></table></div>';
     $('#dCounts').innerHTML='<div class="res-grid">'+
       kpiCard('Orders',String(state.orders.length),'')+
@@ -3066,7 +3333,7 @@ VIEWS.data=function(root){
   $('#dExport').onclick=()=>{
     const payload={app:'TexConsume Pro',version:1,exportedAt:new Date().toISOString(),
       orders:state.orders,standards:state.standards,formulas:state.formulas,history:state.history,
-      stock:state.stock,machines:state.machines,customFactors:state.customFactors,
+      stock:state.stock,machines:state.machines,customFactors:state.customFactors,users:state.users,fabricMaster:GC_FABRICS,garmentMaster:GARMENT_MASTER,
       meta:[{id:'theme',value:state.theme},{id:'decimals',value:state.decimals}]};
     download('texconsume_backup_'+today()+'.json',JSON.stringify(payload,null,2),'application/json');
     toast('Backup exported','ok');
@@ -3084,7 +3351,18 @@ VIEWS.data=function(root){
       }
       if(Array.isArray(data.customFactors))state.customFactors=data.customFactors;
       if(Array.isArray(data.meta))data.meta.forEach(m=>{if(m.id==='theme')state.theme=m.value;if(m.id==='decimals')state.decimals=m.value;});
-      await loadAll();applyTheme();render();toast('Backup restored','ok');
+      if(Array.isArray(data.users)&&data.users.some(x=>x&&x.role==='admin')){await dbClear('users');for(const r of data.users)await dbPut('users',r);}   /* never restore a user list with no admin */
+      if(Array.isArray(data.fabricMaster))await dbPut('meta',{id:'fabricMaster',value:data.fabricMaster});
+      if(Array.isArray(data.garmentMaster))await dbPut('meta',{id:'garmentMaster',value:data.garmentMaster});
+      await loadAll();applyTheme();
+      const cu=state.currentUser?state.users.find(x=>x.id===state.currentUser.id):null;
+      if(state.currentUser&&!cu){   /* the restored list no longer has this login: sign out cleanly */
+        state.currentUser=null;try{localStorage.removeItem('tcSession');}catch(e){}
+        updateUserBadge();renderLogin();toast('Backup restored — please sign in again','ok');
+      }else{
+        if(cu){state.currentUser=cu;updateUserBadge();}
+        render();toast('Backup restored','ok');
+      }
     }catch(err){toast('Import failed: '+err.message,'err');}
     e.target.value='';
   };
@@ -3126,6 +3404,322 @@ VIEWS.data=function(root){
   };
   $('#dTestOut').innerHTML='';
 };
+
+/* =====================================================================
+   19b. USERS & ACCESS (admin-only: logins + per-user module permissions)
+   ===================================================================== */
+const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const userEmail=u=>(u&&(u.email||u.username))||'';
+const sameLogin=(u,v)=>[u.email,u.username].some(x=>x&&String(x).toLowerCase()===String(v).toLowerCase());
+VIEWS.users=function(root){
+  if(!state.currentUser||state.currentUser.role!=='admin'){
+    root.innerHTML='<div class="empty-note">Admin access only.</div>';return;
+  }
+  root.innerHTML=
+    '<div class="page-head"><div><h1>Users &amp; Access</h1><p class="sub">Add each team member by email and decide which modules they can open. Tick a box in the matrix and it saves instantly. An Admin login gets the admin panel only; daily work screens are for Main Users.'+
+    '<br/>Note: this app runs in the browser (no server), so users are stored on this device. To use the same users on another PC, export a backup from <b>Data &amp; Backup</b> and import it there.</p></div>'+
+    '<div class="head-actions"><button class="btn primary" id="uAdd">+ Add User</button></div></div>'+
+    '<div id="uList" class="grid3"></div>'+
+    '<div class="card"><h2>Access Matrix</h2><p class="sub" style="margin-bottom:10px">Who can open what. Tick = allowed. Only Main Users are listed here: an Admin login never sees these work modules.</p><div id="uMatrix"></div></div>';
+  drawUserList();drawMatrix();
+  $('#uAdd').onclick=()=>openUserModal(null);
+};
+function permCount(u){return u.role==='admin'?PERM_MODULES.length:PERM_MODULES.filter(m=>!(u.perms&&u.perms[m[0]]===false)).length;}
+function drawUserList(){
+  const host=$('#uList');if(!host)return;
+  const admins=state.users.filter(u=>u.role==='admin').length;
+  host.innerHTML=(state.users.map(u=>{
+    const isMe=state.currentUser&&state.currentUser.id===u.id;
+    const canDel=!isMe&&!(u.role==='admin'&&admins<=1);
+    return '<div class="card tight"><div class="row" style="justify-content:space-between;align-items:flex-start">'+
+      '<div style="min-width:0"><b>'+esc(u.name||userEmail(u))+'</b><br/><span class="badge '+(u.role==='admin'?'ok':'')+'">'+(u.role==='admin'?'Admin':'Main User')+'</span>'+(isMe?' <span class="pill">you</span>':'')+
+      '<p class="sub" style="margin-top:6px;word-break:break-all">Email: <b>'+esc(userEmail(u))+'</b></p>'+
+      '<p class="sub">'+(u.role==='admin'?'Admin panel only':permCount(u)+' of '+PERM_MODULES.length+' modules allowed')+'</p>'+
+      '</div>'+
+      '<div class="row">'+
+        '<button class="btn sm" data-edit="'+u.id+'">Edit</button>'+
+        (canDel?'<button class="btn sm danger" data-del="'+u.id+'">Delete</button>':'')+
+      '</div></div></div>';
+  }).join(''))||'<div class="empty-note">No users yet.</div>';
+  $$('[data-edit]',host).forEach(b=>b.onclick=()=>openUserModal(state.users.find(u=>u.id===b.dataset.edit)));
+  $$('[data-del]',host).forEach(b=>b.onclick=async()=>{
+    if(!confirm('Delete this user? This cannot be undone.'))return;
+    await dbDel('users',b.dataset.del);
+    state.users=state.users.filter(u=>u.id!==b.dataset.del);
+    drawUserList();drawMatrix();toast('User deleted','ok');
+  });
+}
+function drawMatrix(){
+  const host=$('#uMatrix');if(!host)return;
+  const us=state.users.filter(u=>u.role!=='admin');
+  if(!us.length){host.innerHTML='<div class="empty-note">No Main Users yet. Click “+ Add User” and choose the Main User role.</div>';return;}
+  const stick='position:sticky;left:0;background:var(--panel);z-index:1';
+  const head='<th style="'+stick+';z-index:3;background:var(--panel2)">Module</th>'+us.map(u=>
+    '<th style="text-align:center;white-space:normal;min-width:120px">'+esc(u.name||userEmail(u))+'<br/><span style="text-transform:none;font-weight:400;letter-spacing:0;color:var(--txt3);word-break:break-all">'+esc(userEmail(u))+'</span></th>').join('');
+  const body=PERM_MODULES.map(m=>'<tr><td style="'+stick+';font-weight:600;white-space:nowrap">'+esc(m[1])+'</td>'+us.map(u=>{
+    const on=!(u.perms&&u.perms[m[0]]===false);
+    return '<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" data-mod="'+m[0]+'" '+(on?'checked ':'')+'/></td>';
+  }).join('')+'</tr>').join('');
+  const foot='<tr><td style="'+stick+';font-weight:600">Quick set</td>'+us.map(u=>'<td style="text-align:center;white-space:nowrap"><button class="btn sm ghost" data-all="'+u.id+'">All</button> <button class="btn sm ghost" data-none="'+u.id+'">None</button></td>').join('')+'</tr>';
+  host.innerHTML='<div class="tbl-scroll"><table class="tbl"><thead><tr>'+head+'</tr></thead><tbody>'+body+foot+'</tbody></table></div>';
+  const save=async u=>{
+    await dbPut('users',u);
+    if(state.currentUser&&state.currentUser.id===u.id){state.currentUser=u;buildNav();}
+    drawUserList();
+  };
+  $$('input[data-mod]',host).forEach(c=>c.onchange=async()=>{
+    const u=state.users.find(x=>x.id===c.dataset.uid);if(!u)return;
+    u.perms=Object.assign({},u.perms||{});
+    if(c.checked)delete u.perms[c.dataset.mod];else u.perms[c.dataset.mod]=false;
+    await save(u);toast('Access updated','ok');
+  });
+  $$('[data-all]',host).forEach(b=>b.onclick=async()=>{const u=state.users.find(x=>x.id===b.dataset.all);if(!u)return;u.perms={};await save(u);drawMatrix();toast('Full access given','ok');});
+  $$('[data-none]',host).forEach(b=>b.onclick=async()=>{const u=state.users.find(x=>x.id===b.dataset.none);if(!u)return;u.perms=denyMap(PERM_MODULES.map(m=>m[0]));await save(u);drawMatrix();toast('All modules removed','ok');});
+}
+function openUserModal(u){
+  const editing=!!u;
+  const perms=u?(u.perms||{}):denyMap(DEFAULT_MAIN_DENY);
+  const permsHTML=PERM_MODULES.map(m=>
+    '<label class="row" style="gap:6px;min-width:170px;font-weight:400"><input type="checkbox" data-perm="'+m[0]+'" '+(perms[m[0]]===false?'':'checked')+'/> '+esc(m[1])+'</label>').join('');
+  modal(editing?'Edit User':'Add User',
+    '<div class="form-grid">'+
+      '<div class="field"><label>Full Name</label><input id="uName" value="'+esc(u?u.name||'':'')+'" placeholder="e.g. Store Manager"/></div>'+
+      '<div class="field"><label>Email (login ID)</label><input id="uUser" type="text" inputmode="email" value="'+esc(u?userEmail(u):'')+'" placeholder="name@company.com" autocomplete="off"/></div>'+
+      '<div class="field"><label>Role</label><select id="uRole"><option value="main" '+(u&&u.role==='main'?'selected':'')+'>Main User</option><option value="admin" '+(u&&u.role==='admin'?'selected':'')+'>Admin</option></select></div>'+
+      '<div class="field"><label>'+(editing?'New Password (leave blank to keep current)':'Password')+'</label><input id="uPass" type="password" autocomplete="new-password"/></div>'+
+      '<div class="sep"></div>'+
+      '<div class="legend">Module Access — uncheck to deny (only used for the Main User role)</div>'+
+      '<div style="grid-column:1/-1"><button type="button" class="btn sm ghost" id="uAll">All</button> <button type="button" class="btn sm ghost" id="uNone">None</button></div>'+
+      '<div id="uPerms" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px">'+permsHTML+'</div>'+
+    '</div>'+
+    '<p class="sub" id="uRoleNote" style="margin-top:10px"></p>',
+    '<button class="btn ghost" id="uCancel">Cancel</button><button class="btn primary" id="uSave">Save</button>');
+  const mRoot=$('#modalRoot');
+  const updNote=()=>{const n=$('#uRoleNote');if(n)n.textContent=$('#uRole').value==='admin'?'Admin sees the admin panel only (users, fabrics, standards, formulas, backup). Choose Main User for people who do the daily work.':'';};
+  $('#uRole').onchange=updNote;updNote();
+  $('#uAll').onclick=()=>$$('[data-perm]',mRoot).forEach(c=>c.checked=true);
+  $('#uNone').onclick=()=>$$('[data-perm]',mRoot).forEach(c=>c.checked=false);
+  $('#uCancel').onclick=closeModal;
+  $('#uSave').onclick=async()=>{
+    const emailRaw=$('#uUser').value.trim();
+    const name=$('#uName').value.trim();
+    const role=$('#uRole').value;
+    const passRaw=$('#uPass').value;
+    if(!emailRaw){toast('Email is required','err');return;}
+    const legacy=editing&&sameLogin(u,emailRaw);   /* an old plain username stays valid until the admin changes it */
+    if(!EMAIL_RE.test(emailRaw)&&!legacy){toast('Enter a valid email address','err');return;}
+    const email=EMAIL_RE.test(emailRaw)?emailRaw.toLowerCase():emailRaw;
+    if(!editing&&!passRaw){toast('Password is required for a new user','err');return;}
+    const dup=state.users.find(x=>sameLogin(x,email)&&(!u||x.id!==u.id));
+    if(dup){toast('That email is already in use','err');return;}
+    if(editing&&u.role==='admin'&&role==='main'&&state.users.filter(x=>x.role==='admin').length<=1){
+      toast('At least one Admin must remain','err');return;
+    }
+    const newPerms={};
+    $$('[data-perm]',mRoot).forEach(c=>{if(!c.checked)newPerms[c.dataset.perm]=false;});
+    const rec=u?Object.assign({},u):{id:uid()};
+    rec.username=email;rec.email=email;rec.name=name;rec.role=role;rec.perms=newPerms;
+    if(passRaw)rec.pass=simpleHash(passRaw);
+    await dbPut('users',rec);
+    if(editing){const i=state.users.findIndex(x=>x.id===u.id);state.users[i]=rec;}
+    else state.users.push(rec);
+    if(state.currentUser&&state.currentUser.id===rec.id){state.currentUser=rec;updateUserBadge();}
+    closeModal();drawUserList();drawMatrix();buildNav();toast('User saved','ok');
+  };
+}
+
+/* =====================================================================
+   19c. FABRIC MASTER (admin-only: one fabric list that feeds every fabric picker)
+   Row = [NAME, GSM, standard consumption per garment, unit ('kg'|'m'), orders in sample]
+   GC_FABRICS is edited IN PLACE, so Fabric / Knitted / Dyed / Garment pickers all see changes instantly.
+   ===================================================================== */
+function applyFabricMaster(rows){
+  const clean=rows.filter(r=>Array.isArray(r)&&r[0]).map(r=>[String(r[0]).trim().toUpperCase(),Number(r[1])||0,Number(r[2])||0,r[3]==='m'?'m':'kg',Number(r[4])||0]);
+  GC_FABRICS.length=0;clean.forEach(r=>GC_FABRICS.push(r));
+}
+async function saveFabricMaster(){
+  GC_FABRICS.sort((x,y)=>x[0].localeCompare(y[0]));
+  await dbPut('meta',{id:'fabricMaster',value:GC_FABRICS.map(r=>r.slice())});
+}
+VIEWS.fabrics=function(root){
+  if(!state.currentUser||state.currentUser.role!=='admin'){
+    root.innerHTML='<div class="empty-note">Admin access only.</div>';return;
+  }
+  root.innerHTML=
+    '<div class="page-head"><div><h1>Fabric Master</h1><p class="sub">Add, edit or remove company fabrics here. The Fabric, Knitted, Dyed and Garment Consumption pickers all read this one list, so a change shows up everywhere straight away.</p></div>'+
+    '<div class="head-actions"><button class="btn ghost" id="fmReset">Reset to company list</button><button class="btn primary" id="fmAdd">+ Add Fabric</button></div></div>'+
+    '<div class="card"><div class="row" style="margin-bottom:10px"><input id="fmQ" placeholder="Search fabric…" style="max-width:260px"/><span class="pill" id="fmCount"></span></div><div id="fmList"></div></div>';
+  const baseNames=new Set(GC_FABRICS_BASE.map(r=>r[0]));
+  const draw=()=>{
+    const q=($('#fmQ').value||'').trim().toUpperCase();
+    const list=GC_FABRICS.filter(f=>!q||f[0].indexOf(q)>=0);
+    $('#fmCount').textContent=list.length+' of '+GC_FABRICS.length+' fabrics';
+    $('#fmList').innerHTML=list.length?
+      '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Fabric</th><th style="text-align:right">GSM</th><th style="text-align:right">Std consumption / garment</th><th>Unit</th><th>Source</th><th style="width:130px"></th></tr></thead><tbody>'+
+      list.map(f=>'<tr><td><b>'+esc(f[0])+'</b></td><td class="ro">'+nf(f[1],0)+'</td><td class="ro">'+nf(f[2],4)+'</td><td>'+(f[3]==='m'?'m / pc':'kg / pc')+'</td>'+
+        '<td>'+(baseNames.has(f[0])?'<span class="badge">Company</span>':'<span class="badge ok">Added</span>')+'</td>'+
+        '<td style="white-space:nowrap"><button class="btn sm" data-fe="'+esc(f[0])+'">Edit</button> <button class="btn sm danger" data-fd="'+esc(f[0])+'">Delete</button></td></tr>').join('')+
+      '</tbody></table></div>':'<div class="empty-note">No fabrics found.</div>';
+    $$('[data-fe]',root).forEach(b=>b.onclick=()=>openFabricModal(GC_FABRICS.find(x=>x[0]===b.dataset.fe),draw));
+    $$('[data-fd]',root).forEach(b=>b.onclick=async()=>{
+      if(!confirm('Remove "'+b.dataset.fd+'" from the fabric list? Orders and history already saved are not changed.'))return;
+      const i=GC_FABRICS.findIndex(x=>x[0]===b.dataset.fd);if(i>=0)GC_FABRICS.splice(i,1);
+      await saveFabricMaster();draw();toast('Fabric removed','ok');
+    });
+  };
+  $('#fmQ').oninput=draw;
+  $('#fmAdd').onclick=()=>openFabricModal(null,draw);
+  $('#fmReset').onclick=async()=>{
+    if(!confirm('Reset the fabric list to the original company list? Fabrics you added or edited will be lost.'))return;
+    applyFabricMaster(GC_FABRICS_BASE);
+    await dbDel('meta','fabricMaster');draw();toast('Fabric list reset','ok');
+  };
+  draw();
+};
+function openFabricModal(f,after){
+  const editing=!!f;
+  modal(editing?'Edit Fabric':'Add Fabric',
+    '<div class="form-grid">'+
+      '<div class="field"><label>Fabric name</label><input id="fmName" value="'+esc(f?f[0]:'')+'" placeholder="e.g. FRENCH TERRY"/><span class="hint">Saved in capital letters, same as the company list</span></div>'+
+      '<div class="field"><label>GSM</label><input id="fmGsm" type="number" min="0" step="any" value="'+esc(f?f[1]:'')+'"/><span class="hint">Auto-fills GSM when this fabric is picked</span></div>'+
+      '<div class="field"><label>Standard consumption per garment</label><input id="fmStd" type="number" min="0" step="any" value="'+esc(f?f[2]:'')+'"/><span class="hint">Auto-fills the company standard in the Fabric tabs</span></div>'+
+      '<div class="field"><label>Unit</label><select id="fmUnit"><option value="kg"'+(f&&f[3]==='kg'||!f?' selected':'')+'>kg per piece</option><option value="m"'+(f&&f[3]==='m'?' selected':'')+'>metres per piece</option></select></div>'+
+    '</div>',
+    '<button class="btn ghost" id="fmCancel">Cancel</button><button class="btn primary" id="fmSave">Save</button>');
+  $('#fmCancel').onclick=closeModal;
+  setTimeout(()=>{const n=$('#fmName');if(n)n.focus();},30);
+  $('#fmSave').onclick=async()=>{
+    const name=$('#fmName').value.trim().toUpperCase();
+    const gsm=num($('#fmGsm').value,0),std=num($('#fmStd').value,0),unit=$('#fmUnit').value==='m'?'m':'kg';
+    if(!name){toast('Fabric name is required','err');return;}
+    if(!(gsm>0)){toast('Enter a GSM greater than 0','err');return;}
+    if(!(std>0)){toast('Enter a standard consumption greater than 0','err');return;}
+    if(GC_FABRICS.some(x=>x[0]===name&&(!f||x!==f))){toast('That fabric already exists','err');return;}
+    if(editing){f[0]=name;f[1]=gsm;f[2]=std;f[3]=unit;}
+    else GC_FABRICS.push([name,gsm,std,unit,0]);
+    await saveFabricMaster();
+    closeModal();if(after)after();toast('Fabric saved — now available in every fabric list','ok');
+  };
+}
+
+/* =====================================================================
+   19d. GARMENT MASTER (admin-only: one garment list + size-M consumption that feeds every garment picker)
+   Record = {name, unit:'m' (fabric metres per piece at size M, same metres for any width) | 'area' (m² per piece), val, grade (% per size step, optional)}
+   The built-in tables are restored first and the records re-applied, so Edit / Revert / Delete are always clean.
+   ===================================================================== */
+function resetGarmentTables(){
+  GC_GARMENTS.length=0;GC_G_BASE.names.forEach(n=>GC_GARMENTS.push(n));
+  [[GC_BASE_M,GC_G_BASE.base],[GC_VER_M,GC_G_BASE.ver],[GC_VER_ALIAS,GC_G_BASE.alias]].forEach(pair=>{
+    Object.keys(pair[0]).forEach(k=>delete pair[0][k]);Object.assign(pair[0],pair[1]);
+  });
+}
+function applyGarmentMaster(list){
+  resetGarmentTables();
+  (list||[]).forEach(r=>{
+    const k=gcKey(r&&r.name);if(!k)return;
+    if(GC_GARMENTS.indexOf(k)<0)GC_GARMENTS.push(k);
+    const v=Number(r.val)||0,gr=(r.grade===''||r.grade==null)?null:Number(r.grade);
+    const ga=GC_STD.gar[k]||(GC_STD.gar[k]={});
+    if(v>0){
+      if(r.unit==='area')ga.base=v;                                  /* area: saved company standard (width independent) */
+      else{GC_VER_M[k]=v;delete GC_VER_ALIAS[k];delete ga.base;}      /* metres at size M: same route as the verified list */
+    }
+    if(gr!==null&&isFinite(gr))ga.grade=gr;
+    if(!Object.keys(ga).length)delete GC_STD.gar[k];
+  });
+}
+async function persistGarmentMaster(){
+  await dbPut('meta',{id:'garmentMaster',value:GARMENT_MASTER});
+  await dbPut('meta',{id:'gcStd',value:GC_STD});
+}
+function garmentIsBuiltIn(k){return GC_G_BASE.names.indexOf(k)>=0||(k in GC_G_BASE.base)||(k in GC_G_BASE.ver)||(k in GC_G_BASE.alias);}
+function garmentNames(){
+  const set=new Set(GC_GARMENTS);Object.keys(GC_BASE_M).forEach(k=>set.add(k));Object.keys(GC_VER_M).forEach(k=>set.add(k));
+  return Array.from(set).sort((a,b)=>a.localeCompare(b));
+}
+function garmentRow(k){
+  const rec=GARMENT_MASTER.find(r=>gcKey(r.name)===k),vk=gcVerKey(k),ga=GC_STD.gar[k]||{};
+  let cons='—',unit='m',val=0,note='';
+  if(rec&&Number(rec.val)>0){val=Number(rec.val);unit=rec.unit==='area'?'area':'m';cons=nf(val,4)+(unit==='area'?' m²':' m');note='set by admin';}
+  else if(vk){val=GC_VER_M[vk];cons=nf(val,4)+' m';note=vk!==k?'follows '+vk:'verified';}
+  else if(num(ga.base,0)>0){val=num(ga.base,0);unit='area';cons=nf(val,4)+' m²';note='saved standard';}
+  else if(GC_BASE_M[k]>0){val=GC_BASE_M[k];unit='area';cons=nf(val,4)+' m²';note='estimate';}
+  const grade=(ga.grade!==undefined&&ga.grade!=='')?nf(num(ga.grade,0),2)+'%':GC_STD.grade+'% (default)';
+  return {k,rec,cons,unit,val,note,grade,builtIn:garmentIsBuiltIn(k)};
+}
+VIEWS.garmentmaster=function(root){
+  if(!state.currentUser||state.currentUser.role!=='admin'){
+    root.innerHTML='<div class="empty-note">Admin access only.</div>';return;
+  }
+  root.innerHTML=
+    '<div class="page-head"><div><h1>Garment Master</h1><p class="sub">Add a new garment or change a garment’s consumption here. The Garment Consumption tab and the garment lists in the Fabric tabs read this one list, so a change shows up everywhere straight away.</p></div>'+
+    '<div class="head-actions"><button class="btn ghost" id="gmReset">Reset to company list</button><button class="btn primary" id="gmAdd">+ Add Garment</button></div></div>'+
+    '<div class="card"><div class="row" style="margin-bottom:10px"><input id="gmQ" placeholder="Search garment…" style="max-width:260px"/><span class="pill" id="gmCount"></span></div><div id="gmList"></div></div>';
+  const draw=()=>{
+    const q=($('#gmQ').value||'').trim().toUpperCase();
+    const all=garmentNames(),list=all.filter(k=>!q||k.indexOf(q)>=0);
+    $('#gmCount').textContent=list.length+' of '+all.length+' garments';
+    $('#gmList').innerHTML=list.length?
+      '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Garment</th><th style="text-align:right">Consumption at size M</th><th>Basis</th><th style="text-align:right">Grade / size step</th><th>Source</th><th style="width:150px"></th></tr></thead><tbody>'+
+      list.map(k=>{const g=garmentRow(k);
+        return '<tr><td><b>'+esc(k)+'</b></td><td class="ro">'+g.cons+'</td><td>'+esc(g.note)+'</td><td class="ro">'+esc(g.grade)+'</td>'+
+        '<td>'+(!g.builtIn?'<span class="badge ok">Added</span>':(g.rec?'<span class="badge warn">Edited</span>':'<span class="badge">Company</span>'))+'</td>'+
+        '<td style="white-space:nowrap"><button class="btn sm" data-ge="'+esc(k)+'">Edit</button> '+
+        (!g.builtIn?'<button class="btn sm danger" data-gd="'+esc(k)+'">Delete</button>':(g.rec?'<button class="btn sm ghost" data-gd="'+esc(k)+'">Revert</button>':''))+'</td></tr>';}).join('')+
+      '</tbody></table></div>':'<div class="empty-note">No garments found.</div>';
+    $$('[data-ge]',root).forEach(b=>b.onclick=()=>openGarmentModal(b.dataset.ge,draw));
+    $$('[data-gd]',root).forEach(b=>b.onclick=async()=>{
+      const k=b.dataset.gd,built=garmentIsBuiltIn(k);
+      if(!confirm(built?'Revert "'+k+'" to the company value?':'Delete "'+k+'" from the garment list? Orders and history already saved are not changed.'))return;
+      GARMENT_MASTER=GARMENT_MASTER.filter(r=>gcKey(r.name)!==k);
+      const ga=GC_STD.gar[k];
+      if(!built){delete GC_STD.gar[k];delete GC_STD.over[k];}
+      else if(ga){delete ga.base;delete ga.grade;if(!Object.keys(ga).length)delete GC_STD.gar[k];}
+      applyGarmentMaster(GARMENT_MASTER);await persistGarmentMaster();draw();toast(built?'Reverted to company value':'Garment removed','ok');
+    });
+  };
+  $('#gmQ').oninput=draw;
+  $('#gmAdd').onclick=()=>openGarmentModal(null,draw);
+  $('#gmReset').onclick=async()=>{
+    if(!confirm('Reset the garment list to the original company list? Garments you added or edited here will be lost.'))return;
+    GARMENT_MASTER.forEach(r=>{const k=gcKey(r.name),ga=GC_STD.gar[k];
+      if(!garmentIsBuiltIn(k)){delete GC_STD.gar[k];delete GC_STD.over[k];}
+      else if(ga){delete ga.base;delete ga.grade;if(!Object.keys(ga).length)delete GC_STD.gar[k];}});
+    GARMENT_MASTER=[];applyGarmentMaster([]);
+    await dbDel('meta','garmentMaster');await dbPut('meta',{id:'gcStd',value:GC_STD});draw();toast('Garment list reset','ok');
+  };
+  draw();
+};
+function openGarmentModal(key,after){
+  const editing=!!key,g=editing?garmentRow(key):null;
+  const gv=editing?(g.rec?g.rec.val:(g.val||'')):'',gu=editing?g.unit:'m';
+  const ga=editing?(GC_STD.gar[key]||{}):{};
+  const gg=editing?((g.rec&&g.rec.grade!==''&&g.rec.grade!=null)?g.rec.grade:(ga.grade!==undefined?ga.grade:'')):'';
+  modal(editing?'Edit Garment':'Add Garment',
+    '<div class="form-grid">'+
+      '<div class="field"><label>Garment name</label><input id="gmName" value="'+esc(key||'')+'" '+(editing?'readonly ':'')+'placeholder="e.g. WINDBREAKER"/><span class="hint">'+(editing?'Name cannot be changed. Delete and add again to rename.':'Saved in capital letters, same as the company list')+'</span></div>'+
+      '<div class="field"><label>Consumption at size M</label><input id="gmVal" type="number" min="0" step="any" value="'+esc(gv)+'"/><span class="hint">Other sizes are graded from this</span></div>'+
+      '<div class="field"><label>Consumption is given as</label><select id="gmUnit"><option value="m"'+(gu==='m'?' selected':'')+'>Fabric metres per piece</option><option value="area"'+(gu==='area'?' selected':'')+'>Fabric area per piece (m²)</option></select><span class="hint">Metres: the same metres show for any fabric width. Area: metres = area ÷ fabric width.</span></div>'+
+      '<div class="field"><label>Grade % per size step (optional)</label><input id="gmGr" type="number" min="0" max="25" step="any" value="'+esc(gg)+'" placeholder="'+GC_STD.grade+'"/><span class="hint">Blank = default '+GC_STD.grade+'%</span></div>'+
+    '</div>',
+    '<button class="btn ghost" id="gmCancel">Cancel</button><button class="btn primary" id="gmSave">Save</button>');
+  $('#gmCancel').onclick=closeModal;
+  setTimeout(()=>{const n=$(editing?'#gmVal':'#gmName');if(n)n.focus();},30);
+  $('#gmSave').onclick=async()=>{
+    const k=gcKey($('#gmName').value),val=num($('#gmVal').value,0),unit=$('#gmUnit').value==='area'?'area':'m';
+    const grRaw=$('#gmGr').value.trim(),gr=grRaw===''?'':num(grRaw,0);
+    if(!k){toast('Garment name is required','err');return;}
+    if(!(val>0)){toast('Enter a consumption greater than 0','err');return;}
+    if(gr!==''&&(gr<0||gr>25)){toast('Grade % must be between 0 and 25','err');return;}
+    if(!editing&&garmentNames().indexOf(k)>=0){toast('That garment already exists — use Edit on it','err');return;}
+    const rec={name:k,unit,val,grade:gr};
+    const i=GARMENT_MASTER.findIndex(r=>gcKey(r.name)===k);
+    if(i>=0)GARMENT_MASTER[i]=rec;else GARMENT_MASTER.push(rec);
+    const sg=GC_STD.gar[k];if(sg){delete sg.base;delete sg.grade;if(!Object.keys(sg).length)delete GC_STD.gar[k];}   /* admin value wins over any older saved value */
+    applyGarmentMaster(GARMENT_MASTER);await persistGarmentMaster();
+    closeModal();if(after)after();toast('Garment saved — now available in every garment list','ok');
+  };
+}
 
 /* =====================================================================
    20. SELF-TESTS
@@ -3184,9 +3778,9 @@ function runSelfTests(){
   // Garment auto-consumption: same fabric in len / kg / area mode must give the same KG
   {
     const keep=GC_STD;GC_STD={grade:5,gar:{},over:{}};
-    const base=GC_BASE_M['SHIRT'];
+    const base=GC_BASE_M['BRA'];
     const mk=(mode,size,region)=>{
-      const c={region:region||'US',garment:'SHIRT',fabric:'',gsm:'100',width:'60',wu:'in',basis:'open',mode,waste:'0',rows:[{size:size||'M',qty:'10',val:'',auto:true}]};
+      const c={region:region||'US',garment:'BRA',fabric:'',gsm:'100',width:'60',wu:'in',basis:'open',mode,waste:'0',rows:[{size:size||'M',qty:'10',val:'',auto:true}]};
       gcAutoRow(c.rows[0],c);return {c,calc:gcCalc(c),row:c.rows[0]};
     };
     push('GARMENT AUTO — SHIRT US M area = standard base',mk('area').row.val,base);
@@ -3199,8 +3793,14 @@ function runSelfTests(){
     push('SIZE MAP — EU 48 = US M',gcStep('EU','48'),3);
     push('SIZE MAP — UK 40 = US L',gcStep('UK','40'),4);
     push('GARMENT AUTO — EU 48 gives same area as US M',mk('area','48','EU').row.val,base);
-    GC_STD.over['SHIRT']={3:1.5};
+    GC_STD.over['BRA']={3:1.5};
     push('GARMENT AUTO — saved standard overrides estimate',mk('area').row.val,1.5);
+    {const mkv=(g,mode,size)=>{const c={region:'US',garment:g,fabric:'',gsm:'100',width:'60',wu:'in',basis:'open',mode,waste:'0',rows:[{size,qty:'10',val:'',auto:true}]};gcAutoRow(c.rows[0],c);return c.rows[0];};
+      Object.keys(GC_VER_M).forEach(g=>push('VERIFIED — '+g+' size M = '+GC_VER_M[g]+' m',mkv(g,'len','M').val,GC_VER_M[g],1e-9));
+      Object.keys(GC_VER_ALIAS).forEach(g=>push('VERIFIED ALIAS — '+g+' follows '+GC_VER_ALIAS[g],mkv(g,'len','M').val,GC_VER_M[GC_VER_ALIAS[g]],1e-9));
+      push('VERIFIED — T-SHIRT size L is 5% over M',mkv('T-SHIRT','len','L').val,0.9625*1.05,1e-9);
+      push('VERIFIED — HOODIE size XL is 10% over M',mkv('HOODIE','len','XL').val,1.7775*1.10,1e-9);
+      push('VERIFIED — area mode = meters × width',mkv('HOODIE','area','M').val,1.7775*60*0.0254,1e-9);}
     GC_STD=keep;
   }
 
@@ -3239,7 +3839,7 @@ function runSelfTests(){
       Q.gar.pu='g';Q.gar.pw='284128';
       push('PARTIAL — 284128 g gives the same remaining 1284.04 kg',fqPartShare(fc).mk,1284.04,1e-12);
       Q.gar.pu='kg';Q.gar.pw='284.128';
-      const gm=fqGarModel(fc),r0=gm.valid[0],area=gcStdArea('SHIRT',gcStep('US','M')).area,wm=60*0.0254;
+      const gm=fqGarModel(fc),r0=gm.valid[0],wm=60*0.0254,area=gcStdArea('SHIRT',gcStep('US','M'),wm).area;
       push('PARTIAL — remaining is cut with the full garment consumption (share 100 %)',gm.share,100);
       push('PARTIAL — fabric per piece = area × 1.18 ÷ width(m)',r0?r0.fpm:NaN,area*1.18/wm,1e-12);
       push('PARTIAL — pieces = floor(remaining metres ÷ fabric per piece)',Math.floor((1284.04/0.27432)/(r0?r0.fpm:1)+1e-9),Math.floor((1284.04/0.27432)/(area*1.18/wm)+1e-9));
@@ -3274,7 +3874,7 @@ function mrpFrom(gross,available,issued){
 /* =====================================================================
    GARMENT CONSUMPTION (garment + fabric GSM -> KG / meters)
    ===================================================================== */
-const GC_GARMENTS=["NETBALL SHIRT", "BASEBALL JERSEY FULL FLAP H/S", "BASEBALL JERSEY HALF FLAP H/S", "BASELAYER L/S", "FOOTBALL SHIRT HS", "FOOTBALL SHIRT L/S", "G.K SHIRT L/S", "JERSEY H/S", "JERSEY L/S", "NETBALL SHIRT H/S", "REVRSIBLE RUGBY SHIRT H/S", "RUGBY REV S/SKIN LS", "RUGBY SHIRT H/S", "RUGBY SHIRT L/S", "RUGBY SHIRT REV.D/SKIN F/S", "SLIPOVER L/S", "SLIPOVER S/L", "SOCCER SHIRT H/S", "SWEATSHIRT L/S", "T-SHIRT H/S", "T-SHIRT L/S", "BASKETBALL SHORT", "BASKETBALL VEST", "BIBS", "BONNIE HAT", "BRA", "CLARUS SHORT", "CRICKET PANT", "FOOTBALL SHORT", "GAMES TOP", "HAT", "HOME SHORT", "HOODIE", "HOODIE KANGROO POCKET", "JACKET", "LEGGINGS", "LOGO", "MID LAYER", "PANT", "POLO", "POLO FS", "POLO HS", "PRESENTATION JACKET", "REVERSIBLE HAT", "RUGBY SHIRT", "RUGBY SHORT", "SHIRT", "SHORT", "SINGLET", "SKORT", "SLIPOVER", "SMOCK", "SNOOD", "SOCCER SHORT", "SPORTS TOP", "SWEAT SHIRT", "SWIMMING TRUNK", "TRACK TOP", "TROUSER", "TRUNK", "VEST"];
+const GC_GARMENTS=["JERSEY", "REVERSIBLE RUGBY", "T-SHIRT", "NETBALL SHIRT", "BASEBALL JERSEY FULL FLAP H/S", "BASEBALL JERSEY HALF FLAP H/S", "BASELAYER L/S", "FOOTBALL SHIRT HS", "FOOTBALL SHIRT L/S", "G.K SHIRT L/S", "JERSEY H/S", "JERSEY L/S", "NETBALL SHIRT H/S", "REVRSIBLE RUGBY SHIRT H/S", "RUGBY REV S/SKIN LS", "RUGBY SHIRT H/S", "RUGBY SHIRT L/S", "RUGBY SHIRT REV.D/SKIN F/S", "SLIPOVER L/S", "SLIPOVER S/L", "SOCCER SHIRT H/S", "SWEATSHIRT L/S", "T-SHIRT H/S", "T-SHIRT L/S", "BASKETBALL SHORT", "BASKETBALL VEST", "BIBS", "BONNIE HAT", "BRA", "CLARUS SHORT", "CRICKET PANT", "FOOTBALL SHORT", "GAMES TOP", "HAT", "HOME SHORT", "HOODIE", "HOODIE KANGROO POCKET", "JACKET", "LEGGINGS", "LOGO", "MID LAYER", "PANT", "POLO", "POLO FS", "POLO HS", "PRESENTATION JACKET", "REVERSIBLE HAT", "RUGBY SHIRT", "RUGBY SHORT", "SHIRT", "SHORT", "SINGLET", "SKORT", "SLIPOVER", "SMOCK", "SNOOD", "SOCCER SHORT", "SPORTS TOP", "SWEAT SHIRT", "SWIMMING TRUNK", "TRACK TOP", "TROUSER", "TRUNK", "VEST"];
 /* Company consumption-standard master list — 77 fabrics.
    56 fabrics are taken from the company ledger Fabrics.xlsb (87,394 lines, 38,770 orders); the other 21
    (marked in the list at the bottom of this comment) are not in that ledger and keep their earlier value.
@@ -3367,6 +3967,7 @@ const GC_FABRICS=[
   ["WS 1808022 FABRIC CRICKET CARD 370", 140, 0.03686, "kg", 18826],
   ["XSDI J-MESH", 190, 0.368467, "kg", 6]
 ];
+const GC_FABRICS_BASE=GC_FABRICS.map(r=>r.slice());   /* original company list, kept for the admin's "Reset" button */
 const GC_REGIONS=['US','UK','EU','German','French','Italian','Japanese','Korean','Chinese','Brazilian'];
 const GC_MODES={len:['Fabric per piece (m)','m'],area:['Pattern area per piece (m²)','m²'],kg:['Fabric per piece (kg)','kg']};
 /* Canonical size ladder. Index 3 (M) is the reference size. Every country's size label maps to one
@@ -3389,6 +3990,22 @@ const GC_SIZEMAP={
    Area does not depend on fabric width or GSM, so length (m) and weight (kg) are derived exactly from it.
    Replace with your own marker values in "Consumption Standards". */
 const GC_BASE_M={"BASEBALL JERSEY FULL FLAP H/S":1.45,"BASEBALL JERSEY HALF FLAP H/S":1.35,"BASELAYER L/S":1.2,"FOOTBALL SHIRT HS":1.15,"FOOTBALL SHIRT L/S":1.55,"G.K SHIRT L/S":1.7,"JERSEY H/S":1.2,"JERSEY L/S":1.6,"NETBALL SHIRT H/S":1.1,"REVRSIBLE RUGBY SHIRT H/S":1.35,"RUGBY REV S/SKIN LS":1.65,"RUGBY SHIRT H/S":1.35,"RUGBY SHIRT L/S":1.65,"RUGBY SHIRT REV.D/SKIN F/S":1.65,"SLIPOVER L/S":1.5,"SLIPOVER S/L":1.0,"SOCCER SHIRT H/S":1.15,"SWEATSHIRT L/S":1.9,"T-SHIRT H/S":1.1,"T-SHIRT L/S":1.5,"NETBALL SHIRT":1.05,"BASKETBALL SHORT":1.00,"BASKETBALL VEST":0.90,"BIBS":0.85,"BONNIE HAT":0.35,"BRA":0.40,"CLARUS SHORT":0.80,"CRICKET PANT":1.55,"FOOTBALL SHORT":0.70,"GAMES TOP":1.15,"HAT":0.30,"HOME SHORT":0.80,"HOODIE":2.20,"HOODIE KANGROO POCKET":2.35,"JACKET":2.30,"LEGGINGS":1.15,"LOGO":0.05,"MID LAYER":1.90,"PANT":1.65,"POLO":1.30,"POLO FS":1.65,"POLO HS":1.30,"PRESENTATION JACKET":2.40,"REVERSIBLE HAT":0.45,"RUGBY SHIRT":1.50,"RUGBY SHORT":0.85,"SHIRT":1.35,"SHORT":0.80,"SINGLET":0.85,"SKORT":0.85,"SLIPOVER":1.40,"SMOCK":2.00,"SNOOD":0.30,"SOCCER SHORT":0.70,"SPORTS TOP":1.10,"SWEAT SHIRT":1.90,"SWIMMING TRUNK":0.55,"TRACK TOP":1.85,"TROUSER":1.70,"TRUNK":0.55,"VEST":0.90};
+/* VERIFIED CONSUMPTION (designers-verified): fabric METERS per piece at size M (step 3), marker waste included.
+   Length is stored as meters (not area), so at size M the app shows exactly these meters for whichever fabric width
+   is selected; other sizes = M x (1 + grade%/100 x (step-3)) using the same grade % per size step as before.
+   Priority: your saved standard (Consumption Standards) > this verified table > built-in estimate. */
+const GC_VER_M={"BIBS":0.0635,"GAMES TOP":0.6602,"HAT":0.3047,"HOODIE":1.7775,"JERSEY":1.7775,"MID LAYER":1.3981,"NETBALL SHIRT":0.9457,"PANT":1.4220,"POLO":1.1682,"REVERSIBLE RUGBY":2.0061,"RUGBY SHIRT":0.9625,"SHIRT":0.9625,"SHORT":0.5566,"SKORT":0.7364,"SLIPOVER":0.8634,"SNOOD":0.4579,"T-SHIRT":0.9625,"TRUNK":0.4676,"VEST":0.7630};
+/* Every other garment name follows its closest verified garment above (sleeve length / cut differences are not separated). */
+const GC_VER_ALIAS={"JERSEY H/S":"JERSEY","JERSEY L/S":"JERSEY","BASEBALL JERSEY FULL FLAP H/S":"JERSEY","BASEBALL JERSEY HALF FLAP H/S":"JERSEY","BASELAYER L/S":"JERSEY","FOOTBALL SHIRT HS":"JERSEY","FOOTBALL SHIRT L/S":"JERSEY","G.K SHIRT L/S":"JERSEY","SOCCER SHIRT H/S":"JERSEY",
+"NETBALL SHIRT H/S":"NETBALL SHIRT","REVRSIBLE RUGBY SHIRT H/S":"REVERSIBLE RUGBY","RUGBY REV S/SKIN LS":"REVERSIBLE RUGBY","RUGBY SHIRT REV.D/SKIN F/S":"REVERSIBLE RUGBY","RUGBY SHIRT H/S":"RUGBY SHIRT","RUGBY SHIRT L/S":"RUGBY SHIRT",
+"SLIPOVER L/S":"SLIPOVER","SLIPOVER S/L":"SLIPOVER","SWEATSHIRT L/S":"HOODIE","SWEAT SHIRT":"HOODIE","HOODIE KANGROO POCKET":"HOODIE","JACKET":"HOODIE","PRESENTATION JACKET":"HOODIE","SMOCK":"HOODIE","TRACK TOP":"MID LAYER",
+"T-SHIRT H/S":"T-SHIRT","T-SHIRT L/S":"T-SHIRT","POLO FS":"POLO","POLO HS":"POLO","SPORTS TOP":"GAMES TOP",
+"BASKETBALL SHORT":"SHORT","CLARUS SHORT":"SHORT","FOOTBALL SHORT":"SHORT","HOME SHORT":"SHORT","RUGBY SHORT":"SHORT","SOCCER SHORT":"SHORT",
+"BASKETBALL VEST":"VEST","SINGLET":"VEST","BONNIE HAT":"HAT","REVERSIBLE HAT":"HAT","SWIMMING TRUNK":"TRUNK","CRICKET PANT":"PANT","LEGGINGS":"PANT","TROUSER":"PANT"};
+const gcVerKey=k=>GC_VER_M[k]>0?k:(GC_VER_ALIAS[k]&&GC_VER_M[GC_VER_ALIAS[k]]>0?GC_VER_ALIAS[k]:'');
+/* company garment tables as shipped; the admin's Garment Master is re-applied on top of these every time (see applyGarmentMaster) */
+const GC_G_BASE={names:GC_GARMENTS.slice(),base:Object.assign({},GC_BASE_M),ver:Object.assign({},GC_VER_M),alias:Object.assign({},GC_VER_ALIAS)};
+let GARMENT_MASTER=[];   /* admin records: {name, unit:'m'|'area', val, grade} */
 let GC_STD={grade:5,gar:{},over:{}};   /* user standards, persisted in IndexedDB meta 'gcStd' */
 const GC={region:'US',garment:'',fabric:'',gsm:'',width:'',wu:'in',basis:'open',mode:'len',waste:'0',rows:[{size:'',qty:'',val:'',auto:true}]};
 
@@ -3403,10 +4020,18 @@ function gcModel(key){
   return {base:hasBase?num(ga.base,0):(GC_BASE_M[key]||0),
     grade:(ga.grade!==undefined&&ga.grade!=='')?num(ga.grade,0):GC_STD.grade,std:hasBase};
 }
-function gcStdArea(garment,step){
+function gcStdArea(garment,step,wm){
   const k=gcKey(garment);if(!k||step<0)return null;
   const ov=GC_STD.over[k];
   if(ov&&num(ov[step],0)>0)return {area:num(ov[step],0),src:'std'};
+  const ga=GC_STD.gar[k]||{},hasBase=num(ga.base,0)>0;
+  const vk=gcVerKey(k);
+  if(!hasBase&&vk){   /* verified meters at size M -> area needs the fabric width (metres) */
+    const gr=(ga.grade!==undefined&&ga.grade!=='')?num(ga.grade,0):GC_STD.grade,mt=GC_VER_M[vk]*(1+gr/100*(step-3));
+    if(!(mt>0))return null;
+    if(!(wm>0))return {area:NaN,mtr:mt,src:'ver',needW:true};
+    return {area:mt*wm,mtr:mt,src:'ver'};
+  }
   const m=gcModel(k);if(!(m.base>0))return null;
   const a=m.base*(1+m.grade/100*(step-3));
   return a>0?{area:a,src:m.std?'std':'est'}:null;
@@ -3414,8 +4039,9 @@ function gcStdArea(garment,step){
 function gcAutoVal(c,r){
   if(!r.size)return {why:'Pick a size'};
   if(!gcKey(c.garment))return {why:'Pick a garment'};
-  const step=gcStep(c.region,r.size),s=gcStdArea(c.garment,step);
+  const step=gcStep(c.region,r.size),s=gcStdArea(c.garment,step,gcOpenW(c));
   if(!s)return {why:'No standard for this garment'};
+  if(s.needW)return {why:'Enter fabric width'};
   const g=num(c.gsm,0),w=gcOpenW(c);let v;
   if(c.mode==='area')v=s.area;
   else if(c.mode==='kg'){if(!(g>0))return {why:'Enter GSM'};v=s.area*g/1000;}
@@ -3430,6 +4056,7 @@ function gcAutoRow(r,c){
 function gcTag(r,i){
   if(r.auto){
     if(r._src==='std')return '<span class="badge ok" title="Auto-filled from your saved consumption standard">AUTO · STD</span>';
+    if(r._src==='ver')return '<span class="badge ok" title="Auto-filled from the designers-verified consumption (meters at size M, graded for other sizes)">AUTO · VERIFIED</span>';
     if(r._src==='est')return '<span class="badge warn" title="Auto-filled from the built-in starter estimate. Save your own marker value in Consumption Standards.">AUTO · EST</span>';
     return r._why?'<span class="gcwhy">'+esc(r._why)+'</span>':'';
   }
@@ -3466,7 +4093,7 @@ function gcCalc(c){
     const ok=isFinite(kg)&&q>0;
     if(!ok&&(r.qty!==''||(r.val!==''&&r.val!=null)))skipped++;
     if(ok){net+=kg*q;pcs+=q;if(isFinite(m))netM+=m*q;else mOK=false;}
-    return {size:r.size,q,v,kg,m,tkg:ok?kg*q:NaN,ok,src:r.auto?(r._src==='std'?'Auto (standard)':r._src==='est'?'Auto (estimate)':''):'Manual'};
+    return {size:r.size,q,v,kg,m,tkg:ok?kg*q:NaN,ok,src:r.auto?(r._src==='std'?'Auto (standard)':r._src==='ver'?'Auto (verified)':r._src==='est'?'Auto (estimate)':''):'Manual'};
   });
   const waste=net*wp/100;
   return {rows,errs,notes,skipped,net,netM:(mOK&&pcs>0)?netM:NaN,waste,gross:net+waste,pcs,wp,grossM:(mOK&&pcs>0)?netM*(1+wp/100):NaN};
@@ -3546,7 +4173,7 @@ function gcUpdate(){
       const st=gcStep(GC.region,r.size);
       lines.push('<div><b>'+esc(GC.garment)+' · '+esc(GC.region)+' '+esc(r.size)+'</b>'+(GC.region==='US'?'':' (≈ US '+GC_STEPS[st]+')')+
         ' → standard '+nf(r._area,4)+' m²'+(isFinite(x.kg)?' → <b>'+nf(x.kg,4)+' kg</b>':'')+(isFinite(x.m)?' · <b>'+nf(x.m,4)+' m</b>':'')+
-        ' per piece <span class="badge '+(r._src==='std'?'ok':'warn')+'">'+(r._src==='std'?'STD':'EST')+'</span></div>');
+        ' per piece <span class="badge '+(r._src==='est'?'warn':'ok')+'">'+(r._src==='std'?'STD':r._src==='ver'?'VERIFIED':'EST')+'</span></div>');
     }
   });
   const n=$('#gcSrc');
@@ -3571,16 +4198,17 @@ function gcOpenStd(){
   const load=()=>{const ga=GC_STD.gar[D.key]||{};D.base=num(ga.base,0)>0?String(ga.base):'';
     D.grade=(ga.grade!==undefined&&ga.grade!=='')?String(ga.grade):'';D.over=Object.assign({},GC_STD.over[D.key]||{});};
   load();
-  const comp=i=>{const b=num(D.base,0)>0?num(D.base,0):(GC_BASE_M[D.key]||0),gr=D.grade!==''?num(D.grade,0):GC_STD.grade;return Math.max(0,b*(1+gr/100*(i-3)));};
+  const comp=i=>{const gr=D.grade!==''?num(D.grade,0):GC_STD.grade;if(!(num(D.base,0)>0)&&gcVerKey(D.key)){const w=gcOpenW(GC);return w>0?Math.max(0,GC_VER_M[gcVerKey(D.key)]*w*(1+gr/100*(i-3))):NaN;}const b=num(D.base,0)>0?num(D.base,0):(GC_BASE_M[D.key]||0);return Math.max(0,b*(1+gr/100*(i-3)));};
   const eff=i=>num(D.over[i],0)>0?num(D.over[i],0):comp(i);
+  const verNote=()=>gcVerKey(D.key)&&!(num(D.base,0)>0)?'<p class="sub" style="margin:0 0 8px"><span class="badge ok">VERIFIED</span> '+esc(D.key)+': <b>'+GC_VER_M[gcVerKey(D.key)]+' m</b> at size M (designers-verified'+(gcVerKey(D.key)!==D.key?', follows '+gcVerKey(D.key):'')+'). Other sizes are graded from L. Enter a base area or an override below only to replace it.</p>':'';
   const eq=a=>{if(!(a>0))return '—';const w=gcOpenW(GC),g=num(GC.gsm,0),p=[];if(w>0)p.push(nf(a/w,4)+' m');if(g>0)p.push(nf(a*g/1000,4)+' kg');return p.length?p.join(' · '):'set GSM / width';};
   const rowsHTML=()=>GC_STEPS.map((s,i)=>'<tr><td>'+s+(i===3?' (base)':'')+'</td><td>'+esc(gcLabel(GC.region,i)||'—')+'</td>'+
-    '<td class="num"><input type="number" min="0" step="any" data-ov="'+i+'" value="'+(num(D.over[i],0)>0?D.over[i]:'')+'" placeholder="'+round(comp(i),4)+'"></td>'+
+    '<td class="num"><input type="number" min="0" step="any" data-ov="'+i+'" value="'+(num(D.over[i],0)>0?D.over[i]:'')+'" placeholder="'+(isFinite(comp(i))?round(comp(i),4):'')+'"></td>'+
     '<td class="ro" id="gsE'+i+'">'+eq(eff(i))+'</td></tr>').join('');
   const bind=()=>{$$('[data-ov]',$('#modalRoot')).forEach(el=>el.oninput=()=>{D.over[el.dataset.ov]=el.value;refresh();});};
-  const refresh=()=>{GC_STEPS.forEach((s,i)=>{const inp=$('[data-ov="'+i+'"]',$('#modalRoot'));if(inp)inp.placeholder=round(comp(i),4);const e=$('#gsE'+i);if(e)e.textContent=eq(eff(i));});};
+  const refresh=()=>{GC_STEPS.forEach((s,i)=>{const inp=$('[data-ov="'+i+'"]',$('#modalRoot'));if(inp)inp.placeholder=isFinite(comp(i))?round(comp(i),4):'';const e=$('#gsE'+i);if(e)e.textContent=eq(eff(i));});};
   modal('Consumption Standards',
-    '<p class="sub" style="margin-bottom:10px">Fabric <b>area</b> used per piece (m²), marker waste included. Area is independent of fabric width and GSM, so meters and KG are derived exactly for whichever fabric you pick. Built-in values are starter estimates (EST): enter your own marker consumption to make them STD.</p>'+
+    verNote()+'<p class="sub" style="margin-bottom:10px">Fabric <b>area</b> used per piece (m²), marker waste included. Area is independent of fabric width and GSM, so meters and KG are derived exactly for whichever fabric you pick. Built-in values are starter estimates (EST): enter your own marker consumption to make them STD.</p>'+
     '<div class="form-grid"><div class="field"><label>Garment</label><input id="gsG" list="gcG" value="'+esc(D.key)+'"></div>'+
     '<div class="field"><label>Base area, size M (m²)</label><input id="gsB" type="number" min="0" step="any" value="'+esc(D.base)+'" placeholder="'+(GC_BASE_M[D.key]||'')+'"><span class="hint">Blank = built-in estimate</span></div>'+
     '<div class="field"><label>Grade % per size step</label><input id="gsR" type="number" min="0" max="25" step="any" value="'+esc(D.grade)+'" placeholder="'+GC_STD.grade+'"><span class="hint">Area change from one size to the next</span></div></div>'+
@@ -3672,6 +4300,18 @@ async function init(){
   applyTheme();
   $('#dbState').textContent='DB: '+(dbOK?'IndexedDB':'Memory');
   $('#dbState').className='pill';
+  /* session: resume a previously signed-in user, else show the login screen */
+  let sessUser=null;
+  try{const sid=localStorage.getItem('tcSession');if(sid)sessUser=state.users.find(x=>x.id===sid);}catch(e){}
+  if(sessUser){state.currentUser=sessUser;updateUserBadge();}
+  else{renderLogin();}
+  $('#logoutBtn').onclick=()=>{
+    if(!confirm('Sign out?'))return;
+    state.currentUser=null;
+    try{localStorage.removeItem('tcSession');}catch(e){}
+    updateUserBadge();
+    renderLogin();
+  };
   $('#themeBtn').onclick=async()=>{
     state.theme=state.theme==='dark'?'light':'dark';
     await dbPut('meta',{id:'theme',value:state.theme});
@@ -3704,9 +4344,9 @@ async function init(){
   $('#aiFab').onclick=()=>aiOpen();
   $('#view').addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(t){state.view=t.dataset.go;render();}});
   render();
-  const t=runSelfTests();
+  (window.requestIdleCallback||setTimeout)(()=>{const t=runSelfTests();
   console.log('TexConsume self-tests: '+t.filter(x=>x.pass).length+'/'+t.length+' passed');
-  t.filter(x=>!x.pass).forEach(x=>console.warn('FAIL:',x.name,'expected',x.exp,'got',x.got));
+  t.filter(x=>!x.pass).forEach(x=>console.warn('FAIL:',x.name,'expected',x.exp,'got',x.got));});
 }
 document.addEventListener('DOMContentLoaded',init);
 </script>
@@ -3794,7 +4434,7 @@ function done(){if(el&&el.parentNode){el.parentNode.removeChild(el)}el=null}
 function skip(){if(el)el.classList.add('out');setTimeout(done,320)}
 el.addEventListener('click',skip);
 addEventListener('keydown',function k(e){if(el){skip()}removeEventListener('keydown',k)});
-setTimeout(done,4400);
+setTimeout(done,1900);
 })();
 </script>
 <script>
