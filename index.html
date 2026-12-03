@@ -823,6 +823,11 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .tbl td.num,.tbl td.ro{padding-right:14px}
 .tbl th[style*="text-align:right"]{padding-right:14px}
 /* Owner tab */
+.ow-k[data-dt],.ow-hr[data-dt],.ow-tc[data-dt],tr[data-dt],.ow-h3[data-dt],.ow-link[data-dt]{cursor:pointer}
+.ow-k[data-dt]:hover,.ow-hr[data-dt]:hover,.ow-tc[data-dt]:hover,tr[data-dt]:hover td{background:rgba(240,165,0,.12)}
+.ow-k[data-dt]::after{content:'Click for details ›';font-size:10.5px;color:var(--txt3);margin-top:2px}
+.dt-sec{margin:0 0 14px}.dt-sec h3{margin:0 0 6px;font-size:14px}
+.dt-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .ow-bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:6px}
 .ow-bar label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--txt2)}
 .ow-bar input,.ow-bar select{width:auto;min-width:140px}
@@ -841,27 +846,135 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .ow-h3{font-size:13px;margin:14px 0 4px;color:var(--txt2)}
 .ow-grow td{font-weight:700;background:var(--panel2)}.ow-gtot td{font-weight:800;border-top:2px solid var(--line)}
 
-/* ===== Inventory screen: faded words made bold and clearly blue (this screen only) ===== */
-#view[data-vw="inventory"]{--invb:#1d4ed8;--invb2:#1e3a8a;--invbg:rgba(37,99,235,.10);--invbd:rgba(37,99,235,.32)}
-[data-theme="dark"] #view[data-vw="inventory"]{--invb:#8ec0ff;--invb2:#b6d5ff;--invbg:rgba(96,165,250,.16);--invbd:rgba(142,192,255,.45)}
+/* ===== Inventory screen: clean professional structure (this screen only) ===== */
+#view[data-vw="inventory"]{--invb:#2563eb;--invb2:#1d4ed8;--invbg:rgba(37,99,235,.08);--invbd:rgba(37,99,235,.24)}
+[data-theme="dark"] #view[data-vw="inventory"]{--invb:#60a5fa;--invb2:#93c5fd;--invbg:rgba(96,165,250,.10);--invbd:rgba(96,165,250,.28)}
 #view[data-vw="inventory"] p.sub,
-#view[data-vw="inventory"] .sub,
+#view[data-vw="inventory"] .sub{color:var(--txt2);font-weight:400}
+#view[data-vw="inventory"] p.sub b,
+#view[data-vw="inventory"] .sub b{color:var(--txt);font-weight:700}
 #view[data-vw="inventory"] .field label,
 #view[data-vw="inventory"] #invQuick label span,
-#view[data-vw="inventory"] .ow-bar label,
+#view[data-vw="inventory"] .ow-bar label{color:var(--txt3);font-weight:600;letter-spacing:.3px;text-transform:uppercase;font-size:10.5px}
 #view[data-vw="inventory"] .empty-note,
-#view[data-vw="inventory"] .tbl .empty,
+#view[data-vw="inventory"] .tbl .empty{color:var(--txt3);font-weight:400}
 #view[data-vw="inventory"] .ow-h3,
-#view[data-vw="inventory"] .ow-k span,
-#view[data-vw="inventory"] .ow-k i,
 #view[data-vw="inventory"] .ow-tc small,
-#view[data-vw="inventory"] .ow-lg,
-#view[data-vw="inventory"] .kpi span{color:var(--invb);font-weight:700;letter-spacing:.1px}
-#view[data-vw="inventory"] p.sub b,
-#view[data-vw="inventory"] .sub b{color:var(--invb2);font-weight:800}
-#view[data-vw="inventory"] .tbl td.ro{color:var(--invb2);font-weight:700}
-#view[data-vw="inventory"] .pill{color:var(--invb);font-weight:700;background:var(--invbg);border-color:var(--invbd)}
-#view[data-vw="inventory"] input::placeholder{color:var(--invb);opacity:.8;font-weight:600}
+#view[data-vw="inventory"] .ow-lg{color:var(--txt2);font-weight:600}
+#view[data-vw="inventory"] .ow-k span,
+#view[data-vw="inventory"] .kpi span{color:var(--txt3);font-weight:600;letter-spacing:.4px}
+#view[data-vw="inventory"] .ow-k i{color:var(--txt3);font-weight:500}
+#view[data-vw="inventory"] .tbl td.ro{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+#view[data-vw="inventory"] .pill{color:var(--invb2);font-weight:700;background:var(--invbg);border-color:var(--invbd)}
+#view[data-vw="inventory"] input::placeholder{color:var(--txt3);opacity:.85;font-weight:400}
+/* KPI summary strip */
+#view[data-vw="inventory"] .invKpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+#view[data-vw="inventory"] .invKpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px;box-shadow:var(--sh)}
+#view[data-vw="inventory"] .invKpi span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--txt3);font-weight:700}
+#view[data-vw="inventory"] .invKpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:3px;color:var(--txt)}
+#view[data-vw="inventory"] .invKpi i{font-style:normal;font-size:11px;color:var(--txt3);margin-left:4px;font-weight:500}
+#view[data-vw="inventory"] .invKpi.accent{border-left:3px solid var(--invb)}
+#view[data-vw="inventory"] .invKpi.bad b{color:var(--err)}
+#view[data-vw="inventory"] .invKpi.warn b{color:var(--warn)}
+#view[data-vw="inventory"] .invKpi.ok b{color:var(--ok)}
+#view[data-vw="inventory"] .invFilt{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 10px;padding:11px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px}
+#view[data-vw="inventory"] .invFiltBody{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;flex:1;min-width:0}
+#view[data-vw="inventory"] .invFilt.shut .invFiltBody{display:none}
+#view[data-vw="inventory"] .invFilt #invFiltTog{margin-left:auto;white-space:nowrap}
+#view[data-vw="inventory"] .invFilt .ft{align-self:center;font-weight:700;font-size:12.5px;color:var(--invb2);display:flex;align-items:center;gap:5px}
+#view[data-vw="inventory"] .invFilt label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+#view[data-vw="inventory"] .invFilt input[type=date]{min-width:150px}
+#view[data-vw="inventory"] .invFilt .chips{display:flex;flex-wrap:wrap;gap:6px;align-self:center}
+#view[data-vw="inventory"] .invFilt .chip{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--txt2);font-weight:600;font-size:11.5px;padding:5px 11px;border-radius:999px;transition:background .12s,border-color .12s}
+#view[data-vw="inventory"] .invFilt .chip:hover{background:var(--invbg);border-color:var(--invbd);color:var(--invb2)}
+#view[data-vw="inventory"] .invFilt .on{margin-left:auto;align-self:center;font-size:11px;font-weight:700;color:#fff;background:var(--invb);padding:4px 12px;border-radius:999px}
+#view[data-vw="inventory"] .invFiltRow th{background:var(--panel2);border-bottom:1px solid var(--line)}
+#view[data-vw="inventory"] .invTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+#view[data-vw="inventory"] .invTopBar{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--invb);border-radius:12px;padding:9px 14px}
+#view[data-vw="inventory"] .invTitle{min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#view[data-vw="inventory"] .invTitle h2{margin:0;font-size:15.5px;font-weight:700;white-space:nowrap}
+#view[data-vw="inventory"] .invTitle p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px;cursor:help}
+#view[data-vw="inventory"] .invActions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#view[data-vw="inventory"] .invHelp{margin:0 0 12px}
+#view[data-vw="inventory"] .invSec{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 14px;overflow:hidden;transition:box-shadow .15s}
+#view[data-vw="inventory"] .invSecH{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:11px 15px;background:var(--panel2);border-bottom:1px solid var(--line);border-left:3px solid var(--invb);font-weight:700;font-size:13px;color:var(--txt);letter-spacing:.1px}
+#view[data-vw="inventory"] .invSecB{padding:15px}
+#view[data-vw="inventory"] .invGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px 13px;align-items:end}
+#view[data-vw="inventory"] .invF{display:flex;flex-direction:column;gap:4px;font-size:10.5px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.3px}
+#view[data-vw="inventory"] .invF input,#view[data-vw="inventory"] .invF select{width:100%}
+#view[data-vw="inventory"] .invHint{margin:10px 0 0}
+#view[data-vw="inventory"] .tbl tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--panel2) 55%,transparent)}
+#view[data-vw="inventory"] .tbl tbody tr:hover td{background:var(--invbg)}
+#view[data-vw="inventory"]{display:flex;flex-direction:column;overflow:hidden}
+#view[data-vw="inventory"]>.page-head,#view[data-vw="inventory"]>.tabs{flex:none}
+#view[data-vw="inventory"] #invHost{flex:1 1 0;min-height:0;overflow:auto}
+#view[data-vw="inventory"] #invHost.invLedger,#view[data-vw="inventory"] #invHost.invRpt{display:flex;flex-direction:column;overflow:hidden}
+#view[data-vw="inventory"] .invUp{flex:0 1 auto;min-height:0;overflow:auto}
+#view[data-vw="inventory"] .invRec{flex:1 1 0;min-height:240px;display:flex;flex-direction:column;margin-bottom:0}
+#view[data-vw="inventory"] .invRec>.invSecH,#view[data-vw="inventory"] .invRec>.invPager{flex:none}
+#view[data-vw="inventory"] .invRec #invRowsHost,#view[data-vw="inventory"] #invHost.invRpt #invRepTbl{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#view[data-vw="inventory"] #invHost.invRpt #invRepTbl{min-height:200px}
+#view[data-vw="inventory"] .invRec #invRowsHost>.tbl-scroll,#view[data-vw="inventory"] #invHost.invRpt #invRepTbl>.tbl-scroll{flex:1 1 0;max-height:none;min-height:0}
+#view[data-vw="inventory"] .invRec .tbl.rows :is(td,th):first-child{position:sticky;left:0}
+#view[data-vw="inventory"] .invRec .tbl.rows tbody tr:nth-child(odd) td:first-child{z-index:2;background:var(--panel)}
+#view[data-vw="inventory"] .invRec .tbl.rows tbody tr:nth-child(even) td:first-child{z-index:2;background:color-mix(in srgb,var(--panel2) 65%,var(--panel))}
+#view[data-vw="inventory"] .invRec .tbl.rows tbody tr:hover td:first-child{background:var(--invbg)}
+#view[data-vw="inventory"] .invRec .tbl.rows thead th{z-index:3}
+#view[data-vw="inventory"] .invRec .tbl.rows thead th:first-child{z-index:5;background:var(--panel2)}
+#view[data-vw="inventory"] .invRec .tbl.rows thead .invFiltRow th:first-child{background:color-mix(in srgb,var(--invb) 10%,var(--panel2))!important}
+/* title + tab bar live in the sidebar now: the whole screen goes to the work area */
+#view[data-vw="inventory"]{padding-top:10px;padding-bottom:12px}
+#view[data-vw="inventory"]>.page-head,#view[data-vw="inventory"]>.tabs{display:none}
+@media(max-width:820px){#view[data-vw="inventory"]>.tabs{display:flex}}
+#view[data-vw="inventory"] #invHost{padding:12px 14px}
+#view[data-vw="inventory"] .invTop{margin:0 0 8px}
+#view[data-vw="inventory"] .invTopBar{padding:7px 14px}
+#view[data-vw="inventory"] .invTitle h2{font-size:14.5px}
+#view[data-vw="inventory"] .invTitle p{max-width:320px}
+#view[data-vw="inventory"] .invSecH{padding:7px 14px}
+#view[data-vw="inventory"] .invSecH input{padding:5px 10px;font-size:12.5px;min-height:0}
+#view[data-vw="inventory"] .invSecB{padding:10px 14px}
+#view[data-vw="inventory"] .invGrid{gap:8px 12px}
+#view[data-vw="inventory"] .invHint{margin:6px 0 0}
+#view[data-vw="inventory"] .invFilt{padding:8px 12px;margin:4px 0 8px}
+#view[data-vw="inventory"] .invSec.shut .invSecB{display:none}
+#view[data-vw="inventory"] .invSec.shut .invSecH{border-bottom:0}
+#view[data-vw="inventory"] .invRec>.invPager:last-child{display:none}
+#invHost.invInfoShut .invInfoP,#invHost.invInfoShut .invPgSimple{display:none!important}
+#nav .subnav{margin:2px 0 8px 22px;padding-left:10px;border-left:2px solid color-mix(in srgb,var(--sb) 30%,transparent);display:flex;flex-direction:column;gap:2px}
+#nav .nav-sub{padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--sb);cursor:pointer;user-select:none}
+#nav .nav-sub:hover{background:color-mix(in srgb,var(--sb) 10%,transparent);color:var(--sbh)}
+#nav .nav-sub.active{background:color-mix(in srgb,var(--gold,var(--acc)) 22%,transparent);color:var(--sbh);font-weight:800;box-shadow:inset 3px 0 0 var(--gold,var(--acc))}
+#view[data-vw="inventory"] .invSec .invPager>div{padding:0 14px}
+#view[data-vw="inventory"] .invSec .tbl-scroll{border:0;border-radius:0}
+#view[data-vw="inventory"] .invFiltRow th{background:color-mix(in srgb,var(--invb) 10%,var(--panel2))!important;padding:6px 5px!important;box-shadow:0 2px 0 var(--invb)}
+#view[data-vw="inventory"] .invFiltRow input,#view[data-vw="inventory"] .invFiltRow select{width:100%;background:var(--panel);border:1px solid var(--invbd);border-radius:8px;font-style:italic}
+#view[data-vw="inventory"] .invFiltRow input::placeholder{font-style:italic}
+/* data rows: read like plain table text; only look like inputs on hover/focus, so they can't be mistaken for the filter row above */
+#view[data-vw="inventory"] .tbl.rows tbody td input[data-c],
+#view[data-vw="inventory"] .tbl.rows tbody td select[data-c]{background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 6px;font-style:normal;color:var(--txt);font-weight:500}
+#view[data-vw="inventory"] .tbl.rows tbody td input[data-c]:hover,
+#view[data-vw="inventory"] .tbl.rows tbody td select[data-c]:hover{border-color:var(--line);background:var(--bg2)}
+#view[data-vw="inventory"] .tbl.rows tbody td input[data-c]:focus,
+#view[data-vw="inventory"] .tbl.rows tbody td select[data-c]:focus{border-color:var(--acc);background:var(--bg2);box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+#view[data-vw="inventory"] .tbl.rows tbody td input[data-c]::placeholder{color:var(--txt3);font-style:italic;opacity:.7}
+#view[data-vw="inventory"] .invRecTools{display:flex;align-items:center;gap:8px}
+#view[data-vw="inventory"] .invActWrap{position:relative}
+#view[data-vw="inventory"] .invActMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:10px;min-width:220px;max-height:60vh;overflow:auto}
+#view[data-vw="inventory"] .invActGrp{padding:6px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+#view[data-vw="inventory"] .invActGrp:last-child{border-bottom:0;margin-bottom:0;padding-bottom:2px}
+#view[data-vw="inventory"] .invActGrp>b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--invb2);margin-bottom:6px}
+#view[data-vw="inventory"] .invActChk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--txt2);font-weight:500;padding:3px 0;cursor:pointer}
+#view[data-vw="inventory"] .invActGrp select{width:100%;margin-bottom:6px}
+#view[data-vw="inventory"] .invActRow{display:flex;gap:6px}
+#view[data-vw="inventory"] .invActRow .btn{flex:1}
+#view[data-vw="inventory"] .tbl.rows tbody tr:nth-child(odd) td{background:var(--panel)}
+#view[data-vw="inventory"] .tbl.rows tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--panel2) 65%,transparent)}
+#view[data-vw="inventory"] .tbl.rows tbody tr:hover td{background:var(--invbg)!important}
+#view[data-vw="inventory"] .tbl.rows tbody tr:hover td input[data-c],
+#view[data-vw="inventory"] .tbl.rows tbody tr:hover td select[data-c]{background:var(--bg2)}
+#view[data-vw="inventory"] .tbl.rows tbody td.ro{font-weight:600}
+#view[data-vw="inventory"] .tbl.rows tr td:first-child{font-weight:600}
 
 /* ===== Sidebar: bold, clear, pretty blue words (menu names + group titles only; icons are untouched) ===== */
 #nav{--sb:#1e40af;--sbh:#172554;--sbg:#2563eb}
@@ -870,6 +983,27 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 #nav .nav-item:hover{color:var(--sbh)}
 [data-theme] #nav .nav-item.active{color:var(--sbh);font-weight:800}
 #nav .grp{color:var(--sbg);opacity:1;font-weight:800;letter-spacing:.4px}
+
+/* ===== PROFESSIONAL HEADERS — one consistent type scale for every title, section heading and table header ===== */
+h1,#view>.page-head h1{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.2;color:var(--txt)}
+#view>.page-head p.sub,.page-head p.sub{font-size:13px;line-height:1.5;color:var(--txt2);margin-top:4px}
+h2,.card h2,#view[data-vw="inventory"] .invTitle h2,.modal .mh b{font-size:15.5px;font-weight:700;letter-spacing:-.1px;line-height:1.3;color:var(--txt)}
+.modal .mh b{font-size:16px}
+h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt2)}
+.dt-sec h3 small{letter-spacing:0;text-transform:none}
+/* table headers */
+.tbl thead th{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt);padding:12px 12px;line-height:1.2;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 82%,var(--gold,#f2b84b) 18%),var(--panel2));border-bottom:0}
+.tbl thead th[style*="text-align:right"],.tbl thead th[style*="text-align: right"]{text-align:right}
+#view[data-vw="inventory"] .invFiltRow th{text-transform:none;letter-spacing:0;font-weight:400}
+.tbl thead th small{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--txt2)}
+/* KPI / stat labels */
+.kpi span,.invKpi span,.ow-k span{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--txt2)}
+.kpi b,.invKpi b,.ow-k b{letter-spacing:-.3px}
+/* tabs */
+.tab{font-size:13px;font-weight:600;letter-spacing:.01em}
+.nav-sub{font-weight:600}
+/* form field labels */
+.field>label,.ow-bar label{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--txt2)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
@@ -1291,6 +1425,24 @@ function dbAll(store){
   if(!dbOK)return Promise.resolve([]);
   return new Promise(res=>{const r=tx(store).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);});
 }
+/* reads a very big store in slices of 20,000 rows with a pause between slices, so the page stays alive (and shows progress) even with a million rows.
+   IndexedDB returns rows in key order, so newest-first is just a reverse (no 1,000,000-row sort). */
+async function dbAllBig(store){
+  if(!dbOK)return [];
+  const out=[],N=10000;let last=null;
+  try{
+    for(;;){
+      const part=await new Promise((res,rej)=>{const r=tx(store).getAll(last===null?null:IDBKeyRange.lowerBound(last,true),N);r.onsuccess=()=>res(r.result||[]);r.onerror=()=>rej(r.error);});
+      for(let i=0;i<part.length;i++)out.push(part[i]);
+      if(part.length<N)break;
+      last=part[part.length-1].id;
+      if(typeof invProgress==='function')invProgress('Loading inventory… '+out.length.toLocaleString('en-US')+' rows');
+      await new Promise(r=>setTimeout(r,0));
+    }
+  }catch(e){if(typeof invProgress==='function')invProgress(null);return dbAll(store);}
+  if(typeof invProgress==='function')invProgress(null);
+  return out.reverse();
+}
 function dbPut(store,val){
   if(!dbOK)return Promise.resolve(val);
   return new Promise(res=>{const r=tx(store,'readwrite').put(val);r.onsuccess=()=>res(val);r.onerror=()=>res(val);});
@@ -1362,14 +1514,15 @@ function cloudEnq(c,id,val){
 }
 function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
 /* every local write to a synced store is also queued for the cloud */
-dbPut=function(store,val){if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);return _dbPut0(store,val);};
-dbDel=function(store,key){if(CLOUD.on)cloudEnq(store,key,null);return _dbDel0(store,key);};
-dbPutMany=function(store,list){if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
+dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);return _dbPut0(store,val);};
+dbDel=function(store,key){if(store==='inv')invBump();if(CLOUD.on)cloudEnq(store,key,null);return _dbDel0(store,key);};
+dbPutMany=function(store,list){if(store==='inv')invBump();if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
 dbBulk=function(store,list,op,prog){
+  if(store==='inv')invBump();
   if(CLOUD.on&&list)list.forEach(v=>{if(op==='put'){if(v&&v.id!=null)cloudEnq(store,v.id,v);}else if(typeof v==='string')cloudEnq(store,v,null);});
   return _dbBulk0(store,list,op,prog);
 };
-dbDelFast=function(store,ids,prog){if(CLOUD.on&&ids)ids.forEach(id=>{if(typeof id==='string')cloudEnq(store,id,null);});return _dbDelFast0(store,ids,prog);};
+dbDelFast=function(store,ids,prog){if(store==='inv')invBump();if(CLOUD.on&&ids)ids.forEach(id=>{if(typeof id==='string')cloudEnq(store,id,null);});return _dbDelFast0(store,ids,prog);};
 dbClear=async function(store){
   if(CLOUD.on&&CLOUD_STORES.indexOf(store)>=0){const rows=await _dbAll0(store);rows.forEach(r=>cloudEnq(store,r.id,null));}
   return _dbClear0(store);
@@ -1403,6 +1556,7 @@ async function cloudFlush(){
 function cloudAssign(t,s){Object.keys(t).forEach(k=>{if(!(k in s))delete t[k];});Object.assign(t,s);}
 /* put changes received from the cloud into the in-memory state (existing row objects are updated in place) */
 function cloudMerge(P,D){
+  invBump();
   if(P.users||D.users){
     (P.users||[]).forEach(o=>{const i=state.users.findIndex(u=>u.id===o.id);if(i<0)state.users.push(o);else cloudAssign(state.users[i],o);});
     (D.users||[]).forEach(id=>{const i=state.users.findIndex(u=>u.id===id);if(i>=0)state.users.splice(i,1);});
@@ -1416,7 +1570,7 @@ function cloudMerge(P,D){
       if(h&&h[0]===o.kind)cloudAssign(h[1],o);
       else{if(h)state.inv[h[0]].splice(state.inv[h[0]].indexOf(h[1]),1);state.inv[o.kind].push(o);dirty.add(o.kind);}
     });
-    (D.inv||[]).forEach(id=>{const h=all.get(id);if(h)state.inv[h[0]].splice(state.inv[h[0]].indexOf(h[1]),1);});
+    {const gone=new Set(D.inv||[]);if(gone.size)Object.keys(state.inv).forEach(k=>{const a=state.inv[k];let w=0;for(let i=0;i<a.length;i++){if(!gone.has(a[i].id))a[w++]=a[i];}a.length=w;});}
     dirty.forEach(k=>state.inv[k].sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0));   /* newest first, same as a normal load */
   }
 }
@@ -1480,7 +1634,7 @@ async function cloudBind(){
     CLOUD.err='';return true;
   }catch(e){CLOUD.err=String(e.message||e);return false;}
 }
-async function cloudInit(){   /* before the app loads its data, so a new PC already has the users when the login box appears */
+async function cloudInit(skipBind){   /* before the app loads its data, so a new PC already has the users when the login box appears */
   if(!CLOUD.on)return;
   try{
     const meta=await _dbAll0('meta'),g=id=>{const m=meta.find(x=>x.id===id);return m?m.value:undefined;};
@@ -1488,7 +1642,7 @@ async function cloudInit(){   /* before the app loads its data, so a new PC alre
     CLOUD.cur=Object.assign({users:0,inv:0},g('cloudCursor')||{});
     CLOUD.bound=!!g('cloudBound');
   }catch(e){}
-  await cloudBind();
+  if(!skipBind)await cloudBind();
 }
 function cloudChip(m){
   const c=document.getElementById('cloudChip');if(!c)return;
@@ -1534,7 +1688,7 @@ function cloudStart(){
   cloudChip();if(CLOUD.q.size)cloudFlush();
 }
 const state={view:'dashboard',decimals:3,orders:[],standards:[],formulas:[],history:[],stock:[],machines:[],customFactors:[],theme:'light',users:[],currentUser:null,
-  inv:{opening:[],receiving:[],issue:[],return:[],fusing:[]}};
+  inv:{opening:[],receiving:[],issue:[],return:[],fusing:[],log:[]}};
 /* ---- lightweight local password obfuscation (this is a client-only, offline file — not a substitute
    for a real server-side auth system, but keeps plain passwords out of the stored data). ---- */
 function simpleHash(str){
@@ -1546,11 +1700,8 @@ function simpleHash(str){
 const DEFAULT_MAIN_DENY=['standards','formulas','data'];
 function denyMap(keys){const o={};keys.forEach(k=>o[k]=false);return o;}
 async function loadAll(){
-  const [o,s,f,h,st,m,us,iv]=await Promise.all([dbAll('orders'),dbAll('standards'),dbAll('formulas'),dbAll('history'),dbAll('stock'),dbAll('machines'),dbAll('users'),dbAll('inv')]);
+  const [o,s,f,h,st,m,us]=await Promise.all([dbAll('orders'),dbAll('standards'),dbAll('formulas'),dbAll('history'),dbAll('stock'),dbAll('machines'),dbAll('users')]);invBump();
   state.orders=o||[];state.standards=s||[];state.formulas=f||[];state.history=h||[];state.stock=st||[];state.machines=m||[];
-  state.inv={opening:[],receiving:[],issue:[],return:[],fusing:[]};
-  (iv||[]).sort((a,b)=>a.id<b.id?1:a.id>b.id?-1:0).forEach(r=>{if(state.inv[r.kind])state.inv[r.kind].push(r);});
-  state.inv.issue.forEach(r=>{if(r.reason===undefined){const u=String(r.remarks==null?'':r.remarks).trim().toUpperCase();if(INV_REASONS.includes(u)){r.reason=u;r.remarks='';}else r.reason='';}});   /* ids start with a timestamp, so id descending = newest first */
   if(!state.machines.length)state.machines=defaultMachines();
   state.customFactors=state.customFactors||[];
   if(us&&us.length){
@@ -1587,6 +1738,41 @@ async function loadAll(){
     }
     await dbPut('meta',{id:'main_perms_migrated_v1',value:true});
   }
+}
+/* inventory (can be 1,000,000 rows) is loaded in the background AFTER the login screen is already on screen */
+let INV_READY=false;
+async function loadInv(){
+  const iv=await dbAllBig('inv');invBump();
+  const I={opening:[],receiving:[],issue:[],return:[],fusing:[],log:[]};
+  for(let i=0;i<iv.length;i++){const r=iv[i];if(I[r.kind])I[r.kind].push(r);}
+  I.issue.forEach(r=>{if(r.reason===undefined){const u=String(r.remarks==null?'':r.remarks).trim().toUpperCase();if(INV_REASONS.includes(u)){r.reason=u;r.remarks='';}else r.reason='';}});
+  state.inv=I;
+}
+const INV_VIEWS=['inventory','data','ai'];   /* the only screens that read the inventory rows */
+async function bootHeavy(){
+  try{
+    if(CLOUD.on){
+      const wasBound=CLOUD.bound;
+      await cloudBind();   /* network: never blocks the login box any more */
+      try{
+        const us=await dbAll('users');
+        if(us&&us.length){
+          const old=new Map(state.users.map(u=>[u.id,u]));
+          state.users=us.map(u=>{const o=old.get(u.id);if(o){cloudAssign(o,u);return o;}return u;});
+          if(state.currentUser&&!state.users.includes(state.currentUser))cloudFixSession();
+        }
+      }catch(e){}
+      if(!state.currentUser){
+        const lu=document.getElementById('lUser'),lp=document.getElementById('lPass'),typing=(lu&&lu.value)||(lp&&lp.value);
+        if(!wasBound&&!typing&&!loginPending)renderLogin();   /* new PC: show the users that just arrived (never wipes what is being typed) */
+        if(!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
+      }
+    }
+    await loadInv();
+  }catch(e){console.error(e);}
+  INV_READY=true;
+  cloudStart();
+  if(state.currentUser&&INV_VIEWS.indexOf(state.view)>=0)render();
 }
 function defaultMachines(){
   return [
@@ -1751,10 +1937,16 @@ const VIEW_TITLES={dashboard:'Dashboard',orders:'Order Master',garment:'Garment 
 /* ---- modules that an admin can allow/deny per "Main User"; admins always see everything ---- */
 const PERM_MODULES=[['orders','Order Master'],['garment','Garment Consumption'],['fabric','Fabric'],['knit','Knitted Fabric'],['dyed','Dyed Fabric'],['sublimation','Sublimation'],['accessories','Accessories & Trims'],['embellishment','Embellishment'],['inventory','Inventory'],['mrp','Material Requirement Plan'],['standards','Material Standards'],['formulas','Formula Lab'],['ai','AI Assistant'],['compass','Compass'],['scales','Measuring Scales'],['history','Calculation History'],['data','Data & Backup']];
 /* Admin account = control panel only (these screens). Everything else (dashboard, orders, consumption, MRP, tools...) is for Main Users. */
-const ADMIN_VIEWS=['users','fabrics','garmentmaster','standards','formulas','data'];
+const ADMIN_VIEWS=['users','fabrics','garmentmaster','standards','formulas','data','inventory'];
 function isAdminUser(){return !!state.currentUser&&state.currentUser.role==='admin';}
 /* Inventory "Delete all": a special right held by the Admin, who gives it user by user from Users & Access. Off for everyone until the Admin ticks it. */
+/* Inventory "Import from Excel": same idea - Admin gives it user by user, off for everyone until ticked. */
+function canInvImport(){const u=state.currentUser;return !!u&&(u.role==='admin'||u.invImport===true);}
 function canInvDelAll(){const u=state.currentUser;return !!u&&(u.role==='admin'||u.invDelAll===true);}
+/* More inventory rights: the Admin always has them; a Main User has them only as the Admin ticks them in Users & Access.
+   Delete one entry stays ON for existing users until the Admin unticks them (nobody loses what they already do). */
+function canInvDelRow(){const u=state.currentUser;return !!u&&(u.role==='admin'||u.invDelRow!==false);}
+function canInvLogDel(){const u=state.currentUser;return !!u&&(u.role==='admin'||u.invLogDel===true);}
 function homeView(){return isAdminUser()?'users':'dashboard';}
 function canAccess(view){
   if(!state.currentUser)return false;
@@ -1764,14 +1956,17 @@ function canAccess(view){
   const p=state.currentUser.perms||{};
   return p[view]!==false;
 }
+const INV_SUBS=[['report','Stock Report'],['review','Stock Ledger'],['opening','Opening Stock'],['receiving','Warehouse Receiving'],['issue','Issue to Transfer'],['return','Return to Warehouse'],['owner','Summary']];
+function invSubNav(){const c=window._invTab||'report';return '<div class="subnav">'+INV_SUBS.map(x=>'<div class="nav-sub'+(c===x[0]?' active':'')+'" data-isub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>';}
 function buildNav(){
   $('#nav').innerHTML=NAV.map(g=>{
     const items=g.items.filter(i=>canAccess(i[0]));
     if(!items.length)return '';
     return '<div class="grp">'+(g.g==='Admin'&&!isAdminUser()?'More Tools':g.g)+'</div>'+items.map(i=>
-      '<div class="nav-item '+(state.view===i[0]?'active':'')+'" data-view="'+i[0]+'"><span class="ic">'+(ico(i[0])||i[2])+'</span>'+i[1]+'</div>').join('');
+      '<div class="nav-item '+(state.view===i[0]?'active':'')+'" data-view="'+i[0]+'"><span class="ic">'+(ico(i[0])||i[2])+'</span>'+i[1]+'</div>'+(i[0]==='inventory'&&state.view==='inventory'?invSubNav():'')).join('');
   }).join('');
   $$('#nav .nav-item').forEach(el=>el.onclick=()=>{state.view=el.dataset.view;closeSidebar();render();});
+  $$('#nav [data-isub]').forEach(el=>el.onclick=e=>{e.stopPropagation();const t=el.dataset.isub;window._invTab=t;closeSidebar();if(window._invGo)window._invGo(t);});
 }
 const QUICK=[['orders','Order Master','▤','Create and save orders'],['garment','Garment','◐','Size-wise fabric'],['fabric','Fabric','▥','Meter ↔ KG'],['sublimation','Sublimation','◈','Paper and ink'],['accessories','Accessories','◉','Trims and packing'],['inventory','Inventory','⛁','Opening, receiving, issue & stock'],['mrp','Requirement Plan','∑','Shortfall vs stock'],['standards','Standards','☰','Your consumption rates'],['formulas','Formula Lab','ƒ','Custom formulas'],['data','Backup','⛁','Export and restore'],['ai','AI Assistant','✦','Free AI, ask anything'],['compass','Compass','◎','Live direction'],['scales','Scales','↔','Ruler and converters']];
 function quickTiles(){return '<div class="quick">'+QUICK.filter(q=>canAccess(q[0])).map(q=>'<button class="qtile" data-go="'+q[0]+'"><span class="qi">'+(ico(q[0])||q[2])+'</span><span><b>'+q[1]+'</b><small>'+q[3]+'</small></span></button>').join('')+'</div>';}
@@ -2034,6 +2229,7 @@ function render(){
   {const ct=VIEW_TITLES[state.view]||'';$('#crumb').innerHTML=(ico(state.view)?'<i class="cico">'+ico(state.view)+'</i>':'')+ct;}
   const root=$('#view');root.innerHTML='';root.setAttribute('data-vw',state.view);
   const fn=VIEWS[state.view]||VIEWS.dashboard;
+  if(!INV_READY&&INV_VIEWS.indexOf(state.view)>=0){root.innerHTML='<div class="card"><h2>Loading inventory…</h2><p class="sub">Big data is being opened in the background — this screen appears by itself in a moment. Other screens already work.</p></div>';return;}
   try{fn(root);}catch(e){root.innerHTML='<div class="card"><div class="err-box">View error: '+esc(e.message)+'</div></div>';console.error(e);}
   root.scrollTop=0;
   if(state.view!==window._lv){window._lv=state.view;root.classList.remove('vin');void root.offsetWidth;root.classList.add('vin');}
@@ -3807,9 +4003,9 @@ async function aiApplyPlan(m){
     if(a.op==='add'){const r=Object.assign({id:invNextId(),kind:a.kind},a.data);if(a.kind==='issue'&&!r.token)r.token=String(tok++);adds[a.kind].push(r);puts.push(r);n++;return;}
     const arr=state.inv[a.kind],ix=arr.indexOf(a.ref);if(ix<0)return;
     if(a.op==='update'){Object.assign(a.ref,a.data);if('gsm' in a.data)a.ref._gsmAuto=false;puts.push(a.ref);n++;}
-    else{arr.splice(ix,1);dels.push(a.ref.id);n++;}
+    else{invLog('del',a.kind,[a.ref]);arr.splice(ix,1);dels.push(a.ref.id);n++;}
   });
-  Object.keys(adds).forEach(k=>state.inv[k].unshift(...adds[k]));
+  Object.keys(adds).forEach(k=>{if(adds[k].length){invNumber(adds[k],k);invLog('add',k,adds[k]);}state.inv[k].unshift(...adds[k]);});
   for(const r of puts)await dbPut('inv',r);
   for(const id of dels)if(id)await dbDel('inv',id);
   m.state='applied';m.snap=snap;m.count=n;
@@ -4114,18 +4310,19 @@ const invWait=()=>{if(window._invBusy){toast('Please wait — a big save is stil
 function invMakeSync(kind){
   return {
     onChange:r=>{
-      if(!r.id)r.id=invNextId();r.kind=kind;
+      if(!r.id)r.id=invNextId();r.kind=kind;invTouch(r,kind);
       const o=invTimers.get(r.id);if(o)clearTimeout(o.t);
       invTimers.set(r.id,{r,t:setTimeout(()=>{invTimers.delete(r.id);dbPut('inv',r);},200)});
     },
     /* rows just added: one typed entry, or a whole Excel sheet */
     added:list=>{
-      list.forEach(r=>{if(!r.id)r.id=invNextId();r.kind=kind;});
+      invNumber(list,kind);invLog('add',kind,list);
       if(list.length===1){dbPut('inv',list[0]);return Promise.resolve(true);}
       return invBulkSave(list,'put','Saving');
     },
     /* rows just removed: one row, or the whole tab (Delete all) */
     removed:list=>{
+      invLog('del',kind,list.filter(r=>r&&r.id));
       const ids=[];
       list.forEach(r=>{if(!r||!r.id)return;const o=invTimers.get(r.id);if(o)clearTimeout(o.t);invTimers.delete(r.id);ids.push(r.id);});
       if(ids.length===1){dbDel('inv',ids[0]);return Promise.resolve(true);}
@@ -4143,29 +4340,68 @@ function invAuto(hasUom,rowsHost){
     if(r.gsm==null||r.gsm===''||r._gsmAuto){r.gsm=f[1];r._gsmAuto=true;const g=tr&&$('[data-c="gsm"]',tr);if(g)g.value=f[1];}
   };
 }
+/* ===== UNIT ENGINE =====
+   Every entry can be typed in KG or in METRES; every fabric's stock is always known in BOTH.
+   kg per metre = GSM x width(inch) x 0.0254 / 1000 (same formula as Fabric Consumption).
+   Width: Fusing = 50", every other fabric = 64" (company rule). GSM = the entry's GSM, else the Fabric Master GSM. */
+const INV_W_STD=64,INV_W_FUS=50;
+const invIsFus=n=>/FUS+ING|FUSIBLE|INTERLINING/i.test(String(n||''));   /* every type of fusing */
+const invWidth=n=>invIsFus(n)?INV_W_FUS:INV_W_STD;
+const invUomR=r=>String(r&&r.uom||'').toLowerCase()==='m'?'m':'kg';
+const invGsmOf=r=>{let g=parseFloat(r.gsm);if(g>0)return g;const f=invFabFind(r.fabric);g=f?parseFloat(f[1]):0;return g>0?g:0;};
+const invKgPerM=(fab,gsm)=>gsm>0?gsm*invWidth(fab)*0.0254/1000:0;
+const invConvR=(r,v,to)=>{const from=invUomR(r);if(from===to||!v)return v;const k=invKgPerM(r.fabric,invGsmOf(r));if(!(k>0))return NaN;return to==='kg'?v*k:v/k;};
+const invEqTxt=(r,v)=>{if(v===null||v===undefined||v==='')return '';const to=invUomR(r)==='m'?'kg':'m',x=invConvR(r,num(v,0),to);return isFinite(x)?'= '+nf(x)+' '+to:'\u26a0 GSM?';};
+const invFmt=v=>v==null?'\u2014':nf(v);
+const invBalTd=v=>'<td class="ro num"'+(v!==null&&v<-1e-9?' style="color:var(--err);font-weight:700"':'')+'>'+(v===null?'\u2014':nf(v))+'</td>';
+/* the 4 entry lists with every amount expressed in unit U (rows already in U are reused as they are) */
+let _uvC=null;
+function invUnitView(U){
+  const I=state.inv,ck=U+'|'+window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+GC_FABRICS.length;
+  if(_uvC&&_uvC.ck===ck)return _uvC.v;
+  const v={skip:0},FL={opening:['qty'],receiving:['qty'],return:['qty'],issue:['issued','returned','actualUsed']};
+  ['opening','receiving','issue','return'].forEach(kind=>{v[kind]=[];I[kind].forEach(r=>{
+    const from=invUomR(r);if(from===U){v[kind].push(r);return;}
+    const k=invKgPerM(r.fabric,invGsmOf(r));if(!(k>0)){v.skip++;return;}
+    const c=Object.assign({},r),f=U==='kg'?k:1/k;
+    FL[kind].forEach(x=>{if(c[x]!==null&&c[x]!==undefined&&c[x]!=='')c[x]=num(c[x],0)*f;});
+    c.uom=U;c._ent=nf(num(kind==='issue'?r.issued:r.qty,0))+' '+from;v[kind].push(c);});});
+  _uvC={ck,v};return v;
+}
 const _invColl=new Intl.Collator();
+let _agCache=null;
 function invAggregate(){
-  const map=new Map();
+  const I=state.inv,ck=window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+GC_FABRICS.length;
+  if(!_agCache||_agCache.ck!==ck)_agCache={ck,v:invAggregate0()};
+  return _agCache.v.slice();
+}
+function invAggregate0(){
+  const map=new Map(),F=['opening','received','issued','returnedFromIssue','actualUsed','shortfall','returnedToWH'];
   const ensure=r=>{
-    const uom=String(r.uom||'').toLowerCase()==='m'?'m':'kg';   /* blank = KG */
-    const key=invKey(r.fabric,r.color,r.gsm)+'|'+uom;
-    if(!map.has(key))map.set(key,{fabric:String(r.fabric||'').trim()||'—',color:String(r.color||'').trim()||'—',gsm:String(r.gsm==null?'':r.gsm).trim(),
-      uom,opening:0,received:0,issued:0,returnedFromIssue:0,actualUsed:0,shortfall:0,returnedToWH:0});
-    return map.get(key);
+    const g=invGsmOf(r),key=invKey(r.fabric,r.color,g||'');let o=map.get(key);
+    if(!o){o={key,fabric:String(r.fabric||'').trim()||'\u2014',color:String(r.color||'').trim()||'\u2014',gsm:g?String(g):'',width:invWidth(r.fabric),kgPerM:invKgPerM(r.fabric,g),hasKg:false,hasM:false,K:{},M:{}};F.forEach(f=>{o.K[f]=0;o.M[f]=0;});map.set(key,o);}
+    return o;
   };
-  state.inv.opening.forEach(r=>{const o=ensure(r);o.opening+=num(r.qty,0);});
-  state.inv.receiving.forEach(r=>{const o=ensure(r);o.received+=num(r.qty,0);});
+  /* every amount is kept in kg AND in metres with the same exact factor, so both totals always agree */
+  const put=(o,r,f,v)=>{if(!v)return;if(invUomR(r)==='m'){o.hasM=true;o.M[f]+=v;if(o.kgPerM>0)o.K[f]+=v*o.kgPerM;}else{o.hasKg=true;o.K[f]+=v;if(o.kgPerM>0)o.M[f]+=v/o.kgPerM;}};
+  state.inv.opening.forEach(r=>{put(ensure(r),r,'opening',num(r.qty,0));});
+  state.inv.receiving.forEach(r=>{put(ensure(r),r,'received',num(r.qty,0));});
   state.inv.issue.forEach(r=>{
     const o=ensure(r),is=num(r.issued,0),rt=num(r.returned,0);
-    o.issued+=is;o.returnedFromIssue+=rt;
-    if(r.actualUsed!==null&&r.actualUsed!==undefined&&r.actualUsed!==''){const au=num(r.actualUsed,0);o.actualUsed+=au;o.shortfall+=Math.max(0,is-rt-au);}
+    put(o,r,'issued',is);put(o,r,'returnedFromIssue',rt);
+    if(r.actualUsed!==null&&r.actualUsed!==undefined&&r.actualUsed!==''){const au=num(r.actualUsed,0);put(o,r,'actualUsed',au);put(o,r,'shortfall',Math.max(0,is-rt-au));}
   });
-  state.inv.return.forEach(r=>{const o=ensure(r);o.returnedToWH+=num(r.qty,0);});
-  return Array.from(map.values()).map(o=>Object.assign({},o,{
-    /* stock that left the store = Issued − what came back unused; the old formula added the return twice */
-    current:o.opening+o.received-o.issued+o.returnedFromIssue-o.returnedToWH
-  })).sort((a,b)=>_invColl.compare(a.fabric,b.fabric)||_invColl.compare(a.color,b.color));
+  state.inv.return.forEach(r=>{put(ensure(r),r,'returnedToWH',num(r.qty,0));});
+  const R6=x=>x==null?null:(Math.round(x*1e6)/1e6)+0,cur=x=>x.opening+x.received-x.issued+x.returnedFromIssue-x.returnedToWH;
+  return Array.from(map.values()).map(o=>{
+    const ok=o.kgPerM>0,kgOK=ok||!o.hasM,mOK=ok||!o.hasKg,out={key:o.key,fabric:o.fabric,color:o.color,gsm:o.gsm,width:o.width,kgPerM:o.kgPerM,ok,kgOK,mOK,kg:{},m:{}};
+    F.forEach(f=>{out.kg[f]=kgOK?R6(o.K[f]):null;out.m[f]=mOK?R6(o.M[f]):null;});
+    /* stock that left the store = Issued - what came back unused */
+    out.kg.current=kgOK?R6(cur(o.K)):null;out.m.current=mOK?R6(cur(o.M)):null;
+    return out;
+  }).sort((a,b)=>_invColl.compare(a.fabric,b.fabric)||_invColl.compare(a.color,b.color));
 }
+
 /* =====================================================================
    INVENTORY · EXCEL IMPORT + TEMPLATE
    Reads .xlsx / .csv itself (no library, works offline). Each tab imports the sheet that matches its name
@@ -4210,8 +4446,8 @@ async function xlsxRead(buf,kind){
   if(ssx)(ssx.match(/<si\b[^>]*>[\s\S]*?<\/si>|<si\b[^>]*\/>/g)||[]).forEach(si=>ss.push(xlText(si)));
   const sx=await get(path);if(sx==null)throw new Error('Could not read the sheet "'+sh.name+'"');
   const rows=[];
-  const rowRe=/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;let rwm;
-  while((rwm=rowRe.exec(sx))!==null){const rw=rwm[0];
+  const rowRe=/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;let rwm,rc=0;
+  while((rwm=rowRe.exec(sx))!==null){if(++rc%4000===0){invProgress('Reading Excel… '+nf(rc,0)+' rows');await new Promise(r=>setTimeout(r,0));}const rw=rwm[0];
     const rn=/\br="(\d+)"/.exec(/^<row\b[^>]*/.exec(rw)[0]),ri=rn?+rn[1]-1:rows.length,arr=[];
     (rw.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)||[]).forEach((c,k)=>{
       const head=/^<c\b[^>]*/.exec(c)[0],ref=/\br="([^"]*)"/.exec(head),t=(/\bt="([^"]*)"/.exec(head)||[])[1],v=/<v>([\s\S]*?)<\/v>/.exec(c);
@@ -4266,6 +4502,8 @@ function invBuildRows(rows,kind,cols){
   if(hi<0)return {fatal:'Header row not found. The sheet needs at least the columns "'+(fcols.find(c=>c.k==='fabric')||{}).l+'" and "'+prim.l+'" — use the Excel template.'};
   const sig=r=>fcols.filter(c=>c.k!=='token').map(c=>String(r[c.k]==null?'':r[c.k]).trim().toUpperCase()).join('\u0001');
   const have=new Set((state.inv[kind]||[]).map(sig)),out=[],bad=[];
+  const fabM=new Map();GC_FABRICS.forEach(f=>{const k=String(f[0]).trim().toUpperCase();if(k&&!fabM.has(k))fabM.set(k,f);});
+  const fabFind=n=>{const k=String(n||'').trim().toUpperCase();return k?(fabM.get(k)||null):null;};
   let tok=kind==='issue'?(parseInt(invNextToken(),10)||1):0,dup=0,unk=0;
   for(let i=hi+1;i<rows.length;i++){
     const row=rows[i]||[];
@@ -4282,7 +4520,7 @@ function invBuildRows(rows,kind,cols){
     if(!why&&!r.fabric)why='Fabric name is empty';
     if(!why&&r[prim.k]===null)why='"'+prim.l+'" is empty';
     if(why){bad.push('row '+(i+1)+': '+why);continue;}
-    const f=invFabFind(r.fabric);if(!f)unk++;
+    const f=fabFind(r.fabric);if(!f)unk++;
     r.fabric=f?f[0]:r.fabric.toUpperCase();
     if('date' in r&&!r.date)r.date=today();
     if('uom' in r){const u=String(r.uom).trim().toLowerCase();r.uom=u?(u.charAt(0)==='m'?'m':'kg'):(f?invUomOf(f):'kg');}
@@ -4326,16 +4564,63 @@ function invTemplate(){
   ].concat(kinds.map((k,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheet((INV_COLS[k]||[]).filter(c=>c.t!=='ro').map(c=>c.l))]));
   download('Inventory_Import_Template.xlsx',zipStore(files),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
+
+/* ---- real .xlsx writer (no library): sheets=[{name,heads:[..],rows:[[..]]}] ---- */
+function xlsxSave(fname,sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/';
+  const colL=i=>(i>=26?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
+  const used=new Set(),nm=(n,i)=>{let b=String(n||'Sheet'+(i+1)).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'Sheet'+(i+1),x=b,c=2;while(used.has(x.toUpperCase()))x=b.slice(0,28)+' '+(c++);used.add(x.toUpperCase());return x;};
+  sheets=sheets.map(sh=>sh.rows.length>1048575?Object.assign({},sh,{rows:sh.rows.slice(0,1048575)}):sh);   /* Excel's own limit per sheet */
+  const names=sheets.map((sh,i)=>nm(sh.name,i));
+  const cell=(v,r,c,st)=>{const ref=colL(c)+r;if(typeof v==='number'&&isFinite(v))return '<c r="'+ref+'"'+(st?' s="1"':'')+'><v>'+v+'</v></c>';
+    const t=String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');return t===''?'':'<c r="'+ref+'"'+(st?' s="1"':'')+' t="inlineStr"><is><t xml:space="preserve">'+esc(t)+'</t></is></c>';};
+  const sheetXml=sh=>X+'<worksheet xmlns="'+NS+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+
+    sh.heads.map((h,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+Math.max(12,Math.min(34,String(h).length+6))+'" customWidth="1"/>').join('')+'</cols><sheetData><row r="1">'+sh.heads.map((h,i)=>cell(h,1,i,1)).join('')+'</row>'+
+    sh.rows.map((row,ri)=>'<row r="'+(ri+2)+'">'+row.map((v,ci)=>cell(v,ri+2,ci,0)).join('')+'</row>').join('')+'</sheetData></worksheet>';
+  const files=[
+    ['[Content_Types].xml',X+'<Types xmlns="'+PK+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      sheets.map((k,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+    ['_rels/.rels',X+'<Relationships xmlns="'+PK+'relationships"><Relationship Id="rId1" Type="'+RN+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'" xmlns:r="'+RN+'"><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+PK+'relationships">'+sheets.map((k,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RN+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId99" Type="'+RN+'/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',X+'<styleSheet xmlns="'+NS+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']
+  ].concat(sheets.map((sh,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(sh)]));
+  download(fname,zipStore(files),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+/* ---- detail window: title + sections [{name,heads,rows,note}] , search box and its own Excel download ---- */
+function invDetail(title,sub,sections,fname){
+  let q='';const MAX=500;
+  const fv=v=>typeof v==='number'?nf(round(v,2),Math.abs(v%1)>1e-9?2:0):esc(v==null?'':v);
+  const draw=()=>{
+    const Q=q.trim().toUpperCase();
+    $('#dtBody').innerHTML=sections.map(sc=>{
+      const rows=Q?sc.rows.filter(r=>r.join(' ').toUpperCase().includes(Q)):sc.rows;
+      return '<div class="dt-sec"><h3>'+esc(sc.name)+' <small style="font-weight:400;color:var(--txt3)">('+nf(rows.length,0)+(Q?' of '+nf(sc.rows.length,0):'')+')</small></h3>'+(sc.note?'<p class="sub" style="margin:0 0 6px">'+esc(sc.note)+'</p>':'')+
+        (rows.length?'<div class="tbl-scroll" style="max-height:46vh"><table class="tbl"><thead><tr>'+sc.heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+        rows.slice(0,MAX).map(r=>'<tr>'+r.map(v=>'<td'+(typeof v==='number'?' class="ro num"':'')+'>'+fv(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length>MAX?'<p class="sub">Showing the first '+MAX+' rows — the Excel download has all '+nf(rows.length,0)+'.</p>':''):'<div class="empty-note">Nothing here for this range.</div>')+'</div>';
+    }).join('');
+  };
+  modal(title,'<div style="min-width:min(1150px,88vw)">'+(sub?'<p class="sub" style="margin:0 0 8px">'+esc(sub)+'</p>':'')+'<div class="dt-bar"><input type="search" id="dtQ" placeholder="Search in this detail…" style="max-width:280px"/></div><div id="dtBody"></div></div>',
+    '<button class="btn" id="dtX">⬇ Download Excel</button><button class="btn ghost" id="dtC">Close</button>');
+  const m=$('#modalRoot .modal');if(m){m.style.maxWidth='96vw';m.style.width='1220px';}
+  $('#dtQ').oninput=e=>{q=e.target.value;draw();};
+  $('#dtC').onclick=closeModal;
+  $('#dtX').onclick=()=>{const big=Math.max.apply(null,sections.map(sc=>sc.rows.length).concat([0]));if(big>200000&&!confirm('This Excel has '+nf(big,0)+' rows — preparing it can take a minute and the browser may look busy. Continue?'))return;xlsxSave((fname||title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+today()+'.xlsx',sections.map(sc=>({name:sc.name,heads:sc.heads,rows:sc.rows})));};
+  draw();
+}
 function invImportBind(host,kind,cols,sync,draw){
   const file=$('#invFile',host);
   $('#invTpl',host).onclick=invTemplate;
-  $('#invImp',host).onclick=()=>file.click();
+  const impBtn=$('#invImp',host);if(impBtn)impBtn.onclick=()=>{if(!canInvImport()){toast('Excel upload is not allowed for your login — ask the Admin','err');return;}file.click();};
   file.onchange=async()=>{
     const fl=file.files[0];file.value='';if(!fl)return;
+    if(!canInvImport()){toast('Excel upload is not allowed for your login — ask the Admin','err');return;}
     if(invWait())return;
     try{
       toast('Reading file… a very large sheet can take a few seconds');await new Promise(r=>setTimeout(r,60));
-      const rd=await invReadFile(fl,kind),R=invBuildRows(rd.rows,kind,cols);
+      const rd=await invReadFile(fl,kind);invProgress('Checking '+nf(rd.rows.length,0)+' rows…');await new Promise(r=>setTimeout(r,30));
+      const R=invBuildRows(rd.rows,kind,cols);invProgress(null);
       if(R.fatal){toast(R.fatal,'err');return;}
       const skipped=R.bad.length?'\n'+R.bad.length+' row(s) skipped:\n'+R.bad.slice(0,8).join('\n')+(R.bad.length>8?'\n…':''):'',dups=R.dup?'\n'+R.dup+' row(s) already in the list are skipped.':'';
       if(!R.recs.length){alert('Nothing to import into "'+INV_TABS[kind]+'" (sheet: '+rd.sheet+').'+dups+skipped);return;}
@@ -4344,7 +4629,7 @@ function invImportBind(host,kind,cols,sync,draw){
       state.inv[kind]=R.recs.concat(state.inv[kind]);
       draw();toast(nf(R.recs.length,0)+' row(s) imported','ok');
       sync.added(R.recs);
-    }catch(err){toast(err&&err.message?err.message:'Could not read this file','err');}
+    }catch(err){invProgress(null);toast(err&&err.message?err.message:'Could not read this file','err');}
   };
 }
 
@@ -4352,7 +4637,7 @@ function invImportBind(host,kind,cols,sync,draw){
 function invPagerHTML(pg,shown,total){
   const pages=Math.max(1,Math.ceil(shown/pg.size));pg.pages=pages;if(pg.page>=pages)pg.page=pages-1;if(pg.page<0)pg.page=0;
   const pill='<span class="pill">'+nf(shown,0)+(shown!==total?' of '+nf(total,0):'')+' rows</span>';
-  if(shown<=50)return '<div class="row" style="margin:8px 0">'+pill+'</div>';
+  if(shown<=50)return '<div class="row invPgSimple" style="margin:8px 0">'+pill+'</div>';
   const b=(a,l,dis)=>'<button class="btn sm ghost" data-pg="'+a+'"'+(dis?' disabled':'')+'>'+l+'</button>';
   return '<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0">'+pill+b('first','«',pg.page<=0)+b('prev','‹ Prev',pg.page<=0)+
     '<span class="sub" style="margin:0 4px">Page '+nf(pg.page+1,0)+' of '+nf(pages,0)+'</span>'+b('next','Next ›',pg.page>=pages-1)+b('last','»',pg.page>=pages-1)+
@@ -4362,50 +4647,276 @@ function invPagerBind(el,pg,redraw){
   el.onclick=e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;const a=b.dataset.pg;pg.page=a==='first'?0:a==='prev'?pg.page-1:a==='next'?pg.page+1:(pg.pages||1)-1;redraw();};
   el.onchange=e=>{if(e.target.dataset&&e.target.dataset.pgsize!==undefined){pg.size=+e.target.value||100;pg.page=0;redraw();}};
 }
+/* Inventory helpers: entry day taken from the row id (Opening Stock has no Date column); newest entry first */
+function invEntryDay(r){const t=parseInt(String(r&&r.id||'').slice(4,12),36);if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+const invNewest=(a,b)=>a.id<b.id?1:a.id>b.id?-1:0;
+/* =====================================================================
+   INVENTORY CONTROL — permanent Entry #, who entered / edited, review status,
+   running balance per item, automatic checks, and the Entry Review tab.
+   ===================================================================== */
+const INV_PFX={opening:'OP',receiving:'RC',issue:'IS',return:'RT'};
+const INV_KN={opening:'Opening',receiving:'Receiving',issue:'Issue',return:'Return'};
+const invUser=()=>{const u=state.currentUser;return u?String(u.name||u.username||'User'):'';};
+const invNoNum=s=>{const m=String(s||'').match(/(\d+)\s*$/);return m?parseInt(m[1],10):0;};
+const invNoFmt=(k,n)=>INV_PFX[k]+'-'+String(n).padStart(5,'0');
+function invNextNo(kind){let mx=0;state.inv[kind].forEach(r=>{const n=invNoNum(r.no);if(n>mx)mx=n;});return invNoFmt(kind,mx+1);}
+/* edited by hand: remember who/when; an edited entry must be reviewed again */
+function invTouch(r,kind){invBump();if(!r.no)r.no=invNextNo(kind);r.ed=invUser();r.edAt=new Date().toISOString();if(r.rv){r.rv=0;r.rvBy='';r.rvAt='';}}
+/* new entries (typed or Excel): next free numbers, entered-by, pending review */
+function invNumber(list,kind){
+  let mx=0;state.inv[kind].forEach(x=>{const n=invNoNum(x.no);if(n>mx)mx=n;});const by=invUser();
+  list.forEach(r=>{if(!r.id)r.id=invNextId();r.kind=kind;if(!r.no)r.no=invNoFmt(kind,++mx);if(!r.by)r.by=by;r.rv=0;});
+}
+/* entries saved before numbering existed (or from another PC / the assistant) get their number once, oldest first */
+function invMigrate(){
+  const todo=[];
+  Object.keys(INV_PFX).forEach(k=>{const L=state.inv[k];let mx=0;L.forEach(r=>{const n=invNoNum(r.no);if(n>mx)mx=n;});
+    L.filter(r=>!r.no).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).forEach(r=>{r.no=invNoFmt(k,++mx);r.kind=k;todo.push(r);});});
+  if(todo.length&&!window._invBusy)invBulkSave(todo,'put','Numbering entries');
+}
+const invIdDate=r=>{const t=parseInt(String(r&&r.id||'').slice(4,12),36),d=t?new Date(t):null;return d&&!isNaN(d)?d:null;};
+const invTs=v=>{const d=v instanceof Date?v:(v?new Date(v):null);return d&&!isNaN(d)?d.toLocaleDateString('en-GB')+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'';};
+function invReviewKpi(){let t=0,p=0;Object.keys(INV_PFX).forEach(k=>state.inv[k].forEach(r=>{t++;if(!r.rv)p++;}));
+  return '<div class="invKpi'+(p?' warn':' ok')+'" style="cursor:pointer" title="Open Stock Ledger" onclick="window._invRvView=\'entries\';window._invGo&&window._invGo(\'review\')"><span>Entries Pending Review</span><b>'+nf(p,0)+'</b><i>of '+nf(t,0)+'</i></div>';}
+/* numbers missing from each Entry # sequence = entries that were deleted */
+function invGaps(){let n=0;const ex=[];
+  Object.keys(INV_PFX).forEach(k=>{const s=new Set();let mx=0;state.inv[k].forEach(r=>{const v=invNoNum(r.no);if(v){s.add(v);if(v>mx)mx=v;}});
+    for(let i=1;i<=mx;i++)if(!s.has(i)){n++;if(ex.length<12)ex.push(invNoFmt(k,i));}});
+  return {n,txt:n?'Entry numbers with no entry (deleted): '+ex.join(', ')+(n>ex.length?' …':''):'No gaps — no numbered entry has been deleted'};}
+/* every movement of all four tabs in date order, with running balance per fabric+colour+GSM+UOM and its checks */
+/* data version: bumped on every inventory change, so the heavy ledger calculation below is done ONCE and reused until something changes */
+window._invVer=window._invVer||0;
+function invBump(){window._invVer=(window._invVer||0)+1;}
+
+let _mvCache=null;
+function invMovesReady(){const I=state.inv;return !!_mvCache&&_mvCache.ck===window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+today()+'|'+GC_FABRICS.length;}
+function invMoves(){
+  const I=state.inv,ck=window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+today()+'|'+GC_FABRICS.length;
+  if(_mvCache&&_mvCache.ck===ck)return _mvCache.out;
+  const RK={opening:0,receiving:1,issue:2,return:3},out=[],td=today();
+  const fabSet=new Set(GC_FABRICS.map(f=>String(f[0]).trim().toUpperCase())),fabOk=new Map();   /* one lookup per distinct name, not one scan of the fabric list per row */
+  const known=n=>{let v=fabOk.get(n);if(v===undefined){v=fabSet.has(String(n||'').trim().toUpperCase());fabOk.set(n,v);}return v;};
+  const keyC=new Map(),keyOf=r=>{const raw=r.fabric+'\u0001'+r.color+'\u0001'+r.gsm;let k=keyC.get(raw);if(k===undefined){k=invKey(r.fabric,r.color,invGsmOf(r)||'');keyC.set(raw,k);}return k;};
+  const add=(kind,r,net)=>{const uom=invUomR(r),kp=invKgPerM(r.fabric,invGsmOf(r)),isM=uom==='m',nK=isM?(kp>0?net*kp:null):net,nM=isM?net:(kp>0?net/kp:null);out.push({r,kind,no:r.no||'—',uom,net,nK,nM,key:keyOf(r),day:kind==='opening'?'':(r.date||invEntryDay(r)||''),flags:[]});};
+  I.opening.forEach(r=>add('opening',r,num(r.qty,0)));
+  I.receiving.forEach(r=>add('receiving',r,num(r.qty,0)));
+  I.issue.forEach(r=>add('issue',r,-(num(r.issued,0)-num(r.returned,0))));
+  I.return.forEach(r=>add('return',r,-num(r.qty,0)));
+  out.sort((a,b)=>(a.day<b.day?-1:a.day>b.day?1:0)||(RK[a.kind]-RK[b.kind])||(a.r.id<b.r.id?-1:a.r.id>b.r.id?1:0));
+  const bal=new Map(),sig=new Map(),tok=new Map(),nos=new Map(),icols=INV_COLS.issue||[],req=icols.filter(c=>c.t!=='ro'&&['remarks','returned','po'].indexOf(c.k)<0),q_=x=>x==null?'':x;
+  out.forEach(m=>{
+    const r=m.r,f=m.flags,k=m.kind;let B=bal.get(m.key);if(!B){B={K:0,M:0,bK:0,bM:0};bal.set(m.key,B);}
+    if(m.nK===null)B.bK=1;else B.K+=m.nK;if(m.nM===null)B.bM=1;else B.M+=m.nM;
+    m.balK=B.bK?null:B.K;m.balM=B.bM?null:B.M;m.bal=m.balK!==null?m.balK:m.balM;
+    if(m.bal!==null&&m.bal<-1e-9&&m.net<0)f.push('Stock goes negative');
+    if(m.nK===null||m.nM===null)f.push('GSM missing — kg ↔ meter cannot be calculated');
+    if(!String(r.fabric||'').trim())f.push('Fabric name empty');else if(!known(r.fabric))f.push('Fabric not in Fabric Master');
+    if(k!=='opening'&&!r.date)f.push('Date missing');else if(r.date&&r.date>td)f.push('Future date');
+    if(!(num(k==='issue'?r.issued:r.qty,0)>0))f.push('Quantity is zero / empty');
+    if(k==='issue'){
+      const iss=num(r.issued,0),rt=num(r.returned,0),has=!(r.actualUsed==null||r.actualUsed==='');
+      const ms=[];for(let ci=0;ci<req.length;ci++){const v=r[req[ci].k];if(v===null||v===undefined||String(v).trim()==='')ms.push(req[ci].l);}if(ms.length)f.push('Empty: '+ms.join(', '));
+      if(rt>iss+1e-9)f.push('Returned more than issued');
+      if(!has)f.push('Actual Used not entered');
+      else{const un=iss-rt-num(r.actualUsed,0);if(un<-1e-9)f.push('Used more than issued');else if(un>1e-9)f.push('Unaccounted '+nf(un));}
+      const t=String(r.token==null?'':r.token).trim();if(t){if(tok.has(t))f.push('Token # also on '+tok.get(t));else tok.set(t,m.no);}
+    }
+    const s=(k+'|'+m.day+'|'+m.key+m.uom+'|'+(k==='issue'?q_(r.issued)+'~'+q_(r.returned)+'~'+q_(r.actualUsed)+'~'+q_(r.person)+'~'+q_(r.po)+'~'+q_(r.reason):q_(r.qty)+'~'+(r.remarks||''))).toUpperCase();
+    if(sig.has(s))f.push('Possible duplicate of '+sig.get(s));else sig.set(s,m.no);
+    if(m.no!=='—'){if(nos.has(m.no))f.push('Entry # repeated');else nos.set(m.no,1);}
+  });
+  _mvCache={ck,out};
+  return out;
+}
+/* ---------- SAVED & DELETED LOG: every entry saved or deleted is recorded with exact time and user ---------- */
+function invSumTxt(kind,r){
+  const q=kind==='issue'?('Issued '+r.issued+(r.token?' · Token '+r.token:'')):((kind==='opening'?'Opening ':kind==='receiving'?'Received ':'Returned ')+r.qty);
+  return [r.fabric,r.color,r.gsm,String(r.uom||'kg').toUpperCase()].filter(x=>x!==undefined&&x!==null&&x!=='').join(' · ')+' · '+q+(r.date?' · '+r.date:'');
+}
+function invLog(ev,kind,list){
+  if(!list||!list.length)return;
+  if(!state.inv.log)state.inv.log=[];
+  const L={id:invNextId(),kind:'log',ev:list.length>1?(ev==='add'?'import':'delall'):ev,k:kind,n:list.length,by:invUser(),at:new Date().toISOString()};
+  if(list.length===1){const r=list[0];L.no=r.no||'';L.sum=invSumTxt(kind,r);if(ev==='del')L.snap=JSON.stringify(r);}
+  else{let lo=Infinity,hi=0;list.forEach(r=>{const v=invNoNum(r.no);if(v){if(v<lo)lo=v;if(v>hi)hi=v;}});if(hi)L.no=invNoFmt(kind,lo)+' … '+invNoFmt(kind,hi);}
+  state.inv.log.unshift(L);dbPut('inv',L);
+}
+const invTsS=v=>{const d=v instanceof Date?v:(v?new Date(v):null);return d&&!isNaN(d)?d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';};
+const invLedgerSwitch=v=>'<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn sm'+(v==='entries'?' primary':' ghost')+'" onclick="window._invRvView=\'entries\';window._invGo(\'review\')">📒 Entries</button><button class="btn sm'+(v==='log'?' primary':' ghost')+'" onclick="window._invRvView=\'log\';window._invGo(\'review\')">🕒 Saved &amp; deleted log ('+nf((state.inv.log||[]).length,0)+')</button></div>';
+/* hide / show the notes, totals strips and row counts — one setting for every inventory tab, remembered on this PC */
+function invInfoBind(ih){
+  if(!ih)return;
+  if(window._invInfoShut===undefined){try{window._invInfoShut=localStorage.getItem('tcInvInfoShut')==='1';}catch(e){window._invInfoShut=false;}}
+  const sh=()=>{ih.classList.toggle('invInfoShut',!!window._invInfoShut);ih.querySelectorAll('.invInfoTog').forEach(b=>{b.textContent=window._invInfoShut?'▸ Show info':'▾ Hide info';});};
+  ih.querySelectorAll('.invInfoTog').forEach(b=>{b.onclick=()=>{window._invInfoShut=!window._invInfoShut;try{localStorage.setItem('tcInvInfoShut',window._invInfoShut?'1':'0');}catch(e){}sh();};});
+  sh();
+}
+function drawLog(host){
+  const st=window._invLg||(window._invLg={ev:'',kind:'',q:'',page:0,size:100});
+  const EV={add:'➕ Saved',import:'⬆ Imported',del:'🗑 Deleted',delall:'🗑 Deleted ALL'},isDel=e=>e==='del'||e==='delall';
+  const snapOf=L=>{try{return L.snap?JSON.parse(L.snap):null;}catch(e){return null;}};
+  host.innerHTML=invLedgerSwitch('log')+'<div class="invKpis" id="lgK"></div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+    '<select id="lgEv" style="width:auto"><option value="">Saved + deleted</option><option value="add">Saved / imported</option><option value="del">Deleted</option></select>'+
+    '<select id="lgKind" style="width:auto"><option value="">All types</option>'+Object.keys(INV_KN).map(k=>'<option value="'+k+'">'+INV_KN[k]+'</option>').join('')+'</select>'+
+    '<input type="search" id="lgQ" placeholder="Search entry #, fabric, user…" style="max-width:260px"/>'+
+    '<button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note and row count">▾ Hide info</button><button class="btn ghost" id="lgCsv">⬇ Export log CSV</button><button class="btn ghost" id="lgDelAll" title="Deletes only this history log — your stock entries stay" style="color:var(--err)">🗑 Delete all log</button></div>'+
+    '<p class="sub invInfoP" style="margin:0 0 10px">Every entry that is saved or deleted is recorded here with the exact time and the user. A deleted entry keeps its details and the time it was originally saved. The log starts from the day this was added — older deletions only show as <b>Missing Entry #s</b> in the Entries view.</p>'+
+    '<div class="invPager"></div><div id="lgTbl"></div>';
+  const all=state.inv.log||[];let cur=[];
+  const saved=L=>{const s=snapOf(L);return s?invTsS(invIdDate(s))+' · '+(s.by||'—'):'—';};
+  $('#lgEv',host).value=st.ev;$('#lgKind',host).value=st.kind;$('#lgQ',host).value=st.q;
+  const paint=()=>{
+    const q=st.q.trim().toUpperCase();
+    cur=all.filter(L=>{if(st.ev==='add'&&isDel(L.ev))return false;if(st.ev==='del'&&!isDel(L.ev))return false;if(st.kind&&L.k!==st.kind)return false;
+      return !q||[L.no,L.sum,L.by,INV_KN[L.k]].join(' ').toUpperCase().includes(q);});
+    const sv=all.filter(L=>!isDel(L.ev)).reduce((a,L)=>a+(L.n||1),0),dl=all.filter(L=>isDel(L.ev)).reduce((a,L)=>a+(L.n||1),0);
+    $('#lgK',host).innerHTML='<div class="invKpi ok"><span>Entries Saved (logged)</span><b>'+nf(sv,0)+'</b></div><div class="invKpi'+(dl?' bad':' ok')+'"><span>Entries Deleted</span><b>'+nf(dl,0)+'</b></div><div class="invKpi accent"><span>Log Records</span><b>'+nf(all.length,0)+'</b></div>';
+    $('.invPager',host).innerHTML=invPagerHTML(st,cur.length,all.length);
+    const part=cur.slice(st.page*st.size,(st.page+1)*st.size);
+    $('#lgTbl',host).innerHTML=part.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr>'+['Time','Action','Entry #','Type','Details','Originally saved','By'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
+      part.map(L=>'<tr><td style="white-space:nowrap">'+invTsS(L.at)+'</td><td><span class="badge '+(isDel(L.ev)?'err':'ok')+'">'+EV[L.ev]+'</span></td><td><b>'+esc(L.no||'—')+'</b></td><td>'+esc(INV_KN[L.k]||L.k)+'</td><td>'+(L.sum?esc(L.sum):nf(L.n,0)+' entries')+'</td><td style="white-space:nowrap">'+esc(saved(L))+'</td><td>'+esc(L.by||'—')+'</td></tr>').join('')+'</tbody></table></div>':
+      '<div class="empty-note">'+(all.length?'No log record matches these filters.':'Nothing logged yet — every entry you save or delete from now on appears here with its time.')+'</div>';
+  };
+  [['#lgEv','ev'],['#lgKind','kind'],['#lgQ','q']].forEach(x=>{$(x[0],host).oninput=$(x[0],host).onchange=e=>{st[x[1]]=e.target.value;st.page=0;paint();};});
+  invPagerBind($('.invPager',host),st,paint);
+  $('#lgCsv',host).onclick=()=>{
+    const H=['Time','Action','Entry #','Type','Entries','Details','Originally saved at','Originally saved by','By'];
+    const body=all.map(L=>{const sn=snapOf(L),d=sn?invIdDate(sn):null;return [L.at||'',EV[L.ev],L.no||'',INV_KN[L.k]||L.k,L.n||1,L.sum||'',d?d.toISOString():'',sn&&sn.by||'',L.by||''].map(x=>typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"').join(',');}).join('\n');
+    download('inventory_saved_deleted_log_'+today()+'.csv','\uFEFF'+H.map(h=>'"'+h+'"').join(',')+'\n'+body,'text/csv;charset=utf-8');
+  };
+  $('#lgDelAll',host).onclick=()=>{
+    if(!canInvLogDel()){toast('Delete all is not allowed for your login — ask the Admin','err');return;}
+    if(invWait())return;
+    const n=(state.inv.log||[]).length;
+    if(!n){toast('The log is already empty','err');return;}
+    if(!confirm('Delete the ENTIRE Stock Ledger history ('+nf(n,0)+' log records)?\n\nOnly this Saved & deleted log is cleared. Your stock entries (Opening, Receiving, Issue, Return) are NOT touched.\n\nThis cannot be undone — use Export log CSV first if you may need it.'))return;
+    const ids=state.inv.log.map(L=>L.id).filter(Boolean);
+    state.inv.log=[];st.page=0;
+    drawLog(host);
+    (ids.length===1?(dbDel('inv',ids[0]),Promise.resolve(true)):invBulkSave(ids,'del','Deleting log')).then(ok=>{if(ok!==false)toast(nf(n,0)+' log records deleted','ok');});
+  };
+  paint();
+}
+function drawReview(host){
+  /* very big data: show a message first (the first calculation can take a few seconds), then calculate once and reuse */
+  if(!window._invRvGo&&(state.inv.opening.length+state.inv.receiving.length+state.inv.issue.length+state.inv.return.length)>60000&&!invMovesReady()){
+    host.innerHTML=invLedgerSwitch('entries')+'<div class="empty-note">⏳ Preparing the ledger for '+nf(state.inv.opening.length+state.inv.receiving.length+state.inv.issue.length+state.inv.return.length,0)+' entries… this runs once, then everything is instant until the data changes.</div>';
+    setTimeout(()=>{if(document.body.contains(host)&&window._invTab==='review'){window._invRvGo=1;try{drawReview(host);}finally{window._invRvGo=0;}}},40);
+    return;
+  }
+  const st=window._invRv||(window._invRv={st:'',kind:'',chk:'',q:'',item:'',page:0,size:100});
+  host.innerHTML=invLedgerSwitch('entries')+'<div class="invKpis" id="rvK"></div><div id="rvItem"></div>'+
+    '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+    '<select id="rvUser" style="width:auto"><option value="">All users</option></select>'+
+    '<select id="rvKind" style="width:auto"><option value="">All types</option>'+Object.keys(INV_KN).map(k=>'<option value="'+k+'">'+INV_KN[k]+'</option>').join('')+'</select>'+
+    '<select id="rvChk" style="width:auto"><option value="">All checks</option><option value="flag">With checks only</option><option value="clean">Clean only</option></select>'+
+    '<input type="search" id="rvQ" placeholder="Search entry #, user, fabric, colour, person…" style="max-width:260px"/>'+
+    '<button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note and row count">▾ Hide info</button>'+
+    '<button class="btn ghost" id="rvCsv">⬇ Export audit CSV</button></div>'+
+    '<p class="sub invInfoP" style="margin:0 0 10px">Every entry has a permanent <b>Entry #</b>, who entered it and when. <b>Balance</b> is the stock of that fabric + colour + GSM right after the entry (in date order), so you can see exactly where stock moved. Entries with a check ⚠ need a look.</p>'+
+    '<div class="invPager"></div><div id="rvTbl"></div>';
+  const mv=invMoves();let cur=[];
+  {const us=Array.from(new Set(mv.map(m=>m.r.by||'').filter(Boolean))).sort();$('#rvUser',host).innerHTML='<option value="">All users</option>'+us.map(u=>'<option value="'+esc(u)+'">'+esc(u)+'</option>').join('');$('#rvUser',host).value=st.user||'';}
+  $('#rvKind',host).value=st.kind;$('#rvChk',host).value=st.chk;$('#rvQ',host).value=st.q;
+  const paint=()=>{
+    const q=st.q.trim().toUpperCase();
+    cur=mv.filter(m=>{const r=m.r;
+      if(st.st==='pending'&&r.rv)return false;if(st.st==='done'&&!r.rv)return false;
+      if(st.user&&(r.by||'')!==st.user)return false;if(st.item&&m.key!==st.item)return false;if(st.kind&&m.kind!==st.kind)return false;
+      if(st.chk==='flag'&&!m.flags.length)return false;if(st.chk==='clean'&&m.flags.length)return false;
+      return !q||[m.no,INV_KN[m.kind],r.fabric,r.color,r.gsm,r.person,r.token,r.po,r.reason,r.remarks,r.by].join(' ').toUpperCase().includes(q);
+    });if(!st.item)cur.reverse();
+    const ag=st.item?invAggregate().find(x=>x.key===st.item):null;
+    $('#rvItem',host).innerHTML=ag?'<div class="card" style="margin:0 0 10px;padding:10px 14px"><div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(ag.fabric)+' · '+esc(ag.color)+' · '+esc(ag.gsm||'—')+' GSM · '+ag.width+'″ width</b><div class="sub" style="margin:4px 0 0">'+[['kg','KG'],['m','Meter']].map(u=>u[1]+': Opening '+invFmt(ag[u[0]].opening)+' + Received '+invFmt(ag[u[0]].received)+' − Issued '+invFmt(ag[u[0]].issued)+' + Returned from transfer '+invFmt(ag[u[0]].returnedFromIssue)+' − Returned to WH '+invFmt(ag[u[0]].returnedToWH)+' = <b>Current stock '+invFmt(ag[u[0]].current)+' '+u[0]+'</b>').join('<br>')+'<br>(oldest entry first; Balance is the running stock in both units)</div></div><button class="btn sm ghost" id="rvItemX">✕ All items</button></div></div>':'';
+    const tot=mv.length,ms_=mv._s||(mv._s={fl:mv.filter(m=>m.flags.length).length,gp:invGaps()}),fl=ms_.fl,gp=ms_.gp;
+    $('#rvK',host).innerHTML=
+      '<div class="invKpi accent"><span>Total Entries</span><b>'+nf(tot,0)+'</b></div>'+
+      '<div class="invKpi'+(fl?' bad':' ok')+'"><span>Entries With Checks</span><b>'+nf(fl,0)+'</b></div>'+
+      '<div class="invKpi'+(gp.n?' bad':' ok')+'" title="'+esc(gp.txt)+'"><span>Missing Entry #s</span><b>'+nf(gp.n,0)+'</b><i>deleted</i></div>';
+    $('.invPager',host).innerHTML=invPagerHTML(st,cur.length,tot);
+    const part=cur.slice(st.page*st.size,(st.page+1)*st.size),sm=x=>'<br><small style="color:var(--txt2)">'+x+'</small>';
+    $('#rvTbl',host).innerHTML=part.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr>'+['Entry #','Entered by','Type','Date','Fabric','Colour','GSM','UOM','Movement','Balance (KG)','Balance (M)','Entered at','Last edited','Checks'].map((h,i)=>'<th style="'+(i>=8&&i<=10?'text-align:right':'')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+      part.map(m=>{const r=m.r,d=invIdDate(r),ng=m.net<0;
+        const tip=m.kind==='issue'?' title="Issued '+nf(num(r.issued,0))+' · Returned unused '+nf(num(r.returned,0))+' · Actual used '+((r.actualUsed==null||r.actualUsed==='')?'—':nf(num(r.actualUsed,0)))+'"':'';
+        return '<tr><td><b>'+esc(m.no)+'</b></td><td><b>'+esc(r.by||'—')+'</b></td><td>'+INV_KN[m.kind]+'</td><td>'+esc(m.kind==='opening'?'—':(r.date||'—'))+'</td><td>'+esc(r.fabric||'')+'</td><td>'+esc(r.color||'')+'</td><td>'+esc(r.gsm==null?'':r.gsm)+'</td><td>'+m.uom.toUpperCase()+'</td>'+
+          '<td class="ro num"'+tip+' style="color:var(--'+(ng?'err':'ok')+')">'+(m.net>0?'+':'')+nf(m.net)+'</td>'+invBalTd(m.balK)+invBalTd(m.balM)+''+
+          '<td style="white-space:nowrap">'+(d?invTs(d):'—')+'</td><td>'+(r.ed?esc(r.ed)+sm(invTs(r.edAt)):'—')+'</td>'+
+          '<td>'+(m.flags.length?m.flags.map(x=>'<span class="badge warn" style="margin:1px 2px 1px 0">⚠ '+esc(x)+'</span>').join('<br>'):'<span class="badge ok">✔ OK</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':
+      '<div class="empty-note">'+(tot?(st.st==='pending'&&!st.kind&&!st.chk&&!st.q?'🎉 Nothing is pending — every entry has been reviewed.':'No entry matches these filters.'):'No inventory entries yet.')+'</div>';
+  };
+  const bind=(id,k)=>{$(id,host).oninput=$(id,host).onchange=e=>{st[k]=e.target.value;st.page=0;paint();};};
+  bind('#rvUser','user');bind('#rvKind','kind');bind('#rvChk','chk');{let t_=null;$('#rvQ',host).oninput=e=>{clearTimeout(t_);const v=e.target.value;t_=setTimeout(()=>{st.q=v;st.page=0;paint();},250);};}
+  invPagerBind($('.invPager',host),st,paint);
+  $('#rvItem',host).onclick=e=>{if(e.target.closest('#rvItemX')){st.item='';st.page=0;paint();}};
+  $('#rvCsv',host).onclick=()=>{
+    const H=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Movement','Balance after (KG)','Balance after (M)','Entered by','Entered at','Last edited by','Last edited at','Status','Reviewed by','Reviewed at','Checks'];
+    const body=mv.slice().reverse().map(m=>{const r=m.r,d=invIdDate(r);
+      return [m.no,INV_KN[m.kind],m.kind==='opening'?'':(r.date||''),r.fabric,r.color,r.gsm,m.uom,round(m.net,4),m.balK===null?'':round(m.balK,4),m.balM===null?'':round(m.balM,4),r.by||'',d?d.toISOString():'',r.ed||'',r.edAt||'',r.rv?'Reviewed':'Pending',r.rvBy||'',r.rvAt||'',m.flags.join('; ')]
+        .map(x=>typeof x==='number'?String(x):'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',');}).join('\n');
+    download('inventory_entry_audit_'+today()+'.csv','\uFEFF'+H.map(h=>'"'+h+'"').join(',')+'\n'+body,'text/csv;charset=utf-8');
+  };
+  paint();
+}
 VIEWS.inventory=function(root){
   root.innerHTML=
     '<div class="page-head"><div><h1>Inventory</h1><p class="sub">Opening stock, warehouse receiving, issue to transfer, and return to warehouse — current stock is calculated for you.</p></div></div>'+
     '<div class="tabs">'+
       '<div class="tab active" data-itab="report">'+ico('inventory')+'Stock Report</div>'+
+      '<div class="tab" data-itab="review">Stock Ledger</div>'+
       '<div class="tab" data-itab="opening">Opening Stock</div>'+
       '<div class="tab" data-itab="receiving">Warehouse Receiving</div>'+
       '<div class="tab" data-itab="issue">Issue to Transfer</div>'+
       '<div class="tab" data-itab="return">Return to Warehouse</div>'+
-      '<div class="tab" data-itab="owner">Owner</div>'+
+      '<div class="tab" data-itab="owner">Summary</div>'+
     '</div>'+
     '<div class="card" id="invHost"></div>';
   const reportCols=[
-    {k:'fabric',l:'Fabric',w:150},{k:'color',l:'Colour',w:100},{k:'gsm',l:'GSM',w:70},{k:'uom',l:'UOM',w:60},
+    {k:'fabric',l:'Fabric',w:150},{k:'color',l:'Colour',w:100},{k:'gsm',l:'GSM',w:62},{k:'width',l:'Width (in)',w:72},
     {k:'opening',l:'Opening',w:85},{k:'received',l:'Received',w:85},{k:'issued',l:'Issued',w:85},{k:'returnedFromIssue',l:'Return from Transfer',w:110},
-    {k:'actualUsed',l:'Actual Used',w:95},{k:'returnedToWH',l:'Returned to WH',w:110},{k:'shortfall',l:'Shortfall',w:85},{k:'current',l:'Current Stock',w:100}
+    {k:'actualUsed',l:'Actual Used',w:95},{k:'returnedToWH',l:'Returned to WH',w:110},{k:'shortfall',l:'Shortfall',w:85}
   ];
   const drawReport=host=>{
     const all=invAggregate();let shown=all;const rp={page:0,size:200};
-    host.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px;gap:10px">'+
-        '<input type="search" id="invQ" placeholder="Search fabric or colour…" style="max-width:240px"/><span id="invNeg"></span>'+
-        '<button class="btn ghost" id="invRepCsv">Export CSV</button></div>'+
-      '<p class="sub" style="margin:0 0 10px">Current Stock = Opening + Received − Issued + Returned from Transfer − Returned to Warehouse. Shortfall = Issued − Returned from Transfer − Actual Used (counted only on issue entries where Actual Used is filled in), i.e. unaccounted fabric.</p>'+
+    const RU=()=>window._invRU==='m'?'m':'kg';
+    host.innerHTML='<div class="invKpis" id="invKpis"></div>'+
+      '<div class="row" style="justify-content:space-between;margin-bottom:10px;gap:10px;flex-wrap:wrap">'+
+        '<span class="row" style="gap:10px;flex-wrap:wrap"><input type="search" id="invQ" placeholder="Search fabric or colour…" style="max-width:240px"/>'+
+        '<label class="row" style="gap:6px;font-size:12.5px;font-weight:700">Movements in <select id="invRU" style="width:auto"><option value="kg">KG</option><option value="m">Meter</option></select></label></span>'+
+        '<span class="row" style="gap:8px"><button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note and row count">▾ Hide info</button><button class="btn ghost" id="invRepCsv">⬇ Export CSV</button></span></div>'+
+      '<p class="sub invInfoP" style="margin:0 0 10px">Current Stock = Opening + Received − Issued + Returned from Transfer − Returned to Warehouse, always shown in <b>both KG and Meter</b>. Entries can be typed in either unit; the system converts automatically with GSM × width (<b>Fusing 50″, every other fabric 64″</b>): kg per metre = GSM × width × 0.0254 ÷ 1000. Use <b>Movements in</b> to see the other columns in KG or Meter. Shortfall = Issued − Returned from Transfer − Actual Used (only where Actual Used is filled in). <b>Click any row to open every entry behind it in the Stock Ledger.</b></p>'+
       '<div class="invPager"></div><div id="invRepTbl"></div>';
+    $('#invRU',host).value=RU();
+    const kpiBox=$('#invKpis',host);
+    const T=(v,t)=>v==null?'<td class="ro num" title="GSM missing — cannot convert">—</td>':'<td class="ro num"'+((t==='st'||t==='neg')&&v<-1e-9?' style="color:var(--err);font-weight:700"':(t==='sf'&&v>0?' style="color:var(--warn);font-weight:700"':(t==='st'?' style="font-weight:700"':'')))+'>'+nf(v)+'</td>';
     const paint=()=>{
-      const q=$('#invQ',host).value.trim().toUpperCase();
+      const U=RU(),q=$('#invQ',host).value.trim().toUpperCase();
       shown=q?all.filter(r=>(r.fabric+' '+r.color+' '+r.gsm).toUpperCase().includes(q)):all;
       const pgHtml=invPagerHTML(rp,shown.length,all.length),part=shown.slice(rp.page*rp.size,(rp.page+1)*rp.size);$('.invPager',host).innerHTML=pgHtml;
-      const neg=all.filter(r=>r.current<0).length;
-      $('#invNeg',host).innerHTML=neg?'<span class="pill" style="color:#c0392b">'+neg+' item(s) with negative stock</span>':'';
-      $('#invRepTbl',host).innerHTML=shown.length?('<div class="tbl-scroll"><table class="tbl"><thead><tr>'+reportCols.map(c=>'<th style="min-width:'+c.w+'px'+(['fabric','color','uom'].includes(c.k)?'':';text-align:right')+'">'+esc(c.l)+'</th>').join('')+'</tr></thead><tbody>'+
-        part.map(r=>'<tr>'+reportCols.map(c=>{
-          const v=r[c.k],isN=typeof v==='number';
-          const st=(c.k==='current'&&v<0)?' style="color:#c0392b;font-weight:700"':((c.k==='shortfall'&&v>0)?' style="color:#b9770e;font-weight:700"':'');
-          return '<td class="'+(isN?'ro num':'')+'"'+st+'>'+(isN?nf(v):esc(v))+'</td>';
-        }).join('')+'</tr>').join('')+'</tbody></table></div>'):
+      const sum=f=>all.reduce((a,r)=>{const v=f(r);return a+(v==null?0:v);},0);
+      const neg=all.filter(r=>(r.kg.current!=null?r.kg.current:r.m.current)<-1e-9).length,noG=all.filter(r=>!r.kgOK||!r.mOK).length;
+      const stK=sum(r=>r.kg.current),stM=sum(r=>r.m.current),shortTot=sum(r=>Math.max(0,r[U].shortfall||0));
+      kpiBox.innerHTML=
+        '<div class="invKpi accent"><span>Fabrics Tracked</span><b>'+nf(all.length,0)+'</b></div>'+
+        '<div class="invKpi'+(stK<0?' bad':'')+'"><span>Total Stock</span><b>'+nf(stK)+'</b><i>kg</i></div>'+
+        '<div class="invKpi'+(stM<0?' bad':'')+'"><span>Total Stock</span><b>'+nf(stM)+'</b><i>m</i></div>'+
+        '<div class="invKpi'+(shortTot>0?' warn':' ok')+'"><span>Total Shortfall</span><b>'+nf(shortTot)+'</b><i>'+U+'</i></div>'+
+        '<div class="invKpi'+(neg?' bad':' ok')+'"><span>Negative Stock</span><b>'+nf(neg,0)+'</b><i>item'+(neg===1?'':'s')+'</i></div>'+
+        '<div class="invKpi'+(noG?' bad':' ok')+'" title="Items with no GSM cannot be converted between kg and metres. Add the GSM in the entry or the Fabric Master."><span>GSM Missing</span><b>'+nf(noG,0)+'</b><i>item'+(noG===1?'':'s')+'</i></div>';
+      $('#invRepTbl',host).innerHTML=shown.length?('<div class="tbl-scroll"><table class="tbl"><thead><tr>'+reportCols.map((c,i)=>'<th style="min-width:'+c.w+'px'+(i<2?'':';text-align:right')+'">'+esc(c.l+(i>=4?' ('+U.toUpperCase()+')':''))+'</th>').join('')+'<th style="min-width:105px;text-align:right">Stock (KG)</th><th style="min-width:105px;text-align:right">Stock (M)</th></tr></thead><tbody>'+
+        part.map(r=>'<tr data-ik="'+esc(r.key)+'" title="Open every entry of this item" style="cursor:pointer"><td>'+((!r.kgOK||!r.mOK)?'<span title="GSM missing — kg ↔ meter cannot be calculated" style="color:var(--warn)">⚠ </span>':'')+esc(r.fabric)+'</td><td>'+esc(r.color)+'</td><td class="ro num">'+esc(r.gsm||'—')+'</td><td class="ro num">'+r.width+'</td>'+
+          ['opening','received','issued','returnedFromIssue','actualUsed','returnedToWH'].map(k=>T(r[U][k])).join('')+T(r[U].shortfall,'sf')+T(r.kg.current,'st')+T(r.m.current,'st')+'</tr>').join('')+'</tbody></table></div>'):
         '<div class="empty-note">'+(all.length?'No match for this search.':'No inventory entries yet — add Opening Stock, Receiving or Issue records first.')+'</div>';
     };
     invPagerBind($('.invPager',host),rp,paint);
-    $('#invQ',host).oninput=()=>{rp.page=0;paint();};paint();
+    $('#invQ',host).oninput=()=>{rp.page=0;paint();};
+    $('#invRU',host).onchange=e=>{window._invRU=e.target.value==='m'?'m':'kg';paint();};paint();
+    $('#invRepTbl',host).onclick=e=>{const tr=e.target.closest('tr[data-ik]');if(!tr)return;window._invRvView='entries';window._invRv={st:'',kind:'',chk:'',q:'',item:tr.dataset.ik,page:0,size:100};window._invGo('review');};
     $('#invRepCsv',host).onclick=()=>{
-      const head=reportCols.map(c=>'"'+c.l+'"').join(',');
-      const body=shown.map(r=>reportCols.map(c=>typeof r[c.k]==='number'?String(round(r[c.k],4)):('"'+String(r[c.k]).replace(/"/g,'""')+'"')).join(',')).join('\n');
-      download('inventory_stock_report_'+today()+'.csv','\uFEFF'+head+'\n'+body,'text/csv;charset=utf-8');   /* raw numbers (no thousands commas) + BOM so Excel splits columns correctly */
+      const U=RU(),cv=x=>x==null?'':(typeof x==='number'?String(round(x,4)):('"'+String(x).replace(/"/g,'""')+'"'));
+      const head=reportCols.map((c,i)=>'"'+c.l+(i>=4?' ('+U.toUpperCase()+')':'')+'"').concat(['"Stock (KG)"','"Stock (M)"']).join(',');
+      const body=shown.map(r=>reportCols.map((c,i)=>i<4?cv(r[c.k]):cv(r[U][c.k])).concat([cv(r.kg.current),cv(r.m.current)]).join(',')).join('\n');
+      download('inventory_stock_report_'+today()+'.csv','\uFEFF'+head+'\n'+body,'text/csv;charset=utf-8');   /* raw numbers + BOM so Excel splits columns correctly */
     };
   };
   /* ---------- OWNER tab: stock / shortfall / test-print overview with From–To date range ---------- */
@@ -4418,22 +4929,24 @@ VIEWS.inventory=function(root){
       '<div class="ow-bar"><label>From<input type="date" id="owFrom" value="'+esc(ow.from)+'"></label><label>To<input type="date" id="owTo" value="'+esc(ow.to)+'"></label>'+
       '<label>Unit<select id="owU"><option value="kg">kg</option><option value="m">metre</option></select></label>'+
       '<div class="ow-quick"><button class="btn sm ghost" data-r="7">Last 7 days</button><button class="btn sm ghost" data-r="30">Last 30 days</button><button class="btn sm ghost" data-r="m">This month</button><button class="btn sm ghost" data-r="all">All time</button></div>'+
-      '<button class="btn ghost" id="owCsv" style="margin-left:auto">Export CSV</button></div>'+
+      '<button class="btn" id="owXlsx" style="margin-left:auto" title="One Excel file with every detail: summary, reasons, received, issued, sublimation, shortfall, test print…">⬇ Excel (all details)</button><button class="btn ghost" id="owCsv">Export CSV</button></div>'+
       '<p class="sub" id="owNote" style="margin:4px 0 12px"></p><div id="owBody"></div>';
+    $('#owBody',host).onclick=e=>{const t=e.target.closest('[data-dt]');if(t)detailFn(t.dataset.dt);};
+    $('#owXlsx',host).onclick=()=>allXlsx();
     $('#owU',host).value=ow.uom;
-    let rowsCsv=[];
+    let rowsCsv=[],detailFn=()=>{},allXlsx=()=>{};
     const paint=()=>{
-      const U=ow.uom,same=r=>(String(r.uom||'').toLowerCase()==='m'?'m':'kg')===U;
+      const U=ow.uom,V=invUnitView(U);
       const upTo=d=>!d||!ow.to||d<=ow.to,inR=d=>d&&(!ow.from||d>=ow.from)&&(!ow.to||d<=ow.to);
       let undated=0;const fm=new Map(),rs=new Map(),tr=new Map();
-      const key=r=>String(r.fabric||'').trim().toUpperCase()+'|'+String(r.color||'').trim().toUpperCase()+'|'+String(r.gsm==null?'':r.gsm).trim();
-      const get=r=>{const k=key(r);if(!fm.has(k))fm.set(k,{fabric:String(r.fabric||'').trim()||'—',color:String(r.color||'').trim()||'—',gsm:String(r.gsm==null?'':r.gsm).trim(),open:0,recUp:0,issUp:0,retUp:0,whUp:0,rec:0,iss:0,ret:0,used:0,short:0,wh:0});return fm.get(k);};
+      const key=r=>String(r.fabric||'').trim().toUpperCase()+'|'+String(r.color||'').trim().toUpperCase()+'|'+String(invGsmOf(r)||'');
+      const get=r=>{const k=key(r);if(!fm.has(k))fm.set(k,{k:k,fabric:String(r.fabric||'').trim()||'—',color:String(r.color||'').trim()||'—',gsm:String(invGsmOf(r)||''),open:0,recUp:0,issUp:0,retUp:0,whUp:0,rec:0,iss:0,ret:0,used:0,short:0,wh:0});return fm.get(k);};
       const bk=d=>{if(!d)return null;const span=(ow.from&&ow.to)?(new Date(ow.to)-new Date(ow.from))/864e5:999;return span<=31?d:d.slice(0,7);};
       const tb=(d,f,v)=>{const k=bk(d);if(!k)return;if(!tr.has(k))tr.set(k,{rec:0,iss:0});tr.get(k)[f]+=v;};
-      state.inv.opening.filter(same).forEach(r=>{get(r).open+=num(r.qty,0);});
-      state.inv.receiving.filter(same).forEach(r=>{const o=get(r),v=num(r.qty,0),d=dn(r.date);if(!d)undated++;if(upTo(d))o.recUp+=v;if(inR(d)){o.rec+=v;tb(d,'rec',v);}});
+      V.opening.forEach(r=>{get(r).open+=num(r.qty,0);});
+      V.receiving.forEach(r=>{const o=get(r),v=num(r.qty,0),d=dn(r.date);if(!d)undated++;if(upTo(d))o.recUp+=v;if(inR(d)){o.rec+=v;tb(d,'rec',v);}});
       let tpIss=0,tpN=0;const GR={sub:{tr:new Map(),fab:new Map(),iss:0,ret:0,used:0,short:0,n:0},oth:{tr:new Map(),fab:new Map(),iss:0,ret:0,used:0,short:0,n:0}};
-      state.inv.issue.filter(same).forEach(r=>{
+      V.issue.forEach(r=>{
         const o=get(r),is=num(r.issued,0),rt=num(r.returned,0),d=dn(r.date);if(!d)undated++;
         if(upTo(d)){o.issUp+=is;o.retUp+=rt;}
         if(!inR(d))return;
@@ -4449,43 +4962,105 @@ VIEWS.inventory=function(root){
         if(g===GR.oth)g.fab.set('R:'+rsn,(g.fab.get('R:'+rsn)||0)+is);
         if(rsn==='TEST PRINT'||String(r.person||'').trim().toUpperCase()==='TEST PRINT'){tpIss+=is-rt;tpN++;}
       });
-      state.inv.return.filter(same).forEach(r=>{const o=get(r),v=num(r.qty,0),d=dn(r.date);if(!d)undated++;if(upTo(d))o.whUp+=v;if(inR(d))o.wh+=v;});
+      V.return.forEach(r=>{const o=get(r),v=num(r.qty,0),d=dn(r.date);if(!d)undated++;if(upTo(d))o.whUp+=v;if(inR(d))o.wh+=v;});
       const list=Array.from(fm.values()).map(o=>Object.assign(o,{stock:o.open+o.recUp-o.issUp+o.retUp-o.whUp,label:o.fabric+(o.color!=='—'?' · '+o.color:'')+(o.gsm?' · '+o.gsm:'')}));
       const S=k=>list.reduce((a,o)=>a+o[k],0);
       const negN=list.filter(o=>o.stock<-1e-9).length;
-      $('#owNote',host).textContent='Showing '+(ow.from||'start')+' → '+(ow.to||'today')+' in '+(U==='m'?'metres':'kg')+'. Current stock is as of the "To" date. Opening stock has no date, so it is always counted.'+(undated?' '+undated+' entries without a date are only counted in stock, not in range totals.':'');
-      const K=(l,v,c,s)=>'<div class="ow-k"><span>'+l+'</span><b style="color:'+(c||'inherit')+'">'+v+'</b><i>'+(s||U)+'</i></div>';
-      const hb=(arr,col)=>{const mx=Math.max.apply(null,arr.map(a=>Math.abs(a.v)).concat([1e-9]));return arr.length?arr.map(a=>'<div class="ow-hr"><span title="'+esc(a.l)+'">'+esc(a.l)+'</span><div class="ow-tk"><div style="width:'+Math.max(2,Math.abs(a.v)/mx*100)+'%;background:'+(a.v<0?'#c0392b':col)+'"></div></div><em>'+q(a.v)+'</em></div>').join(''):'<div class="empty-note">No data in this range.</div>';};
+      $('#owNote',host).textContent='Showing '+(ow.from||'start')+' → '+(ow.to||'today')+' in '+(U==='m'?'metres':'kg')+'. Current stock is as of the "To" date. Opening stock has no date, so it is always counted. Click any box, bar, row or column to see its full entries — each detail has its own Excel download.'+(undated?' '+undated+' entries without a date are only counted in stock, not in range totals.':'')+' Entries typed in the other unit are converted automatically (GSM × width: fusing 50″, all others 64″).'+(V.skip?' '+V.skip+' entries have no GSM, so they could not be converted and are left out.':'');
+      const K=(l,v,c,s,dt)=>'<div class="ow-k"'+(dt?' data-dt="'+dt+'"':'')+'><span>'+l+'</span><b style="color:'+(c||'inherit')+'">'+v+'</b><i>'+(s||U)+'</i></div>';
+      const hb=(arr,col)=>{const mx=Math.max.apply(null,arr.map(a=>Math.abs(a.v)).concat([1e-9]));return arr.length?arr.map(a=>'<div class="ow-hr"'+(a.dt?' data-dt="'+esc(a.dt)+'"':'')+'><span title="'+esc(a.l)+'">'+esc(a.l)+'</span><div class="ow-tk"><div style="width:'+Math.max(2,Math.abs(a.v)/mx*100)+'%;background:'+(a.v<0?'#c0392b':col)+'"></div></div><em>'+q(a.v)+'</em></div>').join(''):'<div class="empty-note">No data in this range.</div>';};
       const reasons=Array.from(rs.entries()).map(([k,v])=>Object.assign({k},v)).sort((a,b)=>b.iss-a.iss);
       const tks=Array.from(tr.keys()).sort(),tmx=Math.max.apply(null,tks.map(k=>Math.max(tr.get(k).rec,tr.get(k).iss)).concat([1e-9]));
-      const trend=tks.length?'<div class="ow-tr">'+tks.map(k=>{const t=tr.get(k);return '<div class="ow-tc"><div class="ow-tb"><div title="Received '+q(t.rec)+'" style="height:'+(t.rec/tmx*100)+'%;background:#2e86de"></div><div title="Issued '+q(t.iss)+'" style="height:'+(t.iss/tmx*100)+'%;background:#f0a500"></div></div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#2e86de"></i>Received</span><span><i style="background:#f0a500"></i>Issued</span></div>':'<div class="empty-note">No receiving / issue entries in this range.</div>';
-      const tc=m=>{const ks=Array.from(m.keys()).sort(),mx=Math.max.apply(null,ks.map(k=>Math.max(m.get(k).iss,m.get(k).used,m.get(k).short)).concat([1e-9]));
-        return ks.length?'<div class="ow-tr">'+ks.map(k=>{const t=m.get(k);return '<div class="ow-tc"><div class="ow-tb">'+[['Issued',t.iss,'#8e44ad'],['Actual used',t.used,'#27ae60'],['Shortfall',t.short,'#e67e22']].map(a=>'<div title="'+a[0]+' '+q(a[1])+'" style="height:'+(a[1]/mx*100)+'%;background:'+a[2]+'"></div>').join('')+'</div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#8e44ad"></i>Issued</span><span><i style="background:#27ae60"></i>Actual used</span><span><i style="background:#e67e22"></i>Shortfall</span></div>':'<div class="empty-note">No issue entries in this range.</div>';};
-      const gh=(g,t,col)=>'<div class="card"><h2>'+t+'</h2><p class="sub" style="margin:0 0 8px">'+nf(g.n,0)+' entries · Issued <b>'+q(g.iss)+'</b> · Used <b>'+q(g.used)+'</b> · Shortfall <b>'+q(g.short)+'</b> '+U+'</p>';
-      const fabTop=(g)=>Array.from(g.fab.entries()).filter(e=>e[0].slice(0,2)!=='R:').sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>({l:e[0],v:e[1]}));
-      const othRsn=Array.from(GR.oth.fab.entries()).filter(e=>e[0].slice(0,2)==='R:').sort((a,b)=>b[1]-a[1]).map(e=>({l:e[0].slice(2),v:e[1]}));
+      const trend=tks.length?'<div class="ow-tr">'+tks.map(k=>{const t=tr.get(k);return '<div class="ow-tc" data-dt="p:'+esc(k)+'"><div class="ow-tb"><div title="Received '+q(t.rec)+'" style="height:'+(t.rec/tmx*100)+'%;background:#2e86de"></div><div title="Issued '+q(t.iss)+'" style="height:'+(t.iss/tmx*100)+'%;background:#f0a500"></div></div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#2e86de"></i>Received</span><span><i style="background:#f0a500"></i>Issued</span></div>':'<div class="empty-note">No receiving / issue entries in this range.</div>';
+      const tc=(m,gn)=>{const ks=Array.from(m.keys()).sort(),mx=Math.max.apply(null,ks.map(k=>Math.max(m.get(k).iss,m.get(k).used,m.get(k).short)).concat([1e-9]));
+        return ks.length?'<div class="ow-tr">'+ks.map(k=>{const t=m.get(k);return '<div class="ow-tc" data-dt="gp:'+gn+':'+esc(k)+'"><div class="ow-tb">'+[['Issued',t.iss,'#8e44ad'],['Actual used',t.used,'#27ae60'],['Shortfall',t.short,'#e67e22']].map(a=>'<div title="'+a[0]+' '+q(a[1])+'" style="height:'+(a[1]/mx*100)+'%;background:'+a[2]+'"></div>').join('')+'</div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#8e44ad"></i>Issued</span><span><i style="background:#27ae60"></i>Actual used</span><span><i style="background:#e67e22"></i>Shortfall</span></div>':'<div class="empty-note">No issue entries in this range.</div>';};
+      const gh=(g,t,gn)=>'<div class="card"><h2 class="ow-link" data-dt="g:'+gn+'" title="Click for all entries">'+t+' ›</h2><p class="sub" style="margin:0 0 8px">'+nf(g.n,0)+' entries · Issued <b>'+q(g.iss)+'</b> · Used <b>'+q(g.used)+'</b> · Shortfall <b>'+q(g.short)+'</b> '+U+'</p>';
+      const fabTop=(g,gn)=>Array.from(g.fab.entries()).filter(e=>e[0].slice(0,2)!=='R:').sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>({l:e[0],v:e[1],dt:'gf:'+gn+':'+e[0]}));
+      const othRsn=Array.from(GR.oth.fab.entries()).filter(e=>e[0].slice(0,2)==='R:').sort((a,b)=>b[1]-a[1]).map(e=>({l:e[0].slice(2),v:e[1],dt:'gr:'+e[0].slice(2)}));
       const tot={n:GR.sub.n+GR.oth.n,iss:GR.sub.iss+GR.oth.iss,ret:GR.sub.ret+GR.oth.ret,used:GR.sub.used+GR.oth.used,short:GR.sub.short+GR.oth.short};
       const pc=(v,t)=>t>0?nf(round(v/t*100,1),1)+'%':'—';
-      const ur=(l,g,cls,ind)=>'<tr class="'+cls+'"><td'+(ind?' style="padding-left:28px"':'')+'>'+l+'</td>'+[nf(g.n,0),q(g.iss),q(g.ret),q(g.iss-g.ret),q(g.used),q(g.short),pc(g.iss-g.ret,tot.iss-tot.ret)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>';
+      const ur=(l,g,cls,ind,dt)=>'<tr class="'+cls+'"'+(dt?' data-dt="'+esc(dt)+'"':'')+'><td'+(ind?' style="padding-left:28px"':'')+'>'+l+'</td>'+[nf(g.n,0),q(g.iss),q(g.ret),q(g.iss-g.ret),q(g.used),q(g.short),pc(g.iss-g.ret,tot.iss-tot.ret)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>';
       const oR=reasons.filter(r=>r.k!=='SUBLIMATION');
       const utilCard='<div class="card" style="margin-top:14px"><h2>Fabric utilization summary</h2><p class="sub" style="margin:0 0 8px">'+esc(ow.from||'start')+' → '+esc(ow.to||'today')+' · '+U+'. <b>Utilized</b> = Issued − Returned unused (fabric that actually left the store). Actual used and Shortfall count only entries where Actual Used is filled.</p>'+
         '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Group / Reason</th>'+['Entries','Issued','Returned','Utilized','Actual used','Shortfall','Share'].map(h=>'<th style="text-align:right">'+h+'</th>').join('')+'</tr></thead><tbody>'+
-        ur('Sublimation',GR.sub,'ow-grow')+
-        ur('All other reasons',GR.oth,'ow-grow')+oR.map(r=>ur(esc(r.k),r,'',1)).join('')+
-        ur('Total',tot,'ow-gtot')+'</tbody></table></div></div>';
+        ur('Sublimation',GR.sub,'ow-grow','','g:sub')+
+        ur('All other reasons',GR.oth,'ow-grow','','g:oth')+oR.map(r=>ur(esc(r.k),r,'',1,'r:'+r.k)).join('')+
+        ur('Total',tot,'ow-gtot','','iss')+'</tbody></table></div></div>';
       const grpCards=utilCard+'<div class="ow-grid" style="margin-top:14px">'+
-        gh(GR.sub,'Sublimation only')+tc(GR.sub.tr)+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.sub),'#8e44ad')+'</div>'+
-        gh(GR.oth,'All other reasons')+tc(GR.oth.tr)+'<h3 class="ow-h3">By reason (issued)</h3>'+hb(othRsn,'#2e86de')+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.oth),'#2e86de')+'</div></div>';
+        gh(GR.sub,'Sublimation only','sub')+tc(GR.sub.tr,'sub')+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.sub,'sub'),'#8e44ad')+'</div>'+
+        gh(GR.oth,'All other reasons','oth')+tc(GR.oth.tr,'oth')+'<h3 class="ow-h3">By reason (issued)</h3>'+hb(othRsn,'#2e86de')+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.oth,'oth'),'#2e86de')+'</div></div>';
+      /* ---------- drill-down: every number on this page opens its entries ---------- */
+      let ENT=null;const buildENT=()=>{ENT=[];
+      [['opening',V.opening],['receiving',V.receiving],['issue',V.issue],['return',V.return]].forEach(([kind,arr])=>arr.forEach(r=>{
+        const d=kind==='opening'?'':dn(r.date),o={kind,r,d,k:key(r),inR:kind==='opening'?false:!!inR(d),up:kind==='opening'?true:upTo(d)};
+        o.fabric=r.fabric||'';o.color=r.color||'';o.gsm=r.gsm==null?'':r.gsm;
+        if(kind==='issue'){const is=num(r.issued,0),rt=num(r.returned,0),filled=!(r.actualUsed===null||r.actualUsed===undefined||r.actualUsed==='');
+          o.is=is;o.rt=rt;o.filled=filled;o.au=filled?num(r.actualUsed,0):'';o.sh=filled?Math.max(0,is-rt-num(r.actualUsed,0)):'';o.eff=-is+rt;
+          o.rsn=String(r.reason||'').trim().toUpperCase()||'(NO REASON)';o.grp=(o.rsn==='SUBLIMATION'||(o.rsn==='(NO REASON)'&&String(r.person||'').trim().toUpperCase()==='SUBLIMATION'))?'sub':'oth';
+          o.tp=o.rsn==='TEST PRINT'||String(r.person||'').trim().toUpperCase()==='TEST PRINT';}
+        else{o.qty=num(r.qty,0);o.eff=kind==='return'?-o.qty:o.qty;}
+        ENT.push(o);}));};
+      const EH=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Qty (Opening / Received / Returned to WH)','Issued','Returned unused','Actual used','Shortfall','Stock effect','Token #','Reason','Requested person','Remarks','Entered by','Entered as (if converted)'];
+      const ER=o=>{const r=o.r;return [r.no||'',INV_KN[o.kind],o.kind==='opening'?'':(r.date||''),o.fabric,o.color,o.gsm===''?'':(isNaN(+o.gsm)?o.gsm:+o.gsm),U,
+        o.kind==='issue'?'':o.qty,o.kind==='issue'?o.is:'',o.kind==='issue'?o.rt:'',o.kind==='issue'?o.au:'',o.kind==='issue'?o.sh:'',round(o.eff,4),r.token||'',r.reason||'',r.person||'',r.remarks||'',r.by||'',r._ent||''].map(x=>typeof x==='number'?round(x,4):x);};
+      const sortE=a=>a.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')||String(x.r.no||'').localeCompare(String(y.r.no||'')));
+      const rangeTxt=(ow.from||'start')+' → '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg');
+      const sec=(name,arr,note)=>({name,heads:EH,rows:sortE(arr).map(ER),note});
+      const fabSum=(L,name)=>({name:name||'By fabric (stock as of "To" date)',heads:['Fabric','Colour','GSM','Opening','Received (up to To)','Issued (up to To)','Returned from transfer','Returned to WH','Current stock'],
+        rows:L.slice().sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.open,o.recUp,o.issUp,o.retUp,o.whUp,o.stock].map(x=>typeof x==='number'?round(x,4):x))});
+      const fabLbl=k=>{const o=fm.get(k);return o?o.fabric+(o.color!=='—'?' · '+o.color:'')+(o.gsm?' · '+o.gsm:''):k;};
+      const DT=(spec)=>{
+        if(!ENT)buildENT();
+        const i=spec.indexOf(':'),t=i<0?spec:spec.slice(0,i),a=i<0?'':spec.slice(i+1);
+        const iss=ENT.filter(o=>o.kind==='issue'&&o.inR);
+        let title='',sub=rangeTxt,secs=[];
+        if(t==='stock'){title='Current stock — full detail';sub='Stock as of '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg')+'. Opening + Received − Issued + Returned from transfer − Returned to WH.';
+          secs=[fabSum(list),sec('All entries behind the stock (Opening + everything up to the “To” date)',ENT.filter(o=>o.up))];}
+        else if(t==='rec'){title='Received — all entries';secs=[sec('Receiving entries',ENT.filter(o=>o.kind==='receiving'&&o.inR))];}
+        else if(t==='iss'){title='Issued — all entries';secs=[sec('Issue entries',iss)];}
+        else if(t==='ret'){title='Returned from transfer — entries';secs=[sec('Issue entries with fabric returned unused',iss.filter(o=>o.rt>0))];}
+        else if(t==='used'){title='Actual used — entries';secs=[sec('Issue entries where Actual Used is filled',iss.filter(o=>o.filled))];}
+        else if(t==='short'){title='Shortfall (unaccounted) — full history';sub+=' · Shortfall = Issued − Returned − Actual Used';
+          secs=[{name:'Shortfall by fabric',heads:['Fabric','Colour','GSM','Issued','Returned','Actual used','Shortfall'],rows:list.filter(o=>o.short>0).sort((a,b)=>b.short-a.short).map(o=>[o.fabric,o.color,o.gsm,o.iss,o.ret,o.used,o.short].map(x=>typeof x==='number'?round(x,4):x))},sec('Entries with a shortfall',iss.filter(o=>o.sh>0))];}
+        else if(t==='tp'){title='Test print — entries';secs=[sec('Test print issue entries',iss.filter(o=>o.tp))];}
+        else if(t==='neg'){title='Negative stock — items';const ng=list.filter(o=>o.stock<-1e-9);secs=[fabSum(ng,'Items with negative stock'),sec('Entries of these items (up to the “To” date)',ENT.filter(o=>o.up&&ng.some(x=>x.k===o.k)))];}
+        else if(t==='r'){title='Reason: '+a;secs=[sec('Issue entries with this reason',iss.filter(o=>o.rsn===a))];}
+        else if(t==='f'){title='Fabric: '+fabLbl(a);sub='Stock as of '+(ow.to||'today');secs=[sec('All entries of this fabric (up to the “To” date)',ENT.filter(o=>o.up&&o.k===a))];}
+        else if(t==='fs'){title='Shortfall history: '+fabLbl(a);secs=[sec('Entries of this fabric with a shortfall',iss.filter(o=>o.k===a&&o.sh>0)),sec('All issue entries of this fabric in the range',iss.filter(o=>o.k===a))];}
+        else if(t==='g'){title=a==='sub'?'Sublimation only — all entries':'All other reasons — all entries';secs=[sec('Issue entries',iss.filter(o=>o.grp===a))];}
+        else if(t==='gf'){const j=a.indexOf(':'),g=a.slice(0,j),lb=a.slice(j+1);title=(g==='sub'?'Sublimation':'Other reasons')+' · '+lb;secs=[sec('Issue entries of this fabric',iss.filter(o=>o.grp===g&&fabLbl(o.k)===lb))];}
+        else if(t==='gr'){title='Other reasons · '+a;secs=[sec('Issue entries',iss.filter(o=>o.grp==='oth'&&o.rsn===a))];}
+        else if(t==='gp'){const j=a.indexOf(':'),g=a.slice(0,j),pk=a.slice(j+1);title=(g==='sub'?'Sublimation':'Other reasons')+' · '+pk;secs=[sec('Issue entries in this period',iss.filter(o=>o.grp===g&&String(bk(o.d))===pk))];}
+        else if(t==='p'){title='Period: '+a;secs=[sec('Receiving and issue entries in this period',ENT.filter(o=>o.inR&&(o.kind==='receiving'||o.kind==='issue')&&String(bk(o.d))===a))];}
+        else return;
+        invDetail(title,sub,secs,'Summary_'+title);
+      };
+      detailFn=DT;
+      allXlsx=()=>{
+        if(!ENT)buildENT();
+        const iss=ENT.filter(o=>o.kind==='issue'&&o.inR);
+        xlsxSave('Inventory_Summary_'+(ow.from||'start')+'_to_'+(ow.to||'end')+'.xlsx',[
+          {name:'Summary by fabric',heads:['Fabric','Colour','GSM','Opening','Received (range)','Issued (range)','Returned from transfer (range)','Actual used (range)','Shortfall (range)','Returned to WH (range)','Current stock (to date)'],rows:list.slice().sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.open,o.rec,o.iss,o.ret,o.used,o.short,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x))},
+          {name:'By reason',heads:['Reason','Entries','Issued','Returned','Actual used','Shortfall'],rows:reasons.map(r=>[r.k,r.n,r.iss,r.ret,r.used,r.short].map(x=>typeof x==='number'?round(x,4):x))},
+          {name:'Opening',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='opening')).map(ER)},
+          {name:'Received',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='receiving'&&o.inR)).map(ER)},
+          {name:'Issued',heads:EH,rows:sortE(iss).map(ER)},
+          {name:'Sublimation',heads:EH,rows:sortE(iss.filter(o=>o.grp==='sub')).map(ER)},
+          {name:'Other reasons',heads:EH,rows:sortE(iss.filter(o=>o.grp==='oth')).map(ER)},
+          {name:'Shortfall',heads:EH,rows:sortE(iss.filter(o=>o.sh>0)).map(ER)},
+          {name:'Test print',heads:EH,rows:sortE(iss.filter(o=>o.tp)).map(ER)},
+          {name:'Returned to WH',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='return'&&o.inR)).map(ER)}]);
+      };
       $('#owBody',host).innerHTML=
-        '<div class="ow-kpis">'+K('Current stock',q(S('stock')),S('stock')<0?'#c0392b':'')+K('Received',q(S('rec')))+K('Issued',q(S('iss')))+K('Returned from transfer',q(S('ret')))+K('Actual used',q(S('used')))+
-          K('Shortfall',q(S('short')),S('short')>0?'#b9770e':'')+K('Test print',q(tpIss),'',U+' · '+tpN+' entries')+K('Negative stock',nf(negN,0),negN?'#c0392b':'','items')+'</div>'+
+        '<div class="ow-kpis">'+K('Current stock',q(S('stock')),S('stock')<0?'#c0392b':'','','stock')+K('Received',q(S('rec')),'','','rec')+K('Issued',q(S('iss')),'','','iss')+K('Returned from transfer',q(S('ret')),'','','ret')+K('Actual used',q(S('used')),'','','used')+
+          K('Shortfall',q(S('short')),S('short')>0?'#b9770e':'','','short')+K('Test print',q(tpIss),'',U+' · '+tpN+' entries','tp')+K('Negative stock',nf(negN,0),negN?'#c0392b':'','items','neg')+'</div>'+
         '<div class="ow-grid"><div class="card"><h2>Received vs Issued'+(tks.length&&tks[0].length>7?' (daily)':' (monthly)')+'</h2>'+trend+'</div>'+
-          '<div class="card"><h2>Issued by reason</h2>'+hb(reasons.map(r=>({l:r.k,v:r.iss})),'#8e44ad')+'</div>'+
-          '<div class="card"><h2>Top shortfall (unaccounted)</h2>'+hb(list.filter(o=>o.short>0).sort((a,b)=>b.short-a.short).slice(0,10).map(o=>({l:o.label,v:o.short})),'#e67e22')+'</div>'+
-          '<div class="card"><h2>Current stock by fabric</h2>'+hb(list.filter(o=>Math.abs(o.stock)>1e-9).sort((a,b)=>b.stock-a.stock).slice(0,10).map(o=>({l:o.label,v:o.stock})),'#27ae60')+'</div></div>'+
+          '<div class="card"><h2>Issued by reason</h2>'+hb(reasons.map(r=>({l:r.k,v:r.iss,dt:'r:'+r.k})),'#8e44ad')+'</div>'+
+          '<div class="card"><h2>Top shortfall (unaccounted)</h2>'+hb(list.filter(o=>o.short>0).sort((a,b)=>b.short-a.short).slice(0,10).map(o=>({l:o.label,v:o.short,dt:'fs:'+o.k})),'#e67e22')+'</div>'+
+          '<div class="card"><h2>Current stock by fabric</h2>'+hb(list.filter(o=>Math.abs(o.stock)>1e-9).sort((a,b)=>b.stock-a.stock).slice(0,10).map(o=>({l:o.label,v:o.stock,dt:'f:'+o.k})),'#27ae60')+'</div></div>'+
         grpCards+
         '<div class="card" style="margin-top:14px"><h2>Reason summary</h2>'+(reasons.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Reason</th><th style="text-align:right">Entries</th><th style="text-align:right">Issued</th><th style="text-align:right">Returned</th><th style="text-align:right">Actual used</th><th style="text-align:right">Shortfall</th></tr></thead><tbody>'+
-          reasons.map(r=>'<tr'+(r.k==='TEST PRINT'?' style="font-weight:700"':'')+'><td>'+esc(r.k)+'</td>'+[nf(r.n,0),q(r.iss),q(r.ret),q(r.used),q(r.short)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No issue entries in this range.</div>')+'</div>';
+          reasons.map(r=>'<tr data-dt="'+esc('r:'+r.k)+'"'+(r.k==='TEST PRINT'?' style="font-weight:700"':'')+'><td>'+esc(r.k)+'</td>'+[nf(r.n,0),q(r.iss),q(r.ret),q(r.used),q(r.short)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No issue entries in this range.</div>')+'</div>';
       rowsCsv=[['Fabric','Colour','GSM','Received','Issued','Returned from transfer','Actual used','Shortfall','Returned to WH','Stock as of To']].concat(list.sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.rec,o.iss,o.ret,o.used,o.short,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x)));
     };
     const setR=(f,t)=>{ow.from=f;ow.to=t;$('#owFrom',host).value=f;$('#owTo',host).value=t;paint();};
@@ -4494,18 +5069,32 @@ VIEWS.inventory=function(root){
     $('#owU',host).onchange=e=>{ow.uom=e.target.value;paint();};
     $('.ow-quick',host).onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r,t=new Date();
       if(r==='all')setR('','');else if(r==='m')setR(P(new Date(t.getFullYear(),t.getMonth(),1)),P(t));else setR(P(new Date(t.getTime()-(+r-1)*864e5)),P(t));};
-    $('#owCsv',host).onclick=()=>download('inventory_owner_'+(ow.from||'start')+'_to_'+(ow.to||'end')+'.csv','\uFEFF'+rowsCsv.map(r=>r.map(x=>typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
+    $('#owCsv',host).onclick=()=>download('inventory_summary_'+(ow.from||'start')+'_to_'+(ow.to||'end')+'.csv','\uFEFF'+rowsCsv.map(r=>r.map(x=>typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
     paint();
   };
   const F=()=>({k:'fabric',l:'Fabric Name',t:'text',w:170,list:'invFabList'});
   const C=()=>({k:'color',l:'Colour',t:'text',w:110,list:'invColList',def:'White'});
   const G=()=>({k:'gsm',l:'GSM',t:'number',w:70});
   const U=()=>({k:'uom',l:'UOM',t:'select',w:70,opts:[{v:'kg',l:'KG'},{v:'m',l:'M'}],def:'kg'});
-  const ledger=(kind,cols,addLabel,emptyNote,compute)=>{INV_COLS[kind]=cols;return host=>{
+  const ledger=(kind,cols0,addLabel,emptyNote,compute0)=>{const cols=[{k:'no',l:'Entry #',t:'ro',w:92},{k:'by',l:'Entered by',t:'ro',w:110}].concat(cols0),compute=r=>Object.assign({},compute0?compute0(r)||{}:{});INV_COLS[kind]=cols;return host=>{
     host.innerHTML='<datalist id="invFabList">'+GC_FABRICS.map(f=>'<option value="'+esc(f[0])+'" label="'+esc(f[1]+' GSM')+'">').join('')+'</datalist>'+
       '<datalist id="invColList">'+invColors().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+
       '<datalist id="invReasonList">'+invListOpts(INV_REASONS,'reason')+'</datalist><datalist id="invPerList">'+invListOpts(INV_PERSONS,'person')+'</datalist>'+
-      '<div class="row" style="gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="invImp">⬆ Import from Excel</button><button class="btn ghost" id="invTpl">⬇ Excel template</button>'+(canInvDelAll()?'<button class="btn danger" id="invDelAll" title="Delete every entry of this tab in one go">🗑 Delete all</button>':'')+'<input type="file" id="invFile" accept=".xlsx,.csv" hidden/><input type="search" id="invSearch" placeholder="Search this list…" style="max-width:220px;margin-left:auto"/></div><p class="sub" style="margin:-4px 0 10px">Upload your Excel file — every row is added to this tab as per the sheet. There is no limit on rows — thousands work smoothly (one page is shown at a time).'+(canInvDelAll()?' <b>Delete all</b> clears this whole tab in one go.':'')+'</p><div id="invQuick"></div><div class="invPager"></div><div id="invRowsHost"></div><div class="invPager"></div>'+(emptyNote?'<p class="sub" style="margin-top:8px">'+emptyNote+'</p>':'');
+      '<div class="invUp"><div class="invTop invTopBar"><div class="invTitle"><h2>'+esc(INV_TABS[kind])+'</h2>'+(emptyNote?'<p class="sub" title="'+esc(emptyNote)+'">'+emptyNote+'</p>':'')+'</div><div class="invActions">'+(canInvImport()?'<button class="btn" id="invImp" title="Upload rows from an Excel file into this tab — thousands of rows work smoothly">⬆ Import from Excel</button>':'')+'<button class="btn ghost" id="invTpl" title="Download a blank Excel template matching this tab\u2019s columns">⬇ Excel template</button>'+(canInvDelAll()?'<button class="btn danger" id="invDelAll" title="Delete every entry of this tab in one go — cannot be undone">🗑 Delete all</button>':'')+'<input type="file" id="invFile" accept=".xlsx,.csv" hidden/></div></div>'+
+      '<section class="invSec"><div class="invSecH"><span>➕ New entry</span><button class="btn sm ghost" type="button" id="invQTog" title="Hide or show the entry form">▾ Hide</button></div><div class="invSecB" id="invQuick"></div></section>'+
+      '<div id="invFilt"></div></div>'+
+      '<section class="invSec invRec"><div class="invSecH"><span>📋 Records</span><div class="invRecTools">'+
+        '<button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note, totals and row count">▾ Hide info</button>'+'<input type="search" id="invSearch" placeholder="Search this list…" style="max-width:220px"/>'+
+        '<div class="invActWrap"><button class="btn sm ghost" type="button" id="invActBtn">⚙ Actions ▾</button>'+
+        '<div class="invActMenu" id="invActMenu" hidden>'+
+          '<div class="invActGrp"><b>Columns shown</b>'+cols.map(c=>'<label class="invActChk"><input type="checkbox" data-colk="'+esc(c.k)+'" checked/> '+esc(c.l)+'</label>').join('')+'</div>'+
+          '<div class="invActGrp"><b>Sort by</b><select id="invSortK"><option value="">Newest first</option>'+cols.filter(c=>c.t!=='ro').map(c=>'<option value="'+esc(c.k)+'">'+esc(c.l)+'</option>').join('')+'</select>'+
+          '<div class="invActRow"><button class="btn sm ghost" type="button" id="invSortAsc">↑ Ascending</button><button class="btn sm ghost" type="button" id="invSortDesc">↓ Descending</button></div></div>'+
+          '<div class="invActGrp"><button class="btn sm" type="button" id="invActCsv">⬇ Download CSV (this view)</button></div>'+
+        '</div></div>'+
+      '</div></div>'+
+      '<p class="sub invInfoP" style="margin:8px 14px 0">The row just under the headers is for <b>filtering</b> only. Every row below it is a saved entry — click any value to edit it, or ✕ on the right to delete it. Use <b>Actions</b> above to show/hide columns, sort, or download this view.</p>'+
+      '<div id="invSum" class="invInfoP" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 14px 0"></div><div class="invPager"></div><div id="invRowsHost"></div><div class="invPager"></div></section>';
     const rowsHost=$('#invRowsHost',host),quick=$('#invQuick',host),sync=invMakeSync(kind),auto=invAuto(false,rowsHost);
     const fcols=cols.filter(c=>c.t!=='ro'),prim=cols.find(c=>c.k==='qty'||c.k==='issued')||{};
     const defOf=c=>c.def===undefined?'':(typeof c.def==='function'?c.def():c.def);
@@ -4515,25 +5104,90 @@ VIEWS.inventory=function(root){
       const d='data-q="'+c.k+'"';
       const inp=c.t==='select'?'<select '+d+'>'+optsHTML(typeof c.opts==='function'?c.opts():c.opts,defOf(c))+'</select>':
         '<input '+d+' type="'+(c.t==='number'?'number':(c.t==='date'?'date':'text'))+'"'+(c.t==='number'?' step="any"':'')+(c.list?' list="'+esc(c.list)+'"':'')+' autocomplete="off"/>';
-      return '<label style="display:flex;flex-direction:column;gap:3px;font-size:11.5px;flex:1 1 '+c.w+'px;min-width:'+Math.min(c.w,110)+'px"><span>'+esc(c.l)+'</span>'+inp+'</label>';
+      return '<label class="invF"'+(c.k==='remarks'?' style="grid-column:span 2"':'')+'><span>'+esc(c.l)+'</span>'+inp+'</label>';
     };
-    quick.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;border:1px solid var(--line);border-radius:10px">'+
-      fcols.map(fld).join('')+'<button class="btn primary" id="invQSave" style="white-space:nowrap">Save entry (Ctrl+S)</button></div>'+
-      '<p class="sub" style="margin:6px 0 12px">Type → <b>Tab</b> → next field. <b>Ctrl+S</b> (or Enter) saves the entry and opens a fresh one — no need to click Add. Pre-filled boxes (Colour / Person / Reason) show their full list on click — pick one or type your own.</p>';
-    const pg={page:0,size:100,q:''},rowText=r=>fcols.map(c=>r[c.k]==null?'':r[c.k]).join(' ').toUpperCase();
+    quick.innerHTML='<div class="invGrid">'+fcols.map(fld).join('')+'<button class="btn primary" id="invQSave" style="white-space:nowrap;min-height:36px">Save entry (Ctrl+S)</button></div>'+
+      '<p class="sub invHint">Type → <b>Tab</b> → next field. <b>Ctrl+S</b> (or Enter) saves the entry and opens a fresh one. Colour / Person / Reason: click to pick from the list or type your own.</p>';
+    const pg=(window._invKeep&&window._invFS&&window._invFS[kind])||{page:0,size:100,q:'',from:'',to:'',f:{},hide:{},sortK:'',sortDir:'asc'},hasDate=cols.some(c=>c.k==='date'),rowText=r=>fcols.map(c=>r[c.k]==null?'':r[c.k]).join(' ').toUpperCase();
+    if(!pg.hide)pg.hide={};if(pg.sortDir===undefined)pg.sortDir='asc';if(pg.sortK===undefined)pg.sortK='';
+    const visCols=()=>cols.filter(c=>!pg.hide[c.k]);
     const draw=()=>{
-      const all=state.inv[kind],qq=pg.q.trim().toUpperCase(),list=qq?all.filter(r=>rowText(r).includes(qq)):all;
+      const all=state.inv[kind],qq=pg.q.trim().toUpperCase(),fk=Object.keys(pg.f).filter(k=>pg.f[k]!=='');
+      {let ok=true;for(let i=1;i<all.length;i++){if(all[i-1].id<all[i].id){ok=false;break;}}if(!ok)all.sort(invNewest);}   /* already newest-first in normal use: no sorting cost */
+      let list=!(qq||fk.length||pg.from||pg.to)?all:all.filter(r=>{
+        if(qq&&!rowText(r).includes(qq))return false;
+        for(const k of fk){const x=r[k]==null?'':String(r[k]).toUpperCase(),f=pg.f[k].toUpperCase();if(k==='uom'?(x||'KG')!==f:!x.includes(f))return false;}
+        if(pg.from||pg.to){const d=hasDate?(r.date||''):invEntryDay(r);if(!d||(pg.from&&d<pg.from)||(pg.to&&d>pg.to))return false;}
+        return true;});
+      if(pg.sortK){const k=pg.sortK,dir=pg.sortDir==='desc'?-1:1;
+        list=list.slice().sort((a,b)=>{let x=a[k],y=b[k];if(x==null)x='';if(y==null)y='';
+          if(typeof x==='number'&&typeof y==='number')return (x-y)*dir;
+          return String(x).localeCompare(String(y),undefined,{numeric:true})*dir;});}
+      const vc=visCols();
+      const af=document.activeElement,ak=af&&af.dataset?af.dataset.f:undefined,cp=(ak!==undefined&&af.selectionStart!=null)?af.selectionStart:null;
+      {const fo=$('#invFOn',host),nf2=fk.length+(pg.from?1:0)+(pg.to?1:0)+(qq?1:0);if(fo){fo.hidden=!nf2;fo.textContent='● '+nf2+' filter'+(nf2>1?'s':'')+' ON';}}
       const pagerHtml=invPagerHTML(pg,list.length,all.length);   /* also clamps pg.page */
       $$('.invPager',host).forEach(el=>{el.innerHTML=pagerHtml;});
+      {const sb=$('#invSum',host);if(sb){let kg=0,mt=0,pd=0;list.forEach(r=>{const v=num(r[prim.k],0);if(String(r.uom||'').toLowerCase()==='m')mt+=v;else kg+=v;if(!r.rv)pd++;});
+        sb.innerHTML='<span class="pill"><b>'+nf(list.length,0)+'</b> entries'+(list.length!==all.length?' of '+nf(all.length,0):'')+'</span><span class="pill">'+esc(prim.l||'Qty')+' total: <b>'+nf(kg)+'</b> kg'+(mt?' · <b>'+nf(mt)+'</b> m':'')+'</span>';}}
       const dAll=$('#invDelAll',host);if(dAll){dAll.textContent='🗑 Delete all ('+nf(all.length,0)+')';dAll.disabled=!all.length;}
-      renderRows(rowsHost,cols,list.slice(pg.page*pg.size,(pg.page+1)*pg.size),{compute,
-        emptyText:qq?'No row matches this search.':'No entries yet — fill the form above and press Ctrl+S.',
+      renderRows(rowsHost,vc,list.slice(pg.page*pg.size,(pg.page+1)*pg.size),{compute,
+        emptyText:(qq||fk.length||pg.from||pg.to)?'No row matches these filters.':'No entries yet — fill the form above and press Ctrl+S.',
         onChange:(r,i,k)=>{auto(r,i,k);const ms=invMissing(kind,r,cols);if(ms.length){toast('Not saved — fill: '+ms.join(', '),'err');return;}sync.onChange(r);},
-        delRow:r=>{if(invWait())return;if(!confirm('Delete this row?'))return;const ix=all.indexOf(r);if(ix>=0)all.splice(ix,1);sync.removed([r]);draw();}});
+        delRow:r=>{if(!canInvDelRow()){toast('Deleting an entry is not allowed for your login — ask the Admin','err');return;}if(invWait())return;if(!confirm('Delete this row?'))return;const ix=all.indexOf(r);if(ix>=0)all.splice(ix,1);sync.removed([r]);draw();}});
+      const th=rowsHost.querySelector('thead');
+      if(th){const tr=document.createElement('tr');tr.className='invFiltRow';
+        tr.innerHTML=vc.map(c=>'<th style="padding:3px 4px;text-transform:none;font-weight:400">'+(c.t==='ro'||c.k==='date'?'':(c.k==='uom'?'<select data-f="uom"><option value="">All</option><option value="kg">KG</option><option value="m">M</option></select>':'<input data-f="'+c.k+'" placeholder="Filter…" autocomplete="off" style="width:100%;min-width:'+Math.min(c.w||90,100)+'px"/>'))+'</th>').join('')+'<th></th>';
+        th.appendChild(tr);
+        {const hh=th.firstElementChild.getBoundingClientRect().height;tr.querySelectorAll('th').forEach(x=>{x.style.top=hh+'px';});}
+        tr.querySelectorAll('[data-f]').forEach(e=>{e.value=pg.f[e.dataset.f]||'';});
+        if(ak!==undefined){const n=tr.querySelector('[data-f="'+ak+'"]');if(n){n.focus();if(cp!=null&&n.setSelectionRange)try{n.setSelectionRange(cp,cp);}catch(_){}}}
+      }
+      const csvBtn=$('#invActCsv',host);if(csvBtn)csvBtn.onclick=()=>{
+        const vc2=visCols();
+        const head=vc2.map(c=>'"'+c.l+'"').join(',');
+        const body=list.map(r=>vc2.map(c=>{const v=c.k==='rvs'?(r.rv?'Reviewed':'Pending'):r[c.k];return typeof v==='number'?String(round(v,4)):('"'+String(v==null?'':v).replace(/"/g,'""')+'"');}).join(',')).join('\n');
+        download('inventory_'+kind+'_'+today()+'.csv','\uFEFF'+head+'\n'+body,'text/csv;charset=utf-8');
+      };
     };
     const toTop=()=>{pg.page=0;draw();};
+    const filt=$('#invFilt',host),sfx=hasDate?'':' (entry date)';
+    (window._invFS=window._invFS||{})[kind]=pg;window._invKeep=false;
+    filt.className='invFilt';
+    filt.innerHTML='<span class="ft">🔎 Filters</span>'+
+      '<div class="invFiltBody" id="invFiltBody"><label><span>From date'+sfx+'</span><input type="date" data-fd="from"/></label><label><span>To date'+sfx+'</span><input type="date" data-fd="to"/></label>'+
+      '<span class="chips"><button class="chip" type="button" data-rg="t">Today</button><button class="chip" type="button" data-rg="7">Last 7 days</button><button class="chip" type="button" data-rg="m">This month</button></span>'+
+      '<button class="btn sm ghost" id="invFClr" type="button">✕ Clear filters</button></div>'+
+      '<span class="on" id="invFOn" hidden></span><button class="btn sm ghost" type="button" id="invFiltTog" title="Hide or show the filter bar">▾ Hide</button>';
+    $('[data-fd="from"]',filt).value=pg.from;$('[data-fd="to"]',filt).value=pg.to;$('#invSearch',host).value=pg.q;
+    {const qt=$('#invQTog',host),sec=qt.closest('.invSec'),sh=()=>{sec.classList.toggle('shut',!!window._invShut);qt.textContent=window._invShut?'▸ Show':'▾ Hide';};sh();qt.onclick=()=>{window._invShut=!window._invShut;sh();};}
+    {const ft=$('#invFiltTog',filt),sh2=()=>{filt.classList.toggle('shut',!!window._invFiltShut);ft.textContent=window._invFiltShut?'▸ Show':'▾ Hide';};sh2();ft.onclick=()=>{window._invFiltShut=!window._invFiltShut;sh2();};}
+    filt.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.fd;if(!k)return;pg[k]=e.target.value;pg.page=0;draw();});
+    $('#invFClr',host).onclick=()=>{pg.from=pg.to='';pg.f={};pg.q='';pg.page=0;$('#invSearch',host).value='';$$('[data-fd]',filt).forEach(x=>{x.value='';});draw();};
+    filt.addEventListener('click',e=>{const b=e.target.closest('[data-rg]');if(!b)return;
+      const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),t=new Date(),r=b.dataset.rg;
+      pg.to=iso(t);pg.from=r==='t'?iso(t):r==='m'?iso(new Date(t.getFullYear(),t.getMonth(),1)):iso(new Date(t.getTime()-6*864e5));
+      $('[data-fd="from"]',filt).value=pg.from;$('[data-fd="to"]',filt).value=pg.to;pg.page=0;draw();});
+    let fT=null;
+    rowsHost.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.f;if(k===undefined)return;pg.f[k]=e.target.value;clearTimeout(fT);fT=setTimeout(()=>{pg.page=0;draw();},200);});
     $$('.invPager',host).forEach(el=>invPagerBind(el,pg,draw));
     let srchT=null;$('#invSearch',host).oninput=e=>{clearTimeout(srchT);const v=e.target.value;srchT=setTimeout(()=>{pg.q=v;pg.page=0;draw();},200);};
+    /* ---------- Actions menu: show/hide columns, sort, download this view ---------- */
+    {const actBtn=$('#invActBtn',host),actMenu=$('#invActMenu',host);
+      const closeAct=()=>{actMenu.hidden=true;};
+      actBtn.onclick=e=>{e.stopPropagation();actMenu.hidden=!actMenu.hidden;};
+      if(window._invActCloseH)document.removeEventListener('click',window._invActCloseH);
+      window._invActCloseH=e=>{if(!actMenu.hidden&&!e.target.closest('.invActWrap'))closeAct();};
+      document.addEventListener('click',window._invActCloseH);
+      actMenu.querySelectorAll('[data-colk]').forEach(cb=>{
+        cb.checked=!pg.hide[cb.dataset.colk];
+        cb.onchange=()=>{pg.hide[cb.dataset.colk]=!cb.checked;draw();};
+      });
+      const sortK=$('#invSortK',actMenu);sortK.value=pg.sortK;
+      sortK.onchange=()=>{pg.sortK=sortK.value;pg.page=0;draw();};
+      $('#invSortAsc',actMenu).onclick=()=>{pg.sortDir='asc';if(!pg.sortK&&sortK.options[1])sortK.value=pg.sortK=sortK.options[1].value;pg.page=0;draw();};
+      $('#invSortDesc',actMenu).onclick=()=>{pg.sortDir='desc';if(!pg.sortK&&sortK.options[1])sortK.value=pg.sortK=sortK.options[1].value;pg.page=0;draw();};
+    }
     const reset=()=>{
       fcols.forEach(c=>{const el=q(c.k);if(!el)return;el.value=c.k==='date'?stickyDate:String(defOf(c));el.dataset.auto='';});
       const f=q('fabric')||quick.querySelector('[data-q]');if(f)f.focus();
@@ -4545,7 +5199,7 @@ VIEWS.inventory=function(root){
       if(!fab&&qty===''){invFlush();toast('Saved','ok');return;}
       if(!fab){toast('Fabric Name is required','err');q('fabric').focus();return;}
       if(qty===''){toast('Enter '+prim.l,'err');q(prim.k).focus();return;}
-      const r={id:invNextId(),kind};
+      const r={id:invNextId(),kind,by:invUser()};   /* the logged-in user is stamped automatically */
       fcols.forEach(c=>{const x=v(c.k);r[c.k]=c.t==='number'?(x===''?null:Number(x)):x;});
       {const ms=invMissing(kind,r,cols);if(ms.length){const c0=fcols.find(c=>c.l===ms[0]);toast('Not saved — fill: '+ms.join(', '),'err');const el=c0&&q(c0.k);if(el)el.focus();return;}}
       const g=q('gsm');if(g&&g.dataset.auto==='1')r._gsmAuto=true;
@@ -4584,44 +5238,49 @@ VIEWS.inventory=function(root){
     });
     draw();reset();
   };};
+  const EQ=r=>({eq:invEqTxt(r,r.qty)});
   const panels={
     report:drawReport,
+    review:h=>(window._invRvView==='log'?drawLog:drawReview)(h),
     owner:drawOwner,
     opening:ledger('opening',[F(),C(),G(),
       U(),
-      {k:'qty',l:'Opening Stock',t:'number',w:95},{k:'remarks',l:'Remarks',t:'text',w:160}
-    ],'+ Add fabric','One row per fabric + colour + GSM combination — this is the stock you are starting from.'),
+      {k:'qty',l:'Opening Stock',t:'number',w:95},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
+    ],'+ Add fabric','One row per fabric + colour + GSM combination — this is the stock you are starting from.',EQ),
     receiving:ledger('receiving',[
       {k:'date',l:'Date',t:'date',w:120,def:today},F(),C(),G(),U(),
-      {k:'qty',l:'Received',t:'number',w:105},{k:'remarks',l:'Remarks',t:'text',w:160}
-    ],'+ Add receiving entry','Fabric received into this stock from the main warehouse.'),
+      {k:'qty',l:'Received',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
+    ],'+ Add receiving entry','Fabric received into this stock from the main warehouse.',EQ),
     issue:ledger('issue',[
       {k:'date',l:'Date',t:'date',w:120,def:today},{k:'token',l:'Token #',t:'text',w:80,def:invNextToken},F(),C(),G(),U(),
-      {k:'person',l:'Requested Person',t:'text',w:130,list:'invPerList',def:'DANISH'},{k:'issued',l:'Issued',t:'number',w:100},
+      {k:'person',l:'Requested Person',t:'text',w:130,list:'invPerList',def:'DANISH'},{k:'issued',l:'Issued',t:'number',w:100},{k:'eqI',l:'Issued (other unit)',t:'ro',w:125},
       {k:'returned',l:'Returned Unused',t:'number',w:110},{k:'actualUsed',l:'Actual Used',t:'number',w:95},
       {k:'unacc',l:'Unaccounted',t:'ro',w:95},
       {k:'po',l:'PO / WEB',t:'text',w:100},{k:'reason',l:'Reason',t:'text',w:140,list:'invReasonList',def:'SUBLIMATION'},{k:'remarks',l:'Remarks',t:'text',w:160}
     ],'+ Add issue entry','Fabric sent out for sublimation / cutting; log what actually got used and what came back unused. Unaccounted = Issued − Returned − Actual Used (shown once Actual Used is entered).',
-    r=>({unacc:(r.actualUsed===null||r.actualUsed===undefined||r.actualUsed==='')?'':num(r.issued,0)-num(r.returned,0)-num(r.actualUsed,0)})),
+    r=>({eqI:invEqTxt(r,r.issued),unacc:(r.actualUsed===null||r.actualUsed===undefined||r.actualUsed==='')?'':num(r.issued,0)-num(r.returned,0)-num(r.actualUsed,0)})),
     return:ledger('return',[
       {k:'date',l:'Date',t:'date',w:120,def:today},F(),C(),G(),U(),
-      {k:'qty',l:'Returned to WH',t:'number',w:105},{k:'remarks',l:'Remarks',t:'text',w:160}
-    ],'+ Add return entry','Fabric sent back from this stock to the main warehouse.')
+      {k:'qty',l:'Returned to WH',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
+    ],'+ Add return entry','Fabric sent back from this stock to the main warehouse.',EQ)
   };
-  let curITab='report';
+  let curITab=(window._invTab&&panels[window._invTab])?window._invTab:'report';
   const switchITab=t=>{
-    curITab=t;
-    invFlush();
+    curITab=t;window._invTab=t;$$('#nav [data-isub]').forEach(x=>x.classList.toggle('active',x.dataset.isub===t));
+    invFlush();invMigrate();
     $$('.tab',root).forEach(x=>x.classList.toggle('active',x.dataset.itab===t));
-    panels[t]($('#invHost'));
+    {const ih=$('#invHost');ih.classList.toggle('invLedger',t!=='report'&&t!=='owner'&&t!=='review');ih.classList.toggle('invRpt',t==='report'||t==='review');}
+    panels[t]($('#invHost'));window._invKeep=false;
+    if(t==='report'||t==='owner'||t==='review'){const x=INV_SUBS.find(z=>z[0]===t);$('#invHost').insertAdjacentHTML('afterbegin','<div class="invTop invTopBar"><div class="invTitle"><h2>'+esc(x[1])+'</h2>'+(t==='report'?'<p class="sub" title="Opening stock, warehouse receiving, issue to transfer and return to warehouse — current stock is calculated for you.">Opening stock, warehouse receiving, issue to transfer and return to warehouse — current stock is calculated for you.</p>':'')+'</div></div>');}
+    invInfoBind($('#invHost'));
   };
   $$('.tab',root).forEach(t=>t.onclick=()=>switchITab(t.dataset.itab));
-  switchITab('report');
+  switchITab(curITab);window._invGo=switchITab;
   /* another PC saved / changed / deleted inventory rows: refresh this tab, but never while someone is typing in it */
   if(window._invCloudH)window.removeEventListener('tc-cloud',window._invCloudH);
   let invPend=false;
   const typing=()=>{const a=document.activeElement;return !!(a&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName));};
-  const invRefresh=()=>{if(!$('#invHost')||!root.querySelector('[data-itab]'))return;if(typing()){invPend=true;return;}invPend=false;switchITab(curITab);};
+  const invRefresh=()=>{if(!$('#invHost')||!root.querySelector('[data-itab]'))return;if(typing()){invPend=true;return;}invPend=false;window._invKeep=true;switchITab(curITab);};
   window._invCloudH=ev=>{if(ev.detail.indexOf('inv')<0)return;invRefresh();};
   window.addEventListener('tc-cloud',window._invCloudH);
   root.addEventListener('focusout',()=>{if(invPend)setTimeout(()=>{if(invPend)invRefresh();},400);});
@@ -4694,7 +5353,7 @@ VIEWS.data=function(root){
     const payload={app:'TexConsume Pro',version:1,exportedAt:new Date().toISOString(),
       orders:state.orders,standards:state.standards,formulas:state.formulas,history:state.history,
       stock:state.stock,machines:state.machines,customFactors:state.customFactors,users:state.users,fabricMaster:GC_FABRICS,garmentMaster:GARMENT_MASTER,
-      inv:[].concat(state.inv.opening,state.inv.receiving,state.inv.issue,state.inv.return,state.inv.fusing),
+      inv:[].concat(state.inv.opening,state.inv.receiving,state.inv.issue,state.inv.return,state.inv.fusing,state.inv.log||[]),
       meta:[{id:'theme',value:state.theme},{id:'decimals',value:state.decimals}]};
     download('texconsume_backup_'+today()+'.json',JSON.stringify(payload,null,2),'application/json');
     toast('Backup exported','ok');
@@ -4793,7 +5452,7 @@ VIEWS.users=function(root){
     '<br/>Note: this app runs in the browser (no server), so users are stored on this device. To use the same users on another PC, export a backup from <b>Data &amp; Backup</b> and import it there.</p></div>'+
     '<div class="head-actions"><button class="btn primary" id="uAdd">+ Add User</button></div></div>'+
     googleStatusCard()+'<div id="uList" class="grid3"></div>'+
-    '<div class="card"><h2>Access Matrix</h2><p class="sub" style="margin-bottom:10px">Who can open what. Tick = allowed. Only Main Users are listed here: an Admin login never sees these work modules. The red <b>Inventory — Delete all</b> row is off for everyone until you tick it; it is not part of Quick set All / None.</p><div id="uMatrix"></div></div>';
+    '<div class="card"><h2>Access Matrix</h2><p class="sub" style="margin-bottom:10px">Who can open what. Tick = allowed. Only Main Users are listed here: an Admin login never sees these work modules. The <b>Inventory — Excel upload</b> and red <b>Inventory — Delete all</b> rows are off for everyone until you tick them; they are not part of Quick set All / None.</p><div id="uMatrix"></div></div>';
   drawUserList();drawMatrix();
   $('#uAdd').onclick=()=>openUserModal(null);
 };
@@ -4808,7 +5467,7 @@ function drawUserList(){
       '<div style="min-width:0"><b>'+esc(u.name||userEmail(u))+'</b><br/><span class="badge '+(u.role==='admin'?'ok':'')+'">'+(u.role==='admin'?'Admin':'Main User')+'</span>'+(isMe?' <span class="pill">you</span>':'')+
       '<p class="sub" style="margin-top:6px;word-break:break-all">'+(googleOn()?'Email':'Login')+': <b>'+esc(userEmail(u))+'</b></p>'+
       (googleOn()?'<p class="sub" style="margin-top:4px">'+(u.verified?'<span class="badge ok">&#10003; Verified by Google</span>':'<span class="badge warn">Waiting for Google verification</span><span style="display:block;margin-top:4px">No rights until this person signs in with Google using this email.</span>')+'</p>':'')+
-      '<p class="sub">'+(u.role==='admin'?'Admin panel only':permCount(u)+' of '+PERM_MODULES.length+' modules allowed'+(u.invDelAll===true?' · Inventory Delete all: allowed':''))+'</p>'+
+      '<p class="sub">'+(u.role==='admin'?'Admin panel only':permCount(u)+' of '+PERM_MODULES.length+' modules allowed'+(u.invImport===true?' · Inventory Excel upload: allowed':'')+(u.invDelAll===true?' · Inventory Delete all: allowed':'')+(u.invDelRow===false?' · Delete one entry: blocked':'')+(u.invLogDel===true?' · Ledger log delete: allowed':''))+'</p>'+
       '</div>'+
       '<div class="row">'+
         '<button class="btn sm" data-edit="'+u.id+'">Edit</button>'+
@@ -4835,8 +5494,12 @@ function drawMatrix(){
     return '<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" data-mod="'+m[0]+'" '+(on?'checked ':'')+'/></td>';
   }).join('')+'</tr>').join('');
   const delRow='<tr><td style="'+stick+';font-weight:700;white-space:nowrap;color:#c0392b">Inventory — Delete all</td>'+us.map(u=>'<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" data-invdel="1" title="Allow this user to use Delete all in the Inventory tabs" '+(u.invDelAll===true?'checked ':'')+'/></td>').join('')+'</tr>';
+  const impRow='<tr><td style="'+stick+';font-weight:700;white-space:nowrap;color:#1d4ed8">Inventory — Excel upload</td>'+us.map(u=>'<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" data-invimp="1" title="Allow this user to import Excel files in the Inventory tabs" '+(u.invImport===true?'checked ':'')+'/></td>').join('')+'</tr>';
+  const mk=(label,color,attr,tip,on)=>'<tr><td style="'+stick+';font-weight:700;white-space:nowrap;color:'+color+'">'+label+'</td>'+us.map(u=>'<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" '+attr+'="1" title="'+tip+'" '+(on(u)?'checked ':'')+'/></td>').join('')+'</tr>';
+  const moreRows=mk('Inventory — Delete one entry','#c0392b','data-invdelrow','Allow this user to delete a single entry (row) in the Inventory tabs',u=>u.invDelRow!==false)+
+    mk('Inventory — Delete Stock Ledger log','#c0392b','data-invlogdel','Allow this user to delete the whole Stock Ledger history (Saved &amp; deleted log)',u=>u.invLogDel===true);
   const foot='<tr><td style="'+stick+';font-weight:600">Quick set</td>'+us.map(u=>'<td style="text-align:center;white-space:nowrap"><button class="btn sm ghost" data-all="'+u.id+'">All</button> <button class="btn sm ghost" data-none="'+u.id+'">None</button></td>').join('')+'</tr>';
-  host.innerHTML='<div class="tbl-scroll"><table class="tbl"><thead><tr>'+head+'</tr></thead><tbody>'+body+delRow+foot+'</tbody></table></div>';
+  host.innerHTML='<div class="tbl-scroll"><table class="tbl"><thead><tr>'+head+'</tr></thead><tbody>'+body+impRow+delRow+moreRows+foot+'</tbody></table></div>';
   const save=async u=>{
     await dbPut('users',u);
     if(state.currentUser&&state.currentUser.id===u.id){state.currentUser=u;buildNav();}
@@ -4847,6 +5510,18 @@ function drawMatrix(){
     u.perms=Object.assign({},u.perms||{});
     if(c.checked)delete u.perms[c.dataset.mod];else u.perms[c.dataset.mod]=false;
     await save(u);toast('Access updated','ok');
+  });
+  $$('input[data-invimp]',host).forEach(c=>c.onchange=async()=>{
+    const u=state.users.find(x=>x.id===c.dataset.uid);if(!u)return;
+    u.invImport=!!c.checked;
+    await save(u);toast(c.checked?'Excel upload right given':'Excel upload right removed','ok');
+  });
+  [['data-invdelrow','invDelRow','Delete one entry'],['data-invlogdel','invLogDel','Delete Stock Ledger log']].forEach(x=>{
+    $$('input['+x[0]+']',host).forEach(c=>c.onchange=async()=>{
+      const u=state.users.find(y=>y.id===c.dataset.uid);if(!u)return;
+      u[x[1]]=!!c.checked;
+      await save(u);toast(x[2]+(c.checked?' right given':' right removed'),'ok');
+    });
   });
   $$('input[data-invdel]',host).forEach(c=>c.onchange=async()=>{
     const u=state.users.find(x=>x.id===c.dataset.uid);if(!u)return;
@@ -4873,6 +5548,9 @@ function openUserModal(u){
       '<div id="uPerms" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px">'+permsHTML+'</div>'+
       '<div class="legend">Special right — only the Admin can give it (off by default)</div>'+
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvDel" '+(u&&u.invDelAll===true?'checked':'')+'/> Inventory — Delete all (clear a whole inventory tab in one go)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvDelRow" '+(!u||u.invDelRow!==false?'checked':'')+'/> Inventory — Delete one entry (delete a single row)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvLogDel" '+(u&&u.invLogDel===true?'checked':'')+'/> Inventory — Delete Stock Ledger log (clear the Saved &amp; deleted history)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvImp" '+(u&&u.invImport===true?'checked':'')+'/> Inventory — Excel upload (import Excel files into the inventory tabs)</label>'+
     '</div>'+
     '<p class="sub" id="uRoleNote" style="margin-top:10px"></p>',
     '<button class="btn ghost" id="uCancel">Cancel</button><button class="btn primary" id="uSave">Save</button>');
@@ -4907,6 +5585,9 @@ function openUserModal(u){
     const rec=u?Object.assign({},u):{id:uid()};
     rec.username=email;rec.email=email;rec.name=name;rec.role=role;rec.perms=newPerms;
     rec.invDelAll=!!($('#uInvDel')&&$('#uInvDel').checked);
+    rec.invImport=!!($('#uInvImp')&&$('#uInvImp').checked);
+    rec.invDelRow=!!($('#uInvDelRow')&&$('#uInvDelRow').checked);
+    rec.invLogDel=!!($('#uInvLogDel')&&$('#uInvLogDel').checked);
     if(!editing||String(userEmail(u)).toLowerCase()!==email){rec.verified=false;delete rec.gsub;delete rec.verifiedAt;}   /* a new or changed email must be verified by Google again */
     if(passRaw)rec.pass=simpleHash(passRaw);
     await dbPut('users',rec);
@@ -5685,17 +6366,17 @@ function applyTheme(){
 }
 async function init(){
   await openDB();
-  await cloudInit();
-  await loadAll();
-  cloudStart();
+  await cloudInit(true);   /* local part only (queue, cursor, bound flag): instant */
+  await loadAll();         /* everything except the inventory rows: instant */
   if(!state.machines.length){state.machines=defaultMachines();for(const m of state.machines)await dbPut('machines',m);}
   applyTheme();
   $('#dbState').textContent='DB: '+(dbOK?'IndexedDB':'Memory');
   $('#dbState').className='pill';
   /* every time the app is opened (or reloaded) the person must sign in again: no login is ever remembered */
   try{localStorage.removeItem('tcSession');}catch(e){}
-  renderLogin();
-  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
+  renderLogin();           /* login box is on screen now — cloud sync and the big inventory load continue behind it */
+  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Connecting to the cloud… users are loading.','info');
+  bootHeavy();
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
   /* auto-lock after AUTO_LOCK_MIN minutes of no mouse, keyboard, touch or scroll activity */
