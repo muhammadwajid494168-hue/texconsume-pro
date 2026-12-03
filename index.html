@@ -1872,7 +1872,7 @@ function renderRows(host,cols,rows,opts){
     if(c.t==='ro')return '<td class="ro" data-ro="'+c.k+'">'+(v===''?'—':esc(typeof v==='number'?nf(v):v))+'</td>';
     if(c.t==='select')return '<td><select data-c="'+c.k+'">'+optsHTML(typeof c.opts==='function'?c.opts():c.opts,v)+'</select></td>';
     if(c.t==='unit')return '<td><select data-c="'+c.k+'">'+unitOptsHTML(v)+'</select></td>';
-    if(c.t==='date')return '<td><input data-c="'+c.k+'" type="date" value="'+esc(v)+'"/></td>';
+    if(c.t==='date')return '<td><input data-c="'+c.k+'" type="date" value="'+esc(v)+'"'+(c.lock&&c.lock()?' disabled title="Only the Admin can change this date"':'')+'/></td>';
     return '<td class="'+(c.t==='number'?'num':'')+'"><input data-c="'+c.k+'" type="'+(c.t==='number'?'number':'text')+'" '+(c.t==='number'?'step="any"':'')+(c.list?' list="'+esc(c.list)+'"':'')+' value="'+esc(v)+'"/></td>';
   }).join('')+'<td><button class="icon-btn" data-del="'+i+'" title="Delete row">✕</button></td></tr>').join('');
   host.innerHTML='<div class="tbl-scroll"><table class="tbl rows"><thead><tr>'+head+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+(cols.length+1)+'" class="empty">'+esc(opts.emptyText||'No rows yet — click “Add row”.')+'</td></tr>')+'</tbody></table></div>'+
@@ -1892,8 +1892,10 @@ function renderRows(host,cols,rows,opts){
   host.oninput=e=>{
     const el=e.target;if(!el.dataset.c)return;
     const tr=el.closest('tr');const i=Number(tr.dataset.i);const k=el.dataset.c;
+    {const cd=cols.find(c=>c.k===k);if(cd&&cd.lock&&cd.lock())return;}   /* locked column (e.g. Opening Stock date, Admin only) */
     let v=el.value;
     if(el.type==='number')v=(v==='')?null:Number(v);
+    if(opts.beforeChange)opts.beforeChange(rows[i],i,k);
     rows[i][k]=v;
     if(opts.onChange)opts.onChange(rows[i],i,k,v);
     refresh(i);
@@ -3943,7 +3945,7 @@ const aiCalc=t=>String(t).replace(/\{\{\s*calc:\s*([^}]+)\}\}/gi,(m,e)=>{try{ret
 let AIH=[],aiBusy=false;
 function aiFmt(t){return esc(String(t)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');}
 /* ---------- AI DATA ENTRY (Inventory): the AI proposes, the person presses Apply ---------- */
-const AI_KF={opening:['fabric','color','gsm','uom','qty','remarks'],receiving:['date','fabric','color','gsm','uom','qty','remarks'],
+const AI_KF={opening:['date','fabric','color','gsm','uom','qty','remarks'],receiving:['date','fabric','color','gsm','uom','qty','remarks'],
   issue:['date','token','fabric','color','gsm','uom','person','issued','returned','actualUsed','po','reason','remarks'],return:['date','fabric','color','gsm','uom','qty','remarks']};
 const AI_NUMF=['gsm','qty','issued','returned','actualUsed'],AI_QTYF={opening:'qty',receiving:'qty',issue:'issued',return:'qty'};
 const AI_FENCE=/```(?:actions|json)?\s*[\[{][\s\S]*?[\]}]\s*```/gi;
@@ -3952,7 +3954,7 @@ function aiDataCtx(){
   if(!aiDataOn())return '';
   const rows=k=>state.inv[k].slice(0,120).map((r,i)=>{const o={i};AI_KF[k].forEach(f=>{if(r[f]!==''&&r[f]!=null)o[f]=r[f];});return JSON.stringify(o);}).join('\n');
   return '\n\nINVENTORY DATA ENTRY IS ON. You may propose adding, updating or deleting Inventory records. The user reviews and presses Apply, so nothing changes until then. When the user asks for such a change, write one short sentence and then exactly one block like this:\n```actions\n[{"op":"add","kind":"opening","data":{"fabric":"KAPPA INTERLOCK","color":"White","uom":"kg","qty":120}},{"op":"update","kind":"opening","i":3,"data":{"qty":90}},{"op":"delete","kind":"opening","i":5}]\n```\n'+
-    'Tables and fields (exactly these): opening(fabric,color,gsm,uom,qty,remarks); receiving(date,fabric,color,gsm,uom,qty,remarks); issue(date,token,fabric,color,gsm,uom,person,issued,returned,actualUsed,po,reason,remarks); return(date,fabric,color,gsm,uom,qty,remarks). uom is kg or m. For issue, reason is one of: '+INV_REASONS.join(', ')+' (remarks is only for special comments: leave it empty unless the user gives a comment). Dates are YYYY-MM-DD. Numbers are plain numbers. Use fabric names from the master list exactly. "i" is the row number from CURRENT RECORDS. For update send only the changed fields. Never invent quantities or fabric names: if something needed is missing, ask instead of guessing. Delete only when the user clearly asks. At most 60 actions per reply. Today is '+today()+'.\n'+
+    'Tables and fields (exactly these): opening(date,fabric,color,gsm,uom,qty,remarks); receiving(date,fabric,color,gsm,uom,qty,remarks); issue(date,token,fabric,color,gsm,uom,person,issued,returned,actualUsed,po,reason,remarks); return(date,fabric,color,gsm,uom,qty,remarks). uom is kg or m. For issue, reason is one of: '+INV_REASONS.join(', ')+' (remarks is only for special comments: leave it empty unless the user gives a comment). Dates are YYYY-MM-DD. Numbers are plain numbers. Use fabric names from the master list exactly. "i" is the row number from CURRENT RECORDS. For update send only the changed fields. Never invent quantities or fabric names: if something needed is missing, ask instead of guessing. Delete only when the user clearly asks. At most 60 actions per reply. Today is '+today()+'.\n'+
     'FABRIC MASTER (name:gsm): '+GC_FABRICS.map(f=>f[0]+':'+f[1]).join('; ')+'\n'+
     'CURRENT RECORDS (newest first, up to 120 per table):\n'+Object.keys(AI_KF).map(k=>k+' ('+state.inv[k].length+' rows):\n'+rows(k)).join('\n');
 }
@@ -4001,9 +4003,9 @@ async function aiApplyPlan(m){
   let tok=Number(invNextToken()),n=0;
   m.act.forEach(a=>{
     if(a.err)return;
-    if(a.op==='add'){const r=Object.assign({id:invNextId(),kind:a.kind},a.data);if(a.kind==='issue'&&!r.token)r.token=String(tok++);adds[a.kind].push(r);puts.push(r);n++;return;}
+    if(a.op==='add'){const r=Object.assign({id:invNextId(),kind:a.kind},a.data);if(a.kind==='opening'&&!isAdminUser())r.date=today();if(a.kind==='issue'&&!r.token)r.token=String(tok++);adds[a.kind].push(r);puts.push(r);n++;return;}
     const arr=state.inv[a.kind],ix=arr.indexOf(a.ref);if(ix<0)return;
-    if(a.op==='update'){Object.assign(a.ref,a.data);if('fabric' in a.data){const fm2=invFabFind(a.ref.fabric);a.ref.gsm=fm2?fm2[1]:a.ref.gsm;}puts.push(a.ref);n++;}
+    if(a.op==='update'){if(a.kind==='opening'&&(!isAdminUser()||!('date' in a.data)))a.data.date=today();const bf={};Object.keys(a.data).forEach(k=>{bf[k]=a.ref[k];});if('fabric' in a.data)bf.gsm=a.ref.gsm;Object.assign(a.ref,a.data);if('fabric' in a.data){const fm2=invFabFind(a.ref.fabric);a.ref.gsm=fm2?fm2[1]:a.ref.gsm;}invLogEdit(a.kind,a.ref,bf);puts.push(a.ref);n++;}
     else{invLog('del',a.kind,[a.ref]);arr.splice(ix,1);dels.push(a.ref.id);n++;}
   });
   Object.keys(adds).forEach(k=>{if(adds[k].length){invNumber(adds[k],k);invLog('add',k,adds[k]);}state.inv[k].unshift(...adds[k]);});
@@ -4290,7 +4292,30 @@ function invRefreshPerList(){const dl=document.getElementById('invPerList');if(d
 function invNextToken(){let mx=0;state.inv.issue.forEach(r=>{const m=String(r.token==null?'':r.token).match(/(\d+)\s*$/);if(m)mx=Math.max(mx,parseInt(m[1],10));});return String(mx+1);}
 /* debounced persistence; pending writes are flushed on tab switch / page hide so nothing typed is lost */
 const invTimers=new Map();
-function invFlush(){invTimers.forEach(o=>{clearTimeout(o.t);dbPut('inv',o.r);});invTimers.clear();}
+function invFlush(){invTimers.forEach(o=>{clearTimeout(o.t);dbPut('inv',o.r);});invTimers.clear();Array.from(invEdits.keys()).forEach(invEditCommit);}
+/* ---------- EDIT HISTORY: every hand edit is written to the Stock Ledger log as Field: old → new, with user and time ---------- */
+const invEdits=new Map();
+const invFieldLabel=(kind,k)=>{const c=(INV_COLS[kind]||[]).find(x=>x.k===k);return c?c.l:k;};
+const invValTxt=v=>(v===undefined||v===null||v==='')?'(empty)':String(v);
+function invLogEdit(kind,r,before){
+  const chg=[];
+  Object.keys(before).forEach(k=>{
+    const o=before[k],n=r[k];
+    if(String(o==null?'':o)===String(n==null?'':n))return;   /* typed and changed back = no change */
+    chg.push({f:invFieldLabel(kind,k),o:invValTxt(o),n:invValTxt(n)});
+  });
+  if(!chg.length)return false;
+  if(!state.inv.log)state.inv.log=[];
+  const d=invIdDate(r);
+  const L={id:invNextId(),kind:'log',ev:'edit',k:kind,n:1,by:invUser(),at:new Date().toISOString(),no:r.no||'',sum:invSumTxt(kind,r),chg,osAt:d?d.toISOString():'',osBy:r.by||''};
+  state.inv.log.unshift(L);dbPut('inv',L);
+  return true;
+}
+function invEditCommit(id){
+  const e=invEdits.get(id);if(!e)return;
+  clearTimeout(e.t);invEdits.delete(id);
+  invLogEdit(e.kind,e.r,e.before);
+}
 if(!window._invFlushBound){window._invFlushBound=true;window.addEventListener('pagehide',invFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)invFlush();});}
 if(!window._invKeyBound){window._invKeyBound=true;document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='s'&&window._invSave&&document.getElementById('invQuick')){e.preventDefault();window._invSave();}});}
@@ -4314,8 +4339,16 @@ if(!window._invUnloadBound){window._invUnloadBound=true;window.addEventListener(
 const invWait=()=>{if(window._invBusy){toast('Please wait — a big save is still finishing','err');return true;}return false;};
 function invMakeSync(kind){
   return {
-    onChange:r=>{
+    /* called just BEFORE a cell is overwritten: keeps the first old value of every field edited in this session */
+    before:(r,k)=>{
+      if(!r||!r.id)return;
+      let e=invEdits.get(r.id);if(!e){e={r,kind,before:{},t:null};invEdits.set(r.id,e);}
+      if(!(k in e.before))e.before[k]=r[k];
+      if(k==='fabric'&&!('gsm' in e.before))e.before.gsm=r.gsm;   /* picking a fabric changes GSM automatically */
+    },
+    onChange:(r,k)=>{
       if(!r.id)r.id=invNextId();r.kind=kind;invTouch(r,kind);
+      {const e=invEdits.get(r.id);if(e){clearTimeout(e.t);e.t=setTimeout(()=>invEditCommit(r.id),1500);}}
       const o=invTimers.get(r.id);if(o)clearTimeout(o.t);
       invTimers.set(r.id,{r,t:setTimeout(()=>{invTimers.delete(r.id);dbPut('inv',r);},200)});
     },
@@ -4509,7 +4542,7 @@ function invBuildRows(rows,kind,cols){
     if(m.fabric!==undefined&&m[prim.k]!==undefined){hi=i;map=m;}
   }
   if(hi<0)return {fatal:'Header row not found. The sheet needs at least the columns "'+(fcols.find(c=>c.k==='fabric')||{}).l+'" and "'+prim.l+'" — use the Excel template.'};
-  const sig=r=>fcols.filter(c=>c.k!=='token').map(c=>String(r[c.k]==null?'':r[c.k]).trim().toUpperCase()).join('\u0001');
+  const sig=r=>fcols.filter(c=>c.k!=='token'&&!(kind==='opening'&&c.k==='date')).map(c=>String(r[c.k]==null?'':r[c.k]).trim().toUpperCase()).join('\u0001');
   const have=new Set((state.inv[kind]||[]).map(sig)),out=[],bad=[];
   const fabM=new Map();GC_FABRICS.forEach(f=>{const k=String(f[0]).trim().toUpperCase();if(k&&!fabM.has(k))fabM.set(k,f);});
   const fabFind=n=>{const k=String(n||'').trim().toUpperCase();return k?(fabM.get(k)||null):null;};
@@ -4522,7 +4555,7 @@ function invBuildRows(rows,kind,cols){
     for(const c of fcols){
       let v=get(c.k);
       if(c.t==='number'){if(v==='')v=null;else{const x=typeof v==='number'?v:Number(String(v).replace(/,/g,''));if(!isFinite(x)){why='"'+c.l+'" is not a number';break;}v=x;}}
-      else if(c.t==='date'){v=invDate(v);if(v===null){why='"'+c.l+'" is not a valid date';break;}}
+      else if(c.t==='date'){if(c.lock&&c.lock())v=today();else{v=invDate(v);if(v===null){why='"'+c.l+'" is not a valid date';break;}}}
       else v=String(v);
       r[c.k]=v;
     }
@@ -4656,7 +4689,7 @@ function invPagerBind(el,pg,redraw){
   el.onclick=e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;const a=b.dataset.pg;pg.page=a==='first'?0:a==='prev'?pg.page-1:a==='next'?pg.page+1:(pg.pages||1)-1;redraw();};
   el.onchange=e=>{if(e.target.dataset&&e.target.dataset.pgsize!==undefined){pg.size=+e.target.value||100;pg.page=0;redraw();}};
 }
-/* Inventory helpers: entry day taken from the row id (Opening Stock has no Date column); newest entry first */
+/* Inventory helpers: entry day taken from the row id (used for old Opening Stock rows saved before they had a Date); newest entry first */
 function invEntryDay(r){const t=parseInt(String(r&&r.id||'').slice(4,12),36);if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const invNewest=(a,b)=>a.id<b.id?1:a.id>b.id?-1:0;
 /* =====================================================================
@@ -4681,6 +4714,8 @@ function invMigrate(){
   const todo=[];
   Object.keys(INV_PFX).forEach(k=>{const L=state.inv[k];let mx=0;L.forEach(r=>{const n=invNoNum(r.no);if(n>mx)mx=n;});
     L.filter(r=>!r.no).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).forEach(r=>{r.no=invNoFmt(k,++mx);r.kind=k;todo.push(r);});});
+  /* Opening Stock rows saved before it had a Date: use the day the row was originally added */
+  state.inv.opening.forEach(r=>{if(!r.date){const d=invEntryDay(r);if(d){r.date=d;if(todo.indexOf(r)<0)todo.push(r);}}});
   if(todo.length&&!window._invBusy)invBulkSave(todo,'put','Numbering entries');
 }
 const invIdDate=r=>{const t=parseInt(String(r&&r.id||'').slice(4,12),36),d=t?new Date(t):null;return d&&!isNaN(d)?d:null;};
@@ -4749,7 +4784,7 @@ function invLog(ev,kind,list){
   state.inv.log.unshift(L);dbPut('inv',L);
 }
 const invTsS=v=>{const d=v instanceof Date?v:(v?new Date(v):null);return d&&!isNaN(d)?d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—';};
-const invLedgerSwitch=v=>'<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn sm'+(v==='entries'?' primary':' ghost')+'" onclick="window._invRvView=\'entries\';window._invGo(\'review\')">📒 Entries</button><button class="btn sm'+(v==='log'?' primary':' ghost')+'" onclick="window._invRvView=\'log\';window._invGo(\'review\')">🕒 Saved &amp; deleted log ('+nf((state.inv.log||[]).length,0)+')</button></div>';
+const invLedgerSwitch=v=>'<div class="row" style="gap:8px;margin:0 0 12px"><button class="btn sm'+(v==='entries'?' primary':' ghost')+'" onclick="window._invRvView=\'entries\';window._invGo(\'review\')">📒 Entries</button><button class="btn sm'+(v==='log'?' primary':' ghost')+'" onclick="window._invRvView=\'log\';window._invGo(\'review\')">🕒 History log – saved, edited &amp; deleted ('+nf((state.inv.log||[]).length,0)+')</button></div>';
 /* hide / show the notes, totals strips and row counts — one setting for every inventory tab, remembered on this PC */
 function invInfoBind(ih){
   if(!ih)return;
@@ -4760,36 +4795,38 @@ function invInfoBind(ih){
 }
 function drawLog(host){
   const st=window._invLg||(window._invLg={ev:'',kind:'',q:'',page:0,size:100});
-  const EV={add:'➕ Saved',import:'⬆ Imported',del:'🗑 Deleted',delall:'🗑 Deleted ALL'},isDel=e=>e==='del'||e==='delall';
+  const EV={add:'➕ Saved',import:'⬆ Imported',edit:'✏️ Edited',del:'🗑 Deleted',delall:'🗑 Deleted ALL'},isDel=e=>e==='del'||e==='delall',isEdit=e=>e==='edit';
+  const chgTxt=L=>(L.chg||[]).map(c=>c.f+': '+c.o+' → '+c.n).join('; ');
+  const chgHtml=L=>(L.chg&&L.chg.length)?'<div style="margin-top:4px">'+L.chg.map(c=>'<div style="font-size:12px"><b>'+esc(c.f)+'</b>: <span style="color:var(--err);text-decoration:line-through">'+esc(c.o)+'</span> → <span style="color:var(--ok);font-weight:600">'+esc(c.n)+'</span></div>').join('')+'</div>':'';
   const snapOf=L=>{try{return L.snap?JSON.parse(L.snap):null;}catch(e){return null;}};
   host.innerHTML=invLedgerSwitch('log')+'<div class="invKpis" id="lgK"></div>'+
     '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
-    '<select id="lgEv" style="width:auto"><option value="">Saved + deleted</option><option value="add">Saved / imported</option><option value="del">Deleted</option></select>'+
+    '<select id="lgEv" style="width:auto"><option value="">Saved + edited + deleted</option><option value="add">Saved / imported</option><option value="edit">Edited</option><option value="del">Deleted</option></select>'+
     '<select id="lgKind" style="width:auto"><option value="">All types</option>'+Object.keys(INV_KN).map(k=>'<option value="'+k+'">'+INV_KN[k]+'</option>').join('')+'</select>'+
     '<input type="search" id="lgQ" placeholder="Search entry #, fabric, user…" style="max-width:260px"/>'+
     '<button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note and row count">▾ Hide info</button><button class="btn ghost" id="lgCsv">⬇ Export log CSV</button><button class="btn ghost" id="lgDelAll" title="Deletes only this history log — your stock entries stay" style="color:var(--err)">🗑 Delete all log</button></div>'+
-    '<p class="sub invInfoP" style="margin:0 0 10px">Every entry that is saved or deleted is recorded here with the exact time and the user. A deleted entry keeps its details and the time it was originally saved. The log starts from the day this was added — older deletions only show as <b>Missing Entry #s</b> in the Entries view.</p>'+
+    '<p class="sub invInfoP" style="margin:0 0 10px">Every entry that is saved, <b>edited</b> or deleted is recorded here with the exact time and the user. An edit shows what changed (old value → new value). A deleted entry keeps its details and the time it was originally saved. The log starts from the day this was added — older deletions only show as <b>Missing Entry #s</b> in the Entries view.</p>'+
     '<div class="invPager"></div><div id="lgTbl"></div>';
   const all=state.inv.log||[];let cur=[];
-  const saved=L=>{const s=snapOf(L);return s?invTsS(invIdDate(s))+' · '+(s.by||'—'):'—';};
+  const saved=L=>{const s=snapOf(L);if(s)return invTsS(invIdDate(s))+' · '+(s.by||'—');return L.osAt?invTsS(L.osAt)+' · '+(L.osBy||'—'):'—';};
   $('#lgEv',host).value=st.ev;$('#lgKind',host).value=st.kind;$('#lgQ',host).value=st.q;
   const paint=()=>{
     const q=st.q.trim().toUpperCase();
-    cur=all.filter(L=>{if(st.ev==='add'&&isDel(L.ev))return false;if(st.ev==='del'&&!isDel(L.ev))return false;if(st.kind&&L.k!==st.kind)return false;
-      return !q||[L.no,L.sum,L.by,INV_KN[L.k]].join(' ').toUpperCase().includes(q);});
-    const sv=all.filter(L=>!isDel(L.ev)).reduce((a,L)=>a+(L.n||1),0),dl=all.filter(L=>isDel(L.ev)).reduce((a,L)=>a+(L.n||1),0);
-    $('#lgK',host).innerHTML='<div class="invKpi ok"><span>Entries Saved (logged)</span><b>'+nf(sv,0)+'</b></div><div class="invKpi'+(dl?' bad':' ok')+'"><span>Entries Deleted</span><b>'+nf(dl,0)+'</b></div><div class="invKpi accent"><span>Log Records</span><b>'+nf(all.length,0)+'</b></div>';
+    cur=all.filter(L=>{if(st.ev==='add'&&(isDel(L.ev)||isEdit(L.ev)))return false;if(st.ev==='del'&&!isDel(L.ev))return false;if(st.ev==='edit'&&!isEdit(L.ev))return false;if(st.kind&&L.k!==st.kind)return false;
+      return !q||[L.no,L.sum,L.by,INV_KN[L.k],chgTxt(L)].join(' ').toUpperCase().includes(q);});
+    const sv=all.filter(L=>!isDel(L.ev)&&!isEdit(L.ev)).reduce((a,L)=>a+(L.n||1),0),dl=all.filter(L=>isDel(L.ev)).reduce((a,L)=>a+(L.n||1),0),ed=all.filter(L=>isEdit(L.ev)).length;
+    $('#lgK',host).innerHTML='<div class="invKpi ok"><span>Entries Saved (logged)</span><b>'+nf(sv,0)+'</b></div><div class="invKpi'+(ed?' warn':' ok')+'"><span>Edits Logged</span><b>'+nf(ed,0)+'</b></div><div class="invKpi'+(dl?' bad':' ok')+'"><span>Entries Deleted</span><b>'+nf(dl,0)+'</b></div><div class="invKpi accent"><span>Log Records</span><b>'+nf(all.length,0)+'</b></div>';
     $('.invPager',host).innerHTML=invPagerHTML(st,cur.length,all.length);
     const part=cur.slice(st.page*st.size,(st.page+1)*st.size);
     $('#lgTbl',host).innerHTML=part.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr>'+['Time','Action','Entry #','Type','Details','Originally saved','By'].map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
-      part.map(L=>'<tr><td style="white-space:nowrap">'+invTsS(L.at)+'</td><td><span class="badge '+(isDel(L.ev)?'err':'ok')+'">'+EV[L.ev]+'</span></td><td><b>'+esc(L.no||'—')+'</b></td><td>'+esc(INV_KN[L.k]||L.k)+'</td><td>'+(L.sum?esc(L.sum):nf(L.n,0)+' entries')+'</td><td style="white-space:nowrap">'+esc(saved(L))+'</td><td>'+esc(L.by||'—')+'</td></tr>').join('')+'</tbody></table></div>':
+      part.map(L=>'<tr><td style="white-space:nowrap">'+invTsS(L.at)+'</td><td><span class="badge '+(isDel(L.ev)?'err':isEdit(L.ev)?'warn':'ok')+'">'+EV[L.ev]+'</span></td><td><b>'+esc(L.no||'—')+'</b></td><td>'+esc(INV_KN[L.k]||L.k)+'</td><td>'+(L.sum?esc(L.sum):nf(L.n,0)+' entries')+chgHtml(L)+'</td><td style="white-space:nowrap">'+esc(saved(L))+'</td><td>'+esc(L.by||'—')+'</td></tr>').join('')+'</tbody></table></div>':
       '<div class="empty-note">'+(all.length?'No log record matches these filters.':'Nothing logged yet — every entry you save or delete from now on appears here with its time.')+'</div>';
   };
   [['#lgEv','ev'],['#lgKind','kind'],['#lgQ','q']].forEach(x=>{$(x[0],host).oninput=$(x[0],host).onchange=e=>{st[x[1]]=e.target.value;st.page=0;paint();};});
   invPagerBind($('.invPager',host),st,paint);
   $('#lgCsv',host).onclick=()=>{
-    const H=['Time','Action','Entry #','Type','Entries','Details','Originally saved at','Originally saved by','By'];
-    const body=all.map(L=>{const sn=snapOf(L),d=sn?invIdDate(sn):null;return [L.at||'',EV[L.ev],L.no||'',INV_KN[L.k]||L.k,L.n||1,L.sum||'',d?d.toISOString():'',sn&&sn.by||'',L.by||''].map(x=>typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"').join(',');}).join('\n');
+    const H=['Time','Action','Entry #','Type','Entries','Details','Changes (old → new)','Originally saved at','Originally saved by','By'];
+    const body=all.map(L=>{const sn=snapOf(L),d=sn?invIdDate(sn):null;return [L.at||'',EV[L.ev],L.no||'',INV_KN[L.k]||L.k,L.n||1,L.sum||'',chgTxt(L),d?d.toISOString():(L.osAt||''),sn?(sn.by||''):(L.osBy||''),L.by||''].map(x=>typeof x==='number'?String(x):'"'+String(x).replace(/"/g,'""')+'"').join(',');}).join('\n');
     download('inventory_saved_deleted_log_'+today()+'.csv','\uFEFF'+H.map(h=>'"'+h+'"').join(',')+'\n'+body,'text/csv;charset=utf-8');
   };
   $('#lgDelAll',host).onclick=()=>{
@@ -4846,7 +4883,7 @@ function drawReview(host){
     $('#rvTbl',host).innerHTML=part.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr>'+['Entry #','Entered by','Type','Date','Fabric','Colour','GSM','UOM','Movement','Balance (KG)','Balance (M)','Entered at','Last edited','Checks'].map((h,i)=>'<th style="'+(i>=8&&i<=10?'text-align:right':'')+'">'+h+'</th>').join('')+'</tr></thead><tbody>'+
       part.map(m=>{const r=m.r,d=invIdDate(r),ng=m.net<0;
         const tip=m.kind==='issue'?' title="Issued '+nf(num(r.issued,0))+' · Returned unused '+nf(num(r.returned,0))+' · Actual used '+((r.actualUsed==null||r.actualUsed==='')?'—':nf(num(r.actualUsed,0)))+'"':'';
-        return '<tr><td><b>'+esc(m.no)+'</b></td><td><b>'+esc(r.by||'—')+'</b></td><td>'+INV_KN[m.kind]+'</td><td>'+esc(m.kind==='opening'?'—':(r.date||'—'))+'</td><td>'+esc(r.fabric||'')+'</td><td>'+esc(r.color||'')+'</td><td>'+esc(r.gsm==null?'':r.gsm)+'</td><td>'+m.uom.toUpperCase()+'</td>'+
+        return '<tr><td><b>'+esc(m.no)+'</b></td><td><b>'+esc(r.by||'—')+'</b></td><td>'+INV_KN[m.kind]+'</td><td>'+esc((r.date||'—'))+'</td><td>'+esc(r.fabric||'')+'</td><td>'+esc(r.color||'')+'</td><td>'+esc(r.gsm==null?'':r.gsm)+'</td><td>'+m.uom.toUpperCase()+'</td>'+
           '<td class="ro num"'+tip+' style="color:var(--'+(ng?'err':'ok')+')">'+(m.net>0?'+':'')+nf(m.net)+'</td>'+invBalTd(m.balK)+invBalTd(m.balM)+''+
           '<td style="white-space:nowrap">'+(d?invTs(d):'—')+'</td><td>'+(r.ed?esc(r.ed)+sm(invTs(r.edAt)):'—')+'</td>'+
           '<td>'+(m.flags.length?m.flags.map(x=>'<span class="badge warn" style="margin:1px 2px 1px 0">⚠ '+esc(x)+'</span>').join('<br>'):'<span class="badge ok">✔ OK</span>')+'</td></tr>';}).join('')+'</tbody></table></div>':
@@ -4859,7 +4896,7 @@ function drawReview(host){
   $('#rvCsv',host).onclick=()=>{
     const H=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Movement','Balance after (KG)','Balance after (M)','Entered by','Entered at','Last edited by','Last edited at','Status','Reviewed by','Reviewed at','Checks'];
     const body=mv.slice().reverse().map(m=>{const r=m.r,d=invIdDate(r);
-      return [m.no,INV_KN[m.kind],m.kind==='opening'?'':(r.date||''),r.fabric,r.color,r.gsm,m.uom,round(m.net,4),m.balK===null?'':round(m.balK,4),m.balM===null?'':round(m.balM,4),r.by||'',d?d.toISOString():'',r.ed||'',r.edAt||'',r.rv?'Reviewed':'Pending',r.rvBy||'',r.rvAt||'',m.flags.join('; ')]
+      return [m.no,INV_KN[m.kind],(r.date||''),r.fabric,r.color,r.gsm,m.uom,round(m.net,4),m.balK===null?'':round(m.balK,4),m.balM===null?'':round(m.balM,4),r.by||'',d?d.toISOString():'',r.ed||'',r.edAt||'',r.rv?'Reviewed':'Pending',r.rvBy||'',r.rvAt||'',m.flags.join('; ')]
         .map(x=>typeof x==='number'?String(x):'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',');}).join('\n');
     download('inventory_entry_audit_'+today()+'.csv','\uFEFF'+H.map(h=>'"'+h+'"').join(',')+'\n'+body,'text/csv;charset=utf-8');
   };
@@ -4972,7 +5009,7 @@ VIEWS.inventory=function(root){
       const list=Array.from(fm.values()).map(o=>Object.assign(o,{stock:o.open+o.recUp-o.issUp+o.retUp-o.whUp,label:o.fabric+(o.color!=='—'?' · '+o.color:'')+(o.gsm?' · '+o.gsm:'')}));
       const S=k=>list.reduce((a,o)=>a+o[k],0);
       const negN=list.filter(o=>o.stock<-1e-9).length;
-      $('#owNote',host).textContent='Showing '+(ow.from||'start')+' → '+(ow.to||'today')+' in '+(U==='m'?'metres':'kg')+'. Current stock is as of the "To" date. Opening stock has no date, so it is always counted. Click any box, bar, row or column to see its full entries — each detail has its own Excel download.'+(undated?' '+undated+' entries without a date are only counted in stock, not in range totals.':'')+' Entries typed in the other unit are converted automatically (GSM × width: fusing 50″, all others 64″).'+(V.skip?' '+V.skip+' entries have no GSM, so they could not be converted and are left out.':'');
+      $('#owNote',host).textContent='Showing '+(ow.from||'start')+' → '+(ow.to||'today')+' in '+(U==='m'?'metres':'kg')+'. Current stock is as of the "To" date. Opening stock is the starting balance, so it is always counted (its date only shows when it was added). Click any box, bar, row or column to see its full entries — each detail has its own Excel download.'+(undated?' '+undated+' entries without a date are only counted in stock, not in range totals.':'')+' Entries typed in the other unit are converted automatically (GSM × width: fusing 50″, all others 64″).'+(V.skip?' '+V.skip+' entries have no GSM, so they could not be converted and are left out.':'');
       const K=(l,v,c,s,dt)=>'<div class="ow-k"'+(dt?' data-dt="'+dt+'"':'')+'><span>'+l+'</span><b style="color:'+(c||'inherit')+'">'+v+'</b><i>'+(s||U)+'</i></div>';
       const hb=(arr,col)=>{const mx=Math.max.apply(null,arr.map(a=>Math.abs(a.v)).concat([1e-9]));return arr.length?arr.map(a=>'<div class="ow-hr"'+(a.dt?' data-dt="'+esc(a.dt)+'"':'')+'><span title="'+esc(a.l)+'">'+esc(a.l)+'</span><div class="ow-tk"><div style="width:'+Math.max(2,Math.abs(a.v)/mx*100)+'%;background:'+(a.v<0?'#c0392b':col)+'"></div></div><em>'+q(a.v)+'</em></div>').join(''):'<div class="empty-note">No data in this range.</div>';};
       const reasons=Array.from(rs.entries()).map(([k,v])=>Object.assign({k},v)).sort((a,b)=>b.iss-a.iss);
@@ -5007,7 +5044,7 @@ VIEWS.inventory=function(root){
         else{o.qty=num(r.qty,0);o.eff=kind==='return'?-o.qty:o.qty;}
         ENT.push(o);}));};
       const EH=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Qty (Opening / Received / Returned to WH)','Issued','Returned unused','Actual used','Stock effect','Token #','Reason','Requested person','Remarks','Entered by','Entered as (if converted)'];
-      const ER=o=>{const r=o.r;return [r.no||'',INV_KN[o.kind],o.kind==='opening'?'':(r.date||''),o.fabric,o.color,o.gsm===''?'':(isNaN(+o.gsm)?o.gsm:+o.gsm),U,
+      const ER=o=>{const r=o.r;return [r.no||'',INV_KN[o.kind],(r.date||''),o.fabric,o.color,o.gsm===''?'':(isNaN(+o.gsm)?o.gsm:+o.gsm),U,
         o.kind==='issue'?'':o.qty,o.kind==='issue'?o.is:'',o.kind==='issue'?o.rt:'',o.kind==='issue'?o.au:'',round(o.eff,4),r.token||'',r.reason||'',r.person||'',r.remarks||'',r.by||'',r._ent||''].map(x=>typeof x==='number'?round(x,4):x);};
       const sortE=a=>a.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')||String(x.r.no||'').localeCompare(String(y.r.no||'')));
       const rangeTxt=(ow.from||'start')+' → '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg');
@@ -5107,7 +5144,7 @@ VIEWS.inventory=function(root){
     const fld=c=>{
       const d='data-q="'+c.k+'"';
       const inp=c.t==='select'?'<select '+d+'>'+optsHTML(typeof c.opts==='function'?c.opts():c.opts,defOf(c))+'</select>':
-        '<input '+d+' type="'+(c.t==='number'?'number':(c.t==='date'?'date':'text'))+'"'+(c.t==='number'?' step="any"':'')+(c.list?' list="'+esc(c.list)+'"':'')+' autocomplete="off"/>';
+        '<input '+d+' type="'+(c.t==='number'?'number':(c.t==='date'?'date':'text'))+'"'+(c.t==='number'?' step="any"':'')+(c.list?' list="'+esc(c.list)+'"':'')+(c.lock&&c.lock()?' disabled title="Only the Admin can change this date"':'')+' autocomplete="off"/>';
       return '<label class="invF"'+(c.k==='remarks'?' style="grid-column:span 2"':'')+'><span>'+esc(c.l)+'</span>'+inp+'</label>';
     };
     quick.innerHTML='<div class="invGrid">'+fcols.map(fld).join('')+'<button class="btn primary" id="invQSave" style="white-space:nowrap;min-height:36px">Save entry (Ctrl+S)</button></div>'+
@@ -5140,7 +5177,9 @@ VIEWS.inventory=function(root){
       const dAll=$('#invDelAll',host);if(dAll){dAll.textContent='🗑 Delete all ('+nf(all.length,0)+')';dAll.disabled=!all.length;}
       renderRows(rowsHost,vc,list.slice(pg.page*pg.size,(pg.page+1)*pg.size),{compute,
         emptyText:(qq||fk.length||pg.from||pg.to)?'No row matches these filters.':'No entries yet — fill the form above and press Ctrl+S.',
-        onChange:(r,i,k)=>{auto(r,i,k);const ms=invMissing(kind,r,cols);if(ms.length){toast('Not saved — fill: '+ms.join(', '),'err');return;}sync.onChange(r);if(k==='person')invRefreshPerList();},
+        beforeChange:(r,i,k)=>sync.before(r,k),
+        onChange:(r,i,k)=>{auto(r,i,k);const ms=invMissing(kind,r,cols);if(ms.length){toast('Not saved — fill: '+ms.join(', '),'err');return;}if(kind==='opening'&&k!=='date'){const dt=today();if(r.date!==dt){sync.before(r,'date');r.date=dt;const di=rowsHost.querySelector('tr[data-i="'+i+'"] [data-c="date"]');if(di)di.value=dt;}}
+          sync.onChange(r,k);if(k==='person')invRefreshPerList();},
         delRow:r=>{if(!canInvDelRow()){toast('Deleting an entry is not allowed for your login — ask the Admin','err');return;}if(invWait())return;if(!confirm('Delete this row?'))return;const ix=all.indexOf(r);if(ix>=0)all.splice(ix,1);sync.removed([r]);draw();}});
       const th=rowsHost.querySelector('thead');
       if(th){const tr=document.createElement('tr');tr.className='invFiltRow';
@@ -5196,7 +5235,7 @@ VIEWS.inventory=function(root){
       $('#invSortDesc',actMenu).onclick=()=>{pg.sortDir='desc';if(!pg.sortK&&sortK.options[1])sortK.value=pg.sortK=sortK.options[1].value;pg.page=0;draw();};
     }
     const reset=()=>{
-      fcols.forEach(c=>{const el=q(c.k);if(!el)return;el.value=c.k==='date'?stickyDate:String(defOf(c));el.dataset.auto='';});
+      fcols.forEach(c=>{const el=q(c.k);if(!el)return;el.value=c.k==='date'?((c.lock&&c.lock())?today():stickyDate):String(defOf(c));el.dataset.auto='';});
       const f=q('fabric')||quick.querySelector('[data-q]');if(f)f.focus();
     };
     const commit=()=>{
@@ -5208,6 +5247,7 @@ VIEWS.inventory=function(root){
       if(qty===''){toast('Enter '+prim.l,'err');q(prim.k).focus();return;}
       const r={id:invNextId(),kind,by:invUser()};   /* the logged-in user is stamped automatically */
       fcols.forEach(c=>{const x=v(c.k);r[c.k]=c.t==='number'?(x===''?null:Number(x)):x;});
+      fcols.forEach(c=>{if(c.lock&&c.lock())r[c.k]=today();});   /* locked date: always the day it is added */
       {const fmatch=invFabFind(r.fabric);r.gsm=fmatch?fmatch[1]:null;}   /* GSM is read-only: always the Fabric Master value for this fabric */
       {const ms=invMissing(kind,r,cols);if(ms.length){const c0=fcols.find(c=>c.l===ms[0]);toast('Not saved — fill: '+ms.join(', '),'err');const el=c0&&q(c0.k);if(el)el.focus();return;}}
       state.inv[kind].unshift(r);   /* newest entry appears first, right under the form */
@@ -5245,10 +5285,10 @@ VIEWS.inventory=function(root){
     report:drawReport,
     review:h=>(window._invRvView==='log'?drawLog:drawReview)(h),
     owner:drawOwner,
-    opening:ledger('opening',[F(),C(),G(),
+    opening:ledger('opening',[{k:'date',l:'Date',t:'date',w:120,def:today,lock:()=>!isAdminUser()},F(),C(),G(),
       U(),
       {k:'qty',l:'Opening Stock',t:'number',w:95},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
-    ],'+ Add fabric','One row per fabric + colour + GSM combination — this is the stock you are starting from.',EQ),
+    ],'+ Add fabric','One row per fabric + colour + GSM combination — this is the stock you are starting from. The Date is set when the row is added and refreshes to today whenever the row is edited; only the Admin can change it by hand.',EQ),
     receiving:ledger('receiving',[
       {k:'date',l:'Date',t:'date',w:120,def:today},F(),C(),G(),U(),
       {k:'qty',l:'Received',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
