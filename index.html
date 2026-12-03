@@ -3963,6 +3963,7 @@ function aiNorm(a){
   if(op==='delete')return out;
   const d={},src=a.data||{};
   AI_KF[kind].forEach(f=>{
+    if(f==='gsm')return;   /* GSM is never set by the AI either — it always comes from the Fabric Master */
     if(src[f]===undefined||out.err)return;
     let v=src[f];
     if(AI_NUMF.includes(f)){v=(v===''||v===null)?null:Number(v);if(v!==null&&!isFinite(v)){out.err='"'+f+'" must be a number';return;}}
@@ -3976,7 +3977,7 @@ function aiNorm(a){
     if(!d.fabric){out.err='fabric missing';return out;}
     const qf=AI_QTYF[kind];if(d[qf]==null||d[qf]===''){out.err='quantity missing';return out;}
     const fm=invFabFind(d.fabric);
-    if(d.gsm==null&&fm)d.gsm=fm[1];
+    d.gsm=fm?fm[1]:null;
     if(d.uom===undefined)d.uom='kg';
     if(!d.color)d.color='White';
     if(AI_KF[kind].includes('date')&&!d.date)d.date=today();
@@ -4002,10 +4003,11 @@ async function aiApplyPlan(m){
     if(a.err)return;
     if(a.op==='add'){const r=Object.assign({id:invNextId(),kind:a.kind},a.data);if(a.kind==='issue'&&!r.token)r.token=String(tok++);adds[a.kind].push(r);puts.push(r);n++;return;}
     const arr=state.inv[a.kind],ix=arr.indexOf(a.ref);if(ix<0)return;
-    if(a.op==='update'){Object.assign(a.ref,a.data);if('gsm' in a.data)a.ref._gsmAuto=false;puts.push(a.ref);n++;}
+    if(a.op==='update'){Object.assign(a.ref,a.data);if('fabric' in a.data){const fm2=invFabFind(a.ref.fabric);a.ref.gsm=fm2?fm2[1]:a.ref.gsm;}puts.push(a.ref);n++;}
     else{invLog('del',a.kind,[a.ref]);arr.splice(ix,1);dels.push(a.ref.id);n++;}
   });
   Object.keys(adds).forEach(k=>{if(adds[k].length){invNumber(adds[k],k);invLog('add',k,adds[k]);}state.inv[k].unshift(...adds[k]);});
+  if(adds.issue&&adds.issue.length)invRefreshPerList();
   for(const r of puts)await dbPut('inv',r);
   for(const id of dels)if(id)await dbDel('inv',id);
   m.state='applied';m.snap=snap;m.count=n;
@@ -4277,10 +4279,13 @@ const invUomOf=f=>(f&&String(f[3]).toLowerCase().charAt(0)==='m')?'m':'kg';
 const invColors=()=>{const seen=new Set(['WHITE','BLACK']),out=['White','Black'];['opening','receiving','issue','return'].forEach(k=>state.inv[k].forEach(r=>{const c=String(r.color||'').trim(),u=c.toUpperCase();if(c&&!seen.has(u)){seen.add(u);out.push(c);}}));return out.slice(0,2).concat(out.slice(2).sort());};
 /* Issue to Transfer → Reason box (GROUND, SUPERVISOR, M CELL, PPC, QUALITY are no longer reasons) */
 const INV_REASONS=['SUBLIMATION','TEST PRINT','SHORTFALL','PARTIAL','SAMPLING','PANTON','TRIAL','LABORATORY','HTL'];
-/* Requested Person list: unchanged from before */
-const INV_PERSONS=['DANISH','SUBLIMATION','TEST PRINT','SHORTFALL','PARTIAL','GROUND','SAMPLING','SUPERVISOR','M CELL','PANTON','TRIAL','PPC','QUALITY','LABORATORY','HTL'];
+/* Requested Person list: only DANISH stays as a fixed default. Any other name a user types is picked
+   up automatically from the saved Issue rows below (invListOpts), so it is remembered and offered again. */
+const INV_PERSONS=['DANISH'];
 /* fixed list first, then anything already typed in that Issue column (no duplicates) */
 const invListOpts=(first,key)=>{const seen=new Set(),out=[];first.concat(state.inv.issue.map(r=>String(r[key]||'').trim())).forEach(x=>{const u=x.toUpperCase();if(x&&!seen.has(u)){seen.add(u);out.push(x);}});return out.map(x=>'<option value="'+esc(x)+'">').join('');};
+/* re-renders just the Requested Person datalist in place, right after a new name is saved — no tab switch needed */
+function invRefreshPerList(){const dl=document.getElementById('invPerList');if(dl)dl.innerHTML=invListOpts(INV_PERSONS,'person');}
 /* next Token # = highest number already used in Issue to Transfer + 1 */
 function invNextToken(){let mx=0;state.inv.issue.forEach(r=>{const m=String(r.token==null?'':r.token).match(/(\d+)\s*$/);if(m)mx=Math.max(mx,parseInt(m[1],10));});return String(mx+1);}
 /* debounced persistence; pending writes are flushed on tab switch / page hide so nothing typed is lost */
@@ -4330,14 +4335,12 @@ function invMakeSync(kind){
     }
   };
 }
-/* picking a known fabric fills GSM (and UOM) and updates the visible inputs; manual GSM edits are respected */
+/* picking a known fabric fills GSM (and UOM); GSM itself is read-only and always follows the Fabric Master */
 function invAuto(hasUom,rowsHost){
   return (r,i,k)=>{
-    if(k==='gsm'){r._gsmAuto=false;return;}
     if(k!=='fabric')return;
-    const f=invFabFind(r.fabric);if(!f)return;
-    const tr=$('tr[data-i="'+i+'"]',rowsHost);
-    if(r.gsm==null||r.gsm===''||r._gsmAuto){r.gsm=f[1];r._gsmAuto=true;const g=tr&&$('[data-c="gsm"]',tr);if(g)g.value=f[1];}
+    const f=invFabFind(r.fabric);
+    r.gsm=f?f[1]:r.gsm;
   };
 }
 /* ===== UNIT ENGINE =====
@@ -4349,14 +4352,19 @@ const invIsFus=n=>/FUS+ING|FUSIBLE|INTERLINING/i.test(String(n||''));   /* every
 const invWidth=n=>invIsFus(n)?INV_W_FUS:INV_W_STD;
 const invUomR=r=>String(r&&r.uom||'').toLowerCase()==='m'?'m':'kg';
 const invGsmOf=r=>{let g=parseFloat(r.gsm);if(g>0)return g;const f=invFabFind(r.fabric);g=f?parseFloat(f[1]):0;return g>0?g:0;};
+/* GSM is never typed by a user in Inventory: it always mirrors whatever the Admin saved for that fabric in the Fabric Master */
+const invGsmDisplay=r=>{const f=invFabFind(r.fabric);return f?f[1]:(r.gsm==null?'':r.gsm);};
 const invKgPerM=(fab,gsm)=>gsm>0?gsm*invWidth(fab)*0.0254/1000:0;
 const invConvR=(r,v,to)=>{const from=invUomR(r);if(from===to||!v)return v;const k=invKgPerM(r.fabric,invGsmOf(r));if(!(k>0))return NaN;return to==='kg'?v*k:v/k;};
 const invEqTxt=(r,v)=>{if(v===null||v===undefined||v==='')return '';const to=invUomR(r)==='m'?'kg':'m',x=invConvR(r,num(v,0),to);return isFinite(x)?'= '+nf(x)+' '+to:'\u26a0 GSM?';};
 const invFmt=v=>v==null?'\u2014':nf(v);
 const invBalTd=v=>'<td class="ro num"'+(v!==null&&v<-1e-9?' style="color:var(--err);font-weight:700"':'')+'>'+(v===null?'\u2014':nf(v))+'</td>';
 /* the 4 entry lists with every amount expressed in unit U (rows already in U are reused as they are) */
+/* Actual Used is automatic: Issued - Returned Unused (never below 0). Run before every calculation, so old and new entries always agree. */
+function invSyncAU(){const L=state.inv.issue;for(let i=0;i<L.length;i++){const r=L[i],a=Math.max(0,Math.round((num(r.issued,0)-num(r.returned,0))*1e6)/1e6);if(r.actualUsed!==a)r.actualUsed=a;}}
 let _uvC=null;
 function invUnitView(U){
+  invSyncAU();
   const I=state.inv,ck=U+'|'+window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+GC_FABRICS.length;
   if(_uvC&&_uvC.ck===ck)return _uvC.v;
   const v={skip:0},FL={opening:['qty'],receiving:['qty'],return:['qty'],issue:['issued','returned','actualUsed']};
@@ -4376,6 +4384,7 @@ function invAggregate(){
   return _agCache.v.slice();
 }
 function invAggregate0(){
+  invSyncAU();
   const map=new Map(),F=['opening','received','issued','returnedFromIssue','actualUsed','shortfall','returnedToWH'];
   const ensure=r=>{
     const g=invGsmOf(r),key=invKey(r.fabric,r.color,g||'');let o=map.get(key);
@@ -4525,7 +4534,7 @@ function invBuildRows(rows,kind,cols){
     if('date' in r&&!r.date)r.date=today();
     if('uom' in r){const u=String(r.uom).trim().toLowerCase();r.uom=u?(u.charAt(0)==='m'?'m':'kg'):(f?invUomOf(f):'kg');}
     if('color' in r&&!r.color)r.color='White';
-    if('gsm' in r&&r.gsm==null&&f){r.gsm=f[1];r._gsmAuto=true;}
+    r.gsm=f?f[1]:null;   /* GSM always comes from the Fabric Master — never from the imported sheet */
     if('token' in r&&r.token==='')r.token=String(tok++);
     if(kind==='issue'&&map.reason===undefined&&!r.reason){const u=String(r.remarks||'').trim().toUpperCase();if(INV_REASONS.includes(u)){r.reason=u;r.remarks='';}}   /* old sheet: the reason was typed in Remarks */
     {const ms=invMissing(kind,r,cols);if(ms.length){bad.push('row '+(i+1)+': '+ms.join(', ')+' empty');continue;}}
@@ -4628,7 +4637,7 @@ function invImportBind(host,kind,cols,sync,draw){
       for(let i=R.recs.length-1;i>=0;i--)R.recs[i].id=invNextId();   /* first Excel row gets the newest id, so it stays on top after a reload too */
       state.inv[kind]=R.recs.concat(state.inv[kind]);
       draw();toast(nf(R.recs.length,0)+' row(s) imported','ok');
-      sync.added(R.recs);
+      sync.added(R.recs);if(kind==='issue')invRefreshPerList();
     }catch(err){invProgress(null);toast(err&&err.message?err.message:'Could not read this file','err');}
   };
 }
@@ -4691,7 +4700,7 @@ function invBump(){window._invVer=(window._invVer||0)+1;}
 let _mvCache=null;
 function invMovesReady(){const I=state.inv;return !!_mvCache&&_mvCache.ck===window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+today()+'|'+GC_FABRICS.length;}
 function invMoves(){
-  const I=state.inv,ck=window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+today()+'|'+GC_FABRICS.length;
+  invSyncAU();const I=state.inv,ck=window._invVer+'|'+I.opening.length+'|'+I.receiving.length+'|'+I.issue.length+'|'+I.return.length+'|'+today()+'|'+GC_FABRICS.length;
   if(_mvCache&&_mvCache.ck===ck)return _mvCache.out;
   const RK={opening:0,receiving:1,issue:2,return:3},out=[],td=today();
   const fabSet=new Set(GC_FABRICS.map(f=>String(f[0]).trim().toUpperCase())),fabOk=new Map();   /* one lookup per distinct name, not one scan of the fabric list per row */
@@ -4714,11 +4723,9 @@ function invMoves(){
     if(k!=='opening'&&!r.date)f.push('Date missing');else if(r.date&&r.date>td)f.push('Future date');
     if(!(num(k==='issue'?r.issued:r.qty,0)>0))f.push('Quantity is zero / empty');
     if(k==='issue'){
-      const iss=num(r.issued,0),rt=num(r.returned,0),has=!(r.actualUsed==null||r.actualUsed==='');
+      const iss=num(r.issued,0),rt=num(r.returned,0);
       const ms=[];for(let ci=0;ci<req.length;ci++){const v=r[req[ci].k];if(v===null||v===undefined||String(v).trim()==='')ms.push(req[ci].l);}if(ms.length)f.push('Empty: '+ms.join(', '));
       if(rt>iss+1e-9)f.push('Returned more than issued');
-      if(!has)f.push('Actual Used not entered');
-      else{const un=iss-rt-num(r.actualUsed,0);if(un<-1e-9)f.push('Used more than issued');else if(un>1e-9)f.push('Unaccounted '+nf(un));}
       const t=String(r.token==null?'':r.token).trim();if(t){if(tok.has(t))f.push('Token # also on '+tok.get(t));else tok.set(t,m.no);}
     }
     const s=(k+'|'+m.day+'|'+m.key+m.uom+'|'+(k==='issue'?q_(r.issued)+'~'+q_(r.returned)+'~'+q_(r.actualUsed)+'~'+q_(r.person)+'~'+q_(r.po)+'~'+q_(r.reason):q_(r.qty)+'~'+(r.remarks||''))).toUpperCase();
@@ -4874,7 +4881,7 @@ VIEWS.inventory=function(root){
   const reportCols=[
     {k:'fabric',l:'Fabric',w:150},{k:'color',l:'Colour',w:100},{k:'gsm',l:'GSM',w:62},{k:'width',l:'Width (in)',w:72},
     {k:'opening',l:'Opening',w:85},{k:'received',l:'Received',w:85},{k:'issued',l:'Issued',w:85},{k:'returnedFromIssue',l:'Return from Transfer',w:110},
-    {k:'actualUsed',l:'Actual Used',w:95},{k:'returnedToWH',l:'Returned to WH',w:110},{k:'shortfall',l:'Shortfall',w:85}
+    {k:'actualUsed',l:'Actual Used',w:95},{k:'returnedToWH',l:'Returned to WH',w:110}
   ];
   const drawReport=host=>{
     const all=invAggregate();let shown=all;const rp={page:0,size:200};
@@ -4884,7 +4891,7 @@ VIEWS.inventory=function(root){
         '<span class="row" style="gap:10px;flex-wrap:wrap"><input type="search" id="invQ" placeholder="Search fabric or colour…" style="max-width:240px"/>'+
         '<label class="row" style="gap:6px;font-size:12.5px;font-weight:700">Movements in <select id="invRU" style="width:auto"><option value="kg">KG</option><option value="m">Meter</option></select></label></span>'+
         '<span class="row" style="gap:8px"><button class="btn sm ghost invInfoTog" type="button" title="Hide or show the note and row count">▾ Hide info</button><button class="btn ghost" id="invRepCsv">⬇ Export CSV</button></span></div>'+
-      '<p class="sub invInfoP" style="margin:0 0 10px">Current Stock = Opening + Received − Issued + Returned from Transfer − Returned to Warehouse, always shown in <b>both KG and Meter</b>. Entries can be typed in either unit; the system converts automatically with GSM × width (<b>Fusing 50″, every other fabric 64″</b>): kg per metre = GSM × width × 0.0254 ÷ 1000. Use <b>Movements in</b> to see the other columns in KG or Meter. Shortfall = Issued − Returned from Transfer − Actual Used (only where Actual Used is filled in). <b>Click any row to open every entry behind it in the Stock Ledger.</b></p>'+
+      '<p class="sub invInfoP" style="margin:0 0 10px">Current Stock = Opening + Received − Issued + Returned from Transfer − Returned to Warehouse, always shown in <b>both KG and Meter</b>. Entries can be typed in either unit; the system converts automatically with GSM × width (<b>Fusing 50″, every other fabric 64″</b>): kg per metre = GSM × width × 0.0254 ÷ 1000. Use <b>Movements in</b> to see the other columns in KG or Meter. Actual Used = Issued − Returned from Transfer (automatic). <b>Click any row to open every entry behind it in the Stock Ledger.</b></p>'+
       '<div class="invPager"></div><div id="invRepTbl"></div>';
     $('#invRU',host).value=RU();
     const kpiBox=$('#invKpis',host);
@@ -4895,17 +4902,16 @@ VIEWS.inventory=function(root){
       const pgHtml=invPagerHTML(rp,shown.length,all.length),part=shown.slice(rp.page*rp.size,(rp.page+1)*rp.size);$('.invPager',host).innerHTML=pgHtml;
       const sum=f=>all.reduce((a,r)=>{const v=f(r);return a+(v==null?0:v);},0);
       const neg=all.filter(r=>(r.kg.current!=null?r.kg.current:r.m.current)<-1e-9).length,noG=all.filter(r=>!r.kgOK||!r.mOK).length;
-      const stK=sum(r=>r.kg.current),stM=sum(r=>r.m.current),shortTot=sum(r=>Math.max(0,r[U].shortfall||0));
+      const stK=sum(r=>r.kg.current),stM=sum(r=>r.m.current);
       kpiBox.innerHTML=
         '<div class="invKpi accent"><span>Fabrics Tracked</span><b>'+nf(all.length,0)+'</b></div>'+
         '<div class="invKpi'+(stK<0?' bad':'')+'"><span>Total Stock</span><b>'+nf(stK)+'</b><i>kg</i></div>'+
         '<div class="invKpi'+(stM<0?' bad':'')+'"><span>Total Stock</span><b>'+nf(stM)+'</b><i>m</i></div>'+
-        '<div class="invKpi'+(shortTot>0?' warn':' ok')+'"><span>Total Shortfall</span><b>'+nf(shortTot)+'</b><i>'+U+'</i></div>'+
         '<div class="invKpi'+(neg?' bad':' ok')+'"><span>Negative Stock</span><b>'+nf(neg,0)+'</b><i>item'+(neg===1?'':'s')+'</i></div>'+
         '<div class="invKpi'+(noG?' bad':' ok')+'" title="Items with no GSM cannot be converted between kg and metres. Add the GSM in the entry or the Fabric Master."><span>GSM Missing</span><b>'+nf(noG,0)+'</b><i>item'+(noG===1?'':'s')+'</i></div>';
       $('#invRepTbl',host).innerHTML=shown.length?('<div class="tbl-scroll"><table class="tbl"><thead><tr>'+reportCols.map((c,i)=>'<th style="min-width:'+c.w+'px'+(i<2?'':';text-align:right')+'">'+esc(c.l+(i>=4?' ('+U.toUpperCase()+')':''))+'</th>').join('')+'<th style="min-width:105px;text-align:right">Stock (KG)</th><th style="min-width:105px;text-align:right">Stock (M)</th></tr></thead><tbody>'+
         part.map(r=>'<tr data-ik="'+esc(r.key)+'" title="Open every entry of this item" style="cursor:pointer"><td>'+((!r.kgOK||!r.mOK)?'<span title="GSM missing — kg ↔ meter cannot be calculated" style="color:var(--warn)">⚠ </span>':'')+esc(r.fabric)+'</td><td>'+esc(r.color)+'</td><td class="ro num">'+esc(r.gsm||'—')+'</td><td class="ro num">'+r.width+'</td>'+
-          ['opening','received','issued','returnedFromIssue','actualUsed','returnedToWH'].map(k=>T(r[U][k])).join('')+T(r[U].shortfall,'sf')+T(r.kg.current,'st')+T(r.m.current,'st')+'</tr>').join('')+'</tbody></table></div>'):
+          ['opening','received','issued','returnedFromIssue','actualUsed','returnedToWH'].map(k=>T(r[U][k])).join('')+T(r.kg.current,'st')+T(r.m.current,'st')+'</tr>').join('')+'</tbody></table></div>'):
         '<div class="empty-note">'+(all.length?'No match for this search.':'No inventory entries yet — add Opening Stock, Receiving or Issue records first.')+'</div>';
     };
     invPagerBind($('.invPager',host),rp,paint);
@@ -4929,7 +4935,7 @@ VIEWS.inventory=function(root){
       '<div class="ow-bar"><label>From<input type="date" id="owFrom" value="'+esc(ow.from)+'"></label><label>To<input type="date" id="owTo" value="'+esc(ow.to)+'"></label>'+
       '<label>Unit<select id="owU"><option value="kg">kg</option><option value="m">metre</option></select></label>'+
       '<div class="ow-quick"><button class="btn sm ghost" data-r="7">Last 7 days</button><button class="btn sm ghost" data-r="30">Last 30 days</button><button class="btn sm ghost" data-r="m">This month</button><button class="btn sm ghost" data-r="all">All time</button></div>'+
-      '<button class="btn" id="owXlsx" style="margin-left:auto" title="One Excel file with every detail: summary, reasons, received, issued, sublimation, shortfall, test print…">⬇ Excel (all details)</button><button class="btn ghost" id="owCsv">Export CSV</button></div>'+
+      '<button class="btn" id="owXlsx" style="margin-left:auto" title="One Excel file with every detail: summary, reasons, received, issued, sublimation, test print…">⬇ Excel (all details)</button><button class="btn ghost" id="owCsv">Export CSV</button></div>'+
       '<p class="sub" id="owNote" style="margin:4px 0 12px"></p><div id="owBody"></div>';
     $('#owBody',host).onclick=e=>{const t=e.target.closest('[data-dt]');if(t)detailFn(t.dataset.dt);};
     $('#owXlsx',host).onclick=()=>allXlsx();
@@ -4972,17 +4978,17 @@ VIEWS.inventory=function(root){
       const reasons=Array.from(rs.entries()).map(([k,v])=>Object.assign({k},v)).sort((a,b)=>b.iss-a.iss);
       const tks=Array.from(tr.keys()).sort(),tmx=Math.max.apply(null,tks.map(k=>Math.max(tr.get(k).rec,tr.get(k).iss)).concat([1e-9]));
       const trend=tks.length?'<div class="ow-tr">'+tks.map(k=>{const t=tr.get(k);return '<div class="ow-tc" data-dt="p:'+esc(k)+'"><div class="ow-tb"><div title="Received '+q(t.rec)+'" style="height:'+(t.rec/tmx*100)+'%;background:#2e86de"></div><div title="Issued '+q(t.iss)+'" style="height:'+(t.iss/tmx*100)+'%;background:#f0a500"></div></div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#2e86de"></i>Received</span><span><i style="background:#f0a500"></i>Issued</span></div>':'<div class="empty-note">No receiving / issue entries in this range.</div>';
-      const tc=(m,gn)=>{const ks=Array.from(m.keys()).sort(),mx=Math.max.apply(null,ks.map(k=>Math.max(m.get(k).iss,m.get(k).used,m.get(k).short)).concat([1e-9]));
-        return ks.length?'<div class="ow-tr">'+ks.map(k=>{const t=m.get(k);return '<div class="ow-tc" data-dt="gp:'+gn+':'+esc(k)+'"><div class="ow-tb">'+[['Issued',t.iss,'#8e44ad'],['Actual used',t.used,'#27ae60'],['Shortfall',t.short,'#e67e22']].map(a=>'<div title="'+a[0]+' '+q(a[1])+'" style="height:'+(a[1]/mx*100)+'%;background:'+a[2]+'"></div>').join('')+'</div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#8e44ad"></i>Issued</span><span><i style="background:#27ae60"></i>Actual used</span><span><i style="background:#e67e22"></i>Shortfall</span></div>':'<div class="empty-note">No issue entries in this range.</div>';};
-      const gh=(g,t,gn)=>'<div class="card"><h2 class="ow-link" data-dt="g:'+gn+'" title="Click for all entries">'+t+' ›</h2><p class="sub" style="margin:0 0 8px">'+nf(g.n,0)+' entries · Issued <b>'+q(g.iss)+'</b> · Used <b>'+q(g.used)+'</b> · Shortfall <b>'+q(g.short)+'</b> '+U+'</p>';
+      const tc=(m,gn)=>{const ks=Array.from(m.keys()).sort(),mx=Math.max.apply(null,ks.map(k=>Math.max(m.get(k).iss,m.get(k).used)).concat([1e-9]));
+        return ks.length?'<div class="ow-tr">'+ks.map(k=>{const t=m.get(k);return '<div class="ow-tc" data-dt="gp:'+gn+':'+esc(k)+'"><div class="ow-tb">'+[['Issued',t.iss,'#8e44ad'],['Actual used',t.used,'#27ae60']].map(a=>'<div title="'+a[0]+' '+q(a[1])+'" style="height:'+(a[1]/mx*100)+'%;background:'+a[2]+'"></div>').join('')+'</div><small>'+(k.length>7?k.slice(5):k)+'</small></div>';}).join('')+'</div><div class="ow-lg"><span><i style="background:#8e44ad"></i>Issued</span><span><i style="background:#27ae60"></i>Actual used</span></div>':'<div class="empty-note">No issue entries in this range.</div>';};
+      const gh=(g,t,gn)=>'<div class="card"><h2 class="ow-link" data-dt="g:'+gn+'" title="Click for all entries">'+t+' ›</h2><p class="sub" style="margin:0 0 8px">'+nf(g.n,0)+' entries · Issued <b>'+q(g.iss)+'</b> · Used <b>'+q(g.used)+'</b> '+U+'</p>';
       const fabTop=(g,gn)=>Array.from(g.fab.entries()).filter(e=>e[0].slice(0,2)!=='R:').sort((a,b)=>b[1]-a[1]).slice(0,10).map(e=>({l:e[0],v:e[1],dt:'gf:'+gn+':'+e[0]}));
       const othRsn=Array.from(GR.oth.fab.entries()).filter(e=>e[0].slice(0,2)==='R:').sort((a,b)=>b[1]-a[1]).map(e=>({l:e[0].slice(2),v:e[1],dt:'gr:'+e[0].slice(2)}));
       const tot={n:GR.sub.n+GR.oth.n,iss:GR.sub.iss+GR.oth.iss,ret:GR.sub.ret+GR.oth.ret,used:GR.sub.used+GR.oth.used,short:GR.sub.short+GR.oth.short};
       const pc=(v,t)=>t>0?nf(round(v/t*100,1),1)+'%':'—';
-      const ur=(l,g,cls,ind,dt)=>'<tr class="'+cls+'"'+(dt?' data-dt="'+esc(dt)+'"':'')+'><td'+(ind?' style="padding-left:28px"':'')+'>'+l+'</td>'+[nf(g.n,0),q(g.iss),q(g.ret),q(g.iss-g.ret),q(g.used),q(g.short),pc(g.iss-g.ret,tot.iss-tot.ret)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>';
+      const ur=(l,g,cls,ind,dt)=>'<tr class="'+cls+'"'+(dt?' data-dt="'+esc(dt)+'"':'')+'><td'+(ind?' style="padding-left:28px"':'')+'>'+l+'</td>'+[nf(g.n,0),q(g.iss),q(g.ret),q(g.iss-g.ret),q(g.used),pc(g.iss-g.ret,tot.iss-tot.ret)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>';
       const oR=reasons.filter(r=>r.k!=='SUBLIMATION');
-      const utilCard='<div class="card" style="margin-top:14px"><h2>Fabric utilization summary</h2><p class="sub" style="margin:0 0 8px">'+esc(ow.from||'start')+' → '+esc(ow.to||'today')+' · '+U+'. <b>Utilized</b> = Issued − Returned unused (fabric that actually left the store). Actual used and Shortfall count only entries where Actual Used is filled.</p>'+
-        '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Group / Reason</th>'+['Entries','Issued','Returned','Utilized','Actual used','Shortfall','Share'].map(h=>'<th style="text-align:right">'+h+'</th>').join('')+'</tr></thead><tbody>'+
+      const utilCard='<div class="card" style="margin-top:14px"><h2>Fabric utilization summary</h2><p class="sub" style="margin:0 0 8px">'+esc(ow.from||'start')+' → '+esc(ow.to||'today')+' · '+U+'. <b>Utilized</b> = Issued − Returned unused (fabric that actually left the store). Actual used is automatic = Issued − Returned unused.</p>'+
+        '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Group / Reason</th>'+['Entries','Issued','Returned','Utilized','Actual used','Share'].map(h=>'<th style="text-align:right">'+h+'</th>').join('')+'</tr></thead><tbody>'+
         ur('Sublimation',GR.sub,'ow-grow','','g:sub')+
         ur('All other reasons',GR.oth,'ow-grow','','g:oth')+oR.map(r=>ur(esc(r.k),r,'',1,'r:'+r.k)).join('')+
         ur('Total',tot,'ow-gtot','','iss')+'</tbody></table></div></div>';
@@ -5000,9 +5006,9 @@ VIEWS.inventory=function(root){
           o.tp=o.rsn==='TEST PRINT'||String(r.person||'').trim().toUpperCase()==='TEST PRINT';}
         else{o.qty=num(r.qty,0);o.eff=kind==='return'?-o.qty:o.qty;}
         ENT.push(o);}));};
-      const EH=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Qty (Opening / Received / Returned to WH)','Issued','Returned unused','Actual used','Shortfall','Stock effect','Token #','Reason','Requested person','Remarks','Entered by','Entered as (if converted)'];
+      const EH=['Entry #','Type','Date','Fabric','Colour','GSM','UOM','Qty (Opening / Received / Returned to WH)','Issued','Returned unused','Actual used','Stock effect','Token #','Reason','Requested person','Remarks','Entered by','Entered as (if converted)'];
       const ER=o=>{const r=o.r;return [r.no||'',INV_KN[o.kind],o.kind==='opening'?'':(r.date||''),o.fabric,o.color,o.gsm===''?'':(isNaN(+o.gsm)?o.gsm:+o.gsm),U,
-        o.kind==='issue'?'':o.qty,o.kind==='issue'?o.is:'',o.kind==='issue'?o.rt:'',o.kind==='issue'?o.au:'',o.kind==='issue'?o.sh:'',round(o.eff,4),r.token||'',r.reason||'',r.person||'',r.remarks||'',r.by||'',r._ent||''].map(x=>typeof x==='number'?round(x,4):x);};
+        o.kind==='issue'?'':o.qty,o.kind==='issue'?o.is:'',o.kind==='issue'?o.rt:'',o.kind==='issue'?o.au:'',round(o.eff,4),r.token||'',r.reason||'',r.person||'',r.remarks||'',r.by||'',r._ent||''].map(x=>typeof x==='number'?round(x,4):x);};
       const sortE=a=>a.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')||String(x.r.no||'').localeCompare(String(y.r.no||'')));
       const rangeTxt=(ow.from||'start')+' → '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg');
       const sec=(name,arr,note)=>({name,heads:EH,rows:sortE(arr).map(ER),note});
@@ -5040,28 +5046,26 @@ VIEWS.inventory=function(root){
         if(!ENT)buildENT();
         const iss=ENT.filter(o=>o.kind==='issue'&&o.inR);
         xlsxSave('Inventory_Summary_'+(ow.from||'start')+'_to_'+(ow.to||'end')+'.xlsx',[
-          {name:'Summary by fabric',heads:['Fabric','Colour','GSM','Opening','Received (range)','Issued (range)','Returned from transfer (range)','Actual used (range)','Shortfall (range)','Returned to WH (range)','Current stock (to date)'],rows:list.slice().sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.open,o.rec,o.iss,o.ret,o.used,o.short,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x))},
-          {name:'By reason',heads:['Reason','Entries','Issued','Returned','Actual used','Shortfall'],rows:reasons.map(r=>[r.k,r.n,r.iss,r.ret,r.used,r.short].map(x=>typeof x==='number'?round(x,4):x))},
+          {name:'Summary by fabric',heads:['Fabric','Colour','GSM','Opening','Received (range)','Issued (range)','Returned from transfer (range)','Actual used (range)','Returned to WH (range)','Current stock (to date)'],rows:list.slice().sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.open,o.rec,o.iss,o.ret,o.used,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x))},
+          {name:'By reason',heads:['Reason','Entries','Issued','Returned','Actual used'],rows:reasons.map(r=>[r.k,r.n,r.iss,r.ret,r.used].map(x=>typeof x==='number'?round(x,4):x))},
           {name:'Opening',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='opening')).map(ER)},
           {name:'Received',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='receiving'&&o.inR)).map(ER)},
           {name:'Issued',heads:EH,rows:sortE(iss).map(ER)},
           {name:'Sublimation',heads:EH,rows:sortE(iss.filter(o=>o.grp==='sub')).map(ER)},
           {name:'Other reasons',heads:EH,rows:sortE(iss.filter(o=>o.grp==='oth')).map(ER)},
-          {name:'Shortfall',heads:EH,rows:sortE(iss.filter(o=>o.sh>0)).map(ER)},
           {name:'Test print',heads:EH,rows:sortE(iss.filter(o=>o.tp)).map(ER)},
           {name:'Returned to WH',heads:EH,rows:sortE(ENT.filter(o=>o.kind==='return'&&o.inR)).map(ER)}]);
       };
       $('#owBody',host).innerHTML=
         '<div class="ow-kpis">'+K('Current stock',q(S('stock')),S('stock')<0?'#c0392b':'','','stock')+K('Received',q(S('rec')),'','','rec')+K('Issued',q(S('iss')),'','','iss')+K('Returned from transfer',q(S('ret')),'','','ret')+K('Actual used',q(S('used')),'','','used')+
-          K('Shortfall',q(S('short')),S('short')>0?'#b9770e':'','','short')+K('Test print',q(tpIss),'',U+' · '+tpN+' entries','tp')+K('Negative stock',nf(negN,0),negN?'#c0392b':'','items','neg')+'</div>'+
+          K('Test print',q(tpIss),'',U+' · '+tpN+' entries','tp')+K('Negative stock',nf(negN,0),negN?'#c0392b':'','items','neg')+'</div>'+
         '<div class="ow-grid"><div class="card"><h2>Received vs Issued'+(tks.length&&tks[0].length>7?' (daily)':' (monthly)')+'</h2>'+trend+'</div>'+
           '<div class="card"><h2>Issued by reason</h2>'+hb(reasons.map(r=>({l:r.k,v:r.iss,dt:'r:'+r.k})),'#8e44ad')+'</div>'+
-          '<div class="card"><h2>Top shortfall (unaccounted)</h2>'+hb(list.filter(o=>o.short>0).sort((a,b)=>b.short-a.short).slice(0,10).map(o=>({l:o.label,v:o.short,dt:'fs:'+o.k})),'#e67e22')+'</div>'+
           '<div class="card"><h2>Current stock by fabric</h2>'+hb(list.filter(o=>Math.abs(o.stock)>1e-9).sort((a,b)=>b.stock-a.stock).slice(0,10).map(o=>({l:o.label,v:o.stock,dt:'f:'+o.k})),'#27ae60')+'</div></div>'+
         grpCards+
-        '<div class="card" style="margin-top:14px"><h2>Reason summary</h2>'+(reasons.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Reason</th><th style="text-align:right">Entries</th><th style="text-align:right">Issued</th><th style="text-align:right">Returned</th><th style="text-align:right">Actual used</th><th style="text-align:right">Shortfall</th></tr></thead><tbody>'+
-          reasons.map(r=>'<tr data-dt="'+esc('r:'+r.k)+'"'+(r.k==='TEST PRINT'?' style="font-weight:700"':'')+'><td>'+esc(r.k)+'</td>'+[nf(r.n,0),q(r.iss),q(r.ret),q(r.used),q(r.short)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No issue entries in this range.</div>')+'</div>';
-      rowsCsv=[['Fabric','Colour','GSM','Received','Issued','Returned from transfer','Actual used','Shortfall','Returned to WH','Stock as of To']].concat(list.sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.rec,o.iss,o.ret,o.used,o.short,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x)));
+        '<div class="card" style="margin-top:14px"><h2>Reason summary</h2>'+(reasons.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Reason</th><th style="text-align:right">Entries</th><th style="text-align:right">Issued</th><th style="text-align:right">Returned</th><th style="text-align:right">Actual used</th></tr></thead><tbody>'+
+          reasons.map(r=>'<tr data-dt="'+esc('r:'+r.k)+'"'+(r.k==='TEST PRINT'?' style="font-weight:700"':'')+'><td>'+esc(r.k)+'</td>'+[nf(r.n,0),q(r.iss),q(r.ret),q(r.used)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No issue entries in this range.</div>')+'</div>';
+      rowsCsv=[['Fabric','Colour','GSM','Received','Issued','Returned from transfer','Actual used','Returned to WH','Stock as of To']].concat(list.sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.rec,o.iss,o.ret,o.used,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x)));
     };
     const setR=(f,t)=>{ow.from=f;ow.to=t;$('#owFrom',host).value=f;$('#owTo',host).value=t;paint();};
     $('#owFrom',host).onchange=e=>{ow.from=e.target.value;paint();};
@@ -5074,9 +5078,9 @@ VIEWS.inventory=function(root){
   };
   const F=()=>({k:'fabric',l:'Fabric Name',t:'text',w:170,list:'invFabList'});
   const C=()=>({k:'color',l:'Colour',t:'text',w:110,list:'invColList',def:'White'});
-  const G=()=>({k:'gsm',l:'GSM',t:'number',w:70});
+  const G=()=>({k:'gsm',l:'GSM',t:'ro',w:70});
   const U=()=>({k:'uom',l:'UOM',t:'select',w:70,opts:[{v:'kg',l:'KG'},{v:'m',l:'M'}],def:'kg'});
-  const ledger=(kind,cols0,addLabel,emptyNote,compute0)=>{const cols=[{k:'no',l:'Entry #',t:'ro',w:92},{k:'by',l:'Entered by',t:'ro',w:110}].concat(cols0),compute=r=>Object.assign({},compute0?compute0(r)||{}:{});INV_COLS[kind]=cols;return host=>{
+  const ledger=(kind,cols0,addLabel,emptyNote,compute0)=>{const cols=[{k:'no',l:'Entry #',t:'ro',w:92},{k:'by',l:'Entered by',t:'ro',w:110}].concat(cols0),hasGsmCol=cols.some(c=>c.k==='gsm'),compute=r=>Object.assign({},compute0?compute0(r)||{}:{},hasGsmCol?{gsm:invGsmDisplay(r)}:{});INV_COLS[kind]=cols;return host=>{
     host.innerHTML='<datalist id="invFabList">'+GC_FABRICS.map(f=>'<option value="'+esc(f[0])+'" label="'+esc(f[1]+' GSM')+'">').join('')+'</datalist>'+
       '<datalist id="invColList">'+invColors().map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+
       '<datalist id="invReasonList">'+invListOpts(INV_REASONS,'reason')+'</datalist><datalist id="invPerList">'+invListOpts(INV_PERSONS,'person')+'</datalist>'+
@@ -5108,6 +5112,9 @@ VIEWS.inventory=function(root){
     };
     quick.innerHTML='<div class="invGrid">'+fcols.map(fld).join('')+'<button class="btn primary" id="invQSave" style="white-space:nowrap;min-height:36px">Save entry (Ctrl+S)</button></div>'+
       '<p class="sub invHint">Type → <b>Tab</b> → next field. <b>Ctrl+S</b> (or Enter) saves the entry and opens a fresh one. Colour / Person / Reason: click to pick from the list or type your own.</p>';
+    if(kind==='issue'){const ah=document.createElement('p');ah.className='sub invHint';ah.innerHTML='Actual Used (automatic) = Issued − Returned Unused = <b id="invAuV">—</b>';quick.appendChild(ah);
+      const upd=()=>{const i=q('issued'),rr=q('returned'),u=q('uom'),v=(i&&i.value!=='')?Math.max(0,num(i.value,0)-num(rr&&rr.value,0)):null;const el=$('#invAuV',quick);if(el)el.textContent=v===null?'—':nf(v)+' '+(u&&u.value==='m'?'m':'kg');};
+      ['input','change','focusin'].forEach(ev=>quick.addEventListener(ev,upd));}
     const pg=(window._invKeep&&window._invFS&&window._invFS[kind])||{page:0,size:100,q:'',from:'',to:'',f:{},hide:{},sortK:'',sortDir:'asc'},hasDate=cols.some(c=>c.k==='date'),rowText=r=>fcols.map(c=>r[c.k]==null?'':r[c.k]).join(' ').toUpperCase();
     if(!pg.hide)pg.hide={};if(pg.sortDir===undefined)pg.sortDir='asc';if(pg.sortK===undefined)pg.sortK='';
     const visCols=()=>cols.filter(c=>!pg.hide[c.k]);
@@ -5133,7 +5140,7 @@ VIEWS.inventory=function(root){
       const dAll=$('#invDelAll',host);if(dAll){dAll.textContent='🗑 Delete all ('+nf(all.length,0)+')';dAll.disabled=!all.length;}
       renderRows(rowsHost,vc,list.slice(pg.page*pg.size,(pg.page+1)*pg.size),{compute,
         emptyText:(qq||fk.length||pg.from||pg.to)?'No row matches these filters.':'No entries yet — fill the form above and press Ctrl+S.',
-        onChange:(r,i,k)=>{auto(r,i,k);const ms=invMissing(kind,r,cols);if(ms.length){toast('Not saved — fill: '+ms.join(', '),'err');return;}sync.onChange(r);},
+        onChange:(r,i,k)=>{auto(r,i,k);const ms=invMissing(kind,r,cols);if(ms.length){toast('Not saved — fill: '+ms.join(', '),'err');return;}sync.onChange(r);if(k==='person')invRefreshPerList();},
         delRow:r=>{if(!canInvDelRow()){toast('Deleting an entry is not allowed for your login — ask the Admin','err');return;}if(invWait())return;if(!confirm('Delete this row?'))return;const ix=all.indexOf(r);if(ix>=0)all.splice(ix,1);sync.removed([r]);draw();}});
       const th=rowsHost.querySelector('thead');
       if(th){const tr=document.createElement('tr');tr.className='invFiltRow';
@@ -5201,18 +5208,13 @@ VIEWS.inventory=function(root){
       if(qty===''){toast('Enter '+prim.l,'err');q(prim.k).focus();return;}
       const r={id:invNextId(),kind,by:invUser()};   /* the logged-in user is stamped automatically */
       fcols.forEach(c=>{const x=v(c.k);r[c.k]=c.t==='number'?(x===''?null:Number(x)):x;});
+      {const fmatch=invFabFind(r.fabric);r.gsm=fmatch?fmatch[1]:null;}   /* GSM is read-only: always the Fabric Master value for this fabric */
       {const ms=invMissing(kind,r,cols);if(ms.length){const c0=fcols.find(c=>c.l===ms[0]);toast('Not saved — fill: '+ms.join(', '),'err');const el=c0&&q(c0.k);if(el)el.focus();return;}}
-      const g=q('gsm');if(g&&g.dataset.auto==='1')r._gsmAuto=true;
       state.inv[kind].unshift(r);   /* newest entry appears first, right under the form */
       if(r.date)stickyDate=r.date;
-      sync.added([r]);toTop();reset();toast('Saved','ok');
+      sync.added([r]);if(kind==='issue')invRefreshPerList();toTop();reset();toast('Saved','ok');
     };
     window._invSave=commit;
-    quick.addEventListener('input',e=>{
-      const el=e.target,k=el.dataset&&el.dataset.q;if(!k)return;
-      if(k==='gsm'){el.dataset.auto='';return;}
-      if(k==='fabric'){const f=invFabFind(el.value),g=q('gsm');if(f&&g&&(g.value===''||g.dataset.auto==='1')){g.value=f[1];g.dataset.auto='1';}}
-    });
     quick.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.target.list){e.preventDefault();commit();}});
     $('#invQSave',quick).onclick=commit;
     /* Delete all: empties this whole tab at once (not just the searched rows) */
@@ -5254,11 +5256,10 @@ VIEWS.inventory=function(root){
     issue:ledger('issue',[
       {k:'date',l:'Date',t:'date',w:120,def:today},{k:'token',l:'Token #',t:'text',w:80,def:invNextToken},F(),C(),G(),U(),
       {k:'person',l:'Requested Person',t:'text',w:130,list:'invPerList',def:'DANISH'},{k:'issued',l:'Issued',t:'number',w:100},{k:'eqI',l:'Issued (other unit)',t:'ro',w:125},
-      {k:'returned',l:'Returned Unused',t:'number',w:110},{k:'actualUsed',l:'Actual Used',t:'number',w:95},
-      {k:'unacc',l:'Unaccounted',t:'ro',w:95},
+      {k:'returned',l:'Returned Unused',t:'number',w:110},{k:'actualUsed',l:'Actual Used (auto)',t:'ro',w:110},
       {k:'po',l:'PO / WEB',t:'text',w:100},{k:'reason',l:'Reason',t:'text',w:140,list:'invReasonList',def:'SUBLIMATION'},{k:'remarks',l:'Remarks',t:'text',w:160}
-    ],'+ Add issue entry','Fabric sent out for sublimation / cutting; log what actually got used and what came back unused. Unaccounted = Issued − Returned − Actual Used (shown once Actual Used is entered).',
-    r=>({eqI:invEqTxt(r,r.issued),unacc:(r.actualUsed===null||r.actualUsed===undefined||r.actualUsed==='')?'':num(r.issued,0)-num(r.returned,0)-num(r.actualUsed,0)})),
+    ],'+ Add issue entry','Fabric sent out for sublimation / cutting; type what was Issued and what came back unused. Actual Used is automatic = Issued − Returned Unused.',
+    r=>({eqI:invEqTxt(r,r.issued),actualUsed:Math.max(0,num(r.issued,0)-num(r.returned,0))})),
     return:ledger('return',[
       {k:'date',l:'Date',t:'date',w:120,def:today},F(),C(),G(),U(),
       {k:'qty',l:'Returned to WH',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
