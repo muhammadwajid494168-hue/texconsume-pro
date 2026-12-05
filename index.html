@@ -6122,7 +6122,7 @@ VIEWS.inventory=function(root){
         delRow:r=>{if(!canInvDelRow()){toast('Deleting an entry is not allowed for your login — ask the Admin','err');return;}if(invWait())return;if(!confirm('Delete this row?'))return;const ix=all.indexOf(r);if(ix>=0)all.splice(ix,1);sync.removed([r]);draw();}});
       const th=rowsHost.querySelector('thead');
       if(th){const tr=document.createElement('tr');tr.className='invFiltRow';
-        tr.innerHTML=vc.map(c=>'<th style="padding:3px 4px;text-transform:none;font-weight:400">'+(c.t==='ro'||c.k==='date'?'':(c.k==='uom'?'<select data-f="uom"><option value="">All</option><option value="kg">KG</option><option value="m">M</option></select>':'<input data-f="'+c.k+'" placeholder="Filter…" autocomplete="off" style="width:100%;min-width:'+Math.min(c.w||90,100)+'px"/>'))+'</th>').join('')+'<th></th>';
+        tr.innerHTML=vc.map(c=>'<th style="padding:3px 4px;text-transform:none;font-weight:400">'+(c.t==='ro'||c.k==='date'?'':(c.k==='uom'?'<select data-f="uom"><option value="">All</option><option value="kg">KG</option><option value="m">M</option></select>':(c.t==='select'?'<select data-f="'+c.k+'"><option value="">All</option>'+optsHTML(typeof c.opts==='function'?c.opts():c.opts)+'</select>':'<input data-f="'+c.k+'" placeholder="Filter…" autocomplete="off" style="width:100%;min-width:'+Math.min(c.w||90,100)+'px"/>')))+'</th>').join('')+'<th></th>';
         th.appendChild(tr);
         {const hh=th.firstElementChild.getBoundingClientRect().height;tr.querySelectorAll('th').forEach(x=>{x.style.top=hh+'px';});}
         tr.querySelectorAll('[data-f]').forEach(e=>{e.value=pg.f[e.dataset.f]||'';});
@@ -6231,7 +6231,7 @@ VIEWS.inventory=function(root){
     ],'+ Add fabric','One row per fabric + colour + GSM combination — this is the stock you are starting from. The Date is set when the row is added and refreshes to today whenever the row is edited; only the Admin can change it by hand.',EQ),
     receiving:ledger('receiving',[
       {k:'date',l:'Date',t:'date',w:120,def:today},F(),C(),G(),U(),
-      {k:'qty',l:'Received',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'text',w:160}
+      {k:'qty',l:'Received',t:'number',w:105},{k:'eq',l:'Auto (other unit)',t:'ro',w:130},{k:'remarks',l:'Remarks',t:'select',w:160,opts:[{v:'',l:'— Select —'},{v:'SHORTFALL',l:'Shortfall'},{v:'ORDER',l:'Order'}]}
     ],'+ Add receiving entry','Fabric received into this stock from the main warehouse.',EQ),
     issue:ledger('issue',[
       {k:'date',l:'Date',t:'date',w:120,def:today},{k:'token',l:'Token #',t:'text',w:80,def:invNextToken},F(),C(),G(),U(),
