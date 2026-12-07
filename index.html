@@ -901,8 +901,16 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .pr-gc{position:absolute;left:0;right:0;bottom:4%;text-align:center}.pr-gc b{font-size:clamp(34px,6vw,76px);color:#fff;font-variant-numeric:tabular-nums;line-height:1}.pr-gc small{display:block;color:#8ea0d8;font-size:clamp(12px,1.8vw,20px);margin-top:4px}
 @keyframes prG{from{transform:scaleX(0);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.pr-split div{animation:none}.pr-gauge .gf{animation:none;stroke-dasharray:var(--d) 100}}
+#ownerRoot.ow-fz *,#ownerRoot.ow-fz *::before,#ownerRoot.ow-fz *::after{animation-play-state:paused!important}
+.ow-pause{display:none;position:absolute;left:50%;bottom:46px;transform:translateX(-50%);padding:7px 18px;border-radius:99px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.25);font-size:14px;letter-spacing:.3px;z-index:5}#ownerRoot.ow-pz .ow-pause{display:block}
+.pr-tubes{display:flex;gap:clamp(8px,1.6vw,22px);justify-content:center;align-items:flex-end;flex-wrap:wrap;margin-top:14px}.pr-tube{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:52px}.pr-tube i{position:relative;display:block;width:clamp(34px,4.4vw,52px);height:clamp(110px,24vh,190px);border-radius:12px 12px 18px 18px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);overflow:hidden}
+.pr-tube u{position:absolute;left:0;right:0;bottom:0;height:var(--h);background:linear-gradient(180deg,var(--c),rgba(0,0,0,.25));animation:prFill 1.5s var(--dl) cubic-bezier(.2,.8,.2,1) backwards}.pr-tube u::before{content:"";position:absolute;top:-7px;left:-30%;width:160%;height:14px;border-radius:50%;background:var(--c);animation:prWave 2.2s ease-in-out infinite alternate}
+.pr-tube b{font-size:clamp(13px,1.5vw,18px)}.pr-tube small{font-size:clamp(10px,1.1vw,13px);color:#b9c2e8;text-align:center;line-height:1.2}@keyframes prFill{from{height:0}}@keyframes prWave{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+.pr-rings{display:flex;gap:clamp(14px,3vw,48px);justify-content:center;flex-wrap:wrap;margin-top:12px}.pr-rg{position:relative;width:clamp(110px,min(20vw,29vh),230px);text-align:center}.pr-rg svg{width:100%;display:block;transform:rotate(-90deg)}.pr-rg .rb{fill:none;stroke:rgba(255,255,255,.1);stroke-width:12}
+.pr-rg .rf{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:var(--d) 100;animation:prRing 1.8s .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes prRing{from{stroke-dasharray:0 100}}.pr-rg .rc{position:absolute;left:0;right:0;top:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pr-rg .rc em{font-style:normal;font-size:clamp(26px,4vw,48px);animation:prSp 7s linear infinite}.pr-rg .rc b{font-size:clamp(18px,2.6vw,34px)}.pr-rg>span{display:block;margin-top:6px;font-size:clamp(13px,1.6vw,19px);color:#b9c2e8}@keyframes prSp{to{transform:rotate(360deg)}}
 @media print{#ownerRoot{display:none!important}}
-@media(max-width:520px){#ownerRoot{padding:16px}.ow-top span{font-size:12px}.ow-top span b{font-size:20px}.ow-bar2{grid-template-columns:1fr auto}.ow-bar2>div{grid-column:1/-1;order:3}#ownerBtn .ow-l{display:none}}
+@media(max-width:520px){#ownerRoot{padding:16px}.ow-top span{font-size:12px}.ow-top span b{font-size:20px}.ow-bar2{grid-template-columns:1fr auto}.ow-bar2>div{grid-column:1/-1;order:3}#ownerBtn .ow-l,#invSumBtn .ow-l{display:none}}
 @media(prefers-reduced-motion:reduce){.ow-stage.in,.ow-bar2 u{animation:none!important}.ow-bar2 u{width:var(--w)}}
 
 /* ===== AI tag on every assistant reply ===== */
@@ -1280,6 +1288,7 @@ h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em
       <span class="ubadge" id="userBadge" title="Signed in as"></span>
       <button class="btn sm so-btn" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg><span class="so-l">Sign out</span></button>
       <button class="btn sm ghost" id="ownerBtn" title="Presentation - full-screen fabric, ink and paper screen for everyone to watch">&#10024; <span class="ow-l">Presentation</span></button>
+      <button class="btn sm ghost" id="invSumBtn" title="Inventory Summary - opens Inventory &#8250; Summary">&#128202; <span class="ow-l">Summary</span></button>
       <button class="btn sm ghost" id="themeBtn" title="Toggle theme">◐</button>
       <button class="btn sm ghost" id="testBtn" title="Run self-tests">✓ Tests</button>
     </div>
@@ -1824,7 +1833,7 @@ window.addEventListener('mousedown',e=>{   /* a drop-down / date picker must not
 /* layer 3 - buttons that add / save / delete / import / reset. Exports, prints, filters, tabs, "Load", converters stay open. */
 const VO_BTN_ID=new Set(['qNew','dashNew','fvSave','gSave','smSave','smSaveM','smRem','smgAdd','suAdd','suAddPrev','machSave','omSave','omAdd','omCalc','opCreate','stAdd','flNew','feSave','hClear','lgDelAll','invImp','invDelAll','invQSave','cAll','dImport','uAdd','uSave','fmReset','fmAdd','fmSave','gmReset','gmAdd','gmSave','gsSave','gsReset','gcAdd','gcAll','fvStd']);
 const VO_BTN_ATTR='button[data-del],button[data-delf],button[data-addrow],button[data-dup],button[data-smedit],button[data-fe],button[data-fd],button[data-ge],button[data-gd],button[data-reset],button[data-save],button[data-preset],button[data-pick],button[data-pickstd],button[data-aa],button[data-edit]';
-const VO_BTN_SAFE='#loginScreen *,.invFilt *,.invActMenu *,.invPager *,.ow-bar *,.ow-quick *,#ownerRoot *,.subnav *,[data-close],[data-go],[data-ssub],[data-isub],[data-smx],[data-smxm],[data-pg],[data-vo-ok],#menuBtn,#logoutBtn,#themeBtn,#testBtn,#lowBell,#lowGo,#ownerBtn,#aiFab,[data-vw=compass] *,[data-vw=scales] *,[data-vw=ai] *';
+const VO_BTN_SAFE='#loginScreen *,.invFilt *,.invActMenu *,.invPager *,.ow-bar *,.ow-quick *,#ownerRoot *,.subnav *,[data-close],[data-go],[data-ssub],[data-isub],[data-smx],[data-smxm],[data-pg],[data-vo-ok],#menuBtn,#logoutBtn,#themeBtn,#testBtn,#lowBell,#lowGo,#ownerBtn,#invSumBtn,#aiFab,.dashPS *,[data-vw=compass] *,[data-vw=scales] *,[data-vw=ai] *';
 const VO_BTN_OK=/download|export|excel|csv|print|template|copy|close|cancel|hide|show|back|load|detailed|quick converter|standards|test|sync|exit|ask ai|filter/i;
 const VO_BTN_BAD=/^\s*[+＋]|\b(save|delete|del|remove|reset|import|restore|duplicate|apply|undo|create|add|new)\b|clear all/i;
 const VO_CALC=['garment','fabric','knit','dyed','accessories','embellishment','orders','sublimation','mrp','standards','formulas'];
@@ -2045,6 +2054,7 @@ async function loadAll(){
   const th=meta.find(x=>x.id==='theme');if(th)state.theme=th.value;
   const dc=meta.find(x=>x.id==='decimals');if(dc)state.decimals=dc.value;
   const sul=meta.find(x=>x.id==='subUsageLog');SUB_LOG=(sul&&sul.value&&typeof sul.value==='object'&&!Array.isArray(sul.value))?sul.value:{};
+  const ssk=meta.find(x=>x.id==='subStock');SUB_STK=(ssk&&ssk.value&&Array.isArray(ssk.value.rcv)&&Array.isArray(ssk.value.use))?ssk.value:{rcv:[],use:[]};
   const gs=meta.find(x=>x.id==='gcStd');if(gs&&gs.value)GC_STD=Object.assign({grade:5,gar:{},over:{}},gs.value);
   const gmm=meta.find(x=>x.id==='garmentMaster');
   GARMENT_MASTER=(gmm&&Array.isArray(gmm.value))?gmm.value:[];
@@ -2289,7 +2299,7 @@ function canAccess(view){
 const INV_SUBS=[['report','Stock Report'],['review','Stock Ledger'],['opening','Opening Stock'],['receiving','Warehouse Receiving'],['issue','Issue to Transfer'],['return','Return to Warehouse'],['owner','Summary']];
 function invSubNav(){const c=window._invTab||'report';return '<div class="subnav">'+INV_SUBS.map(x=>'<div class="nav-sub'+(c===x[0]?' active':'')+'" data-isub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>';}
 /* Sublimation P/T: its four screens live in the sidebar under the tab (same idea as Inventory). Monthly entry = Admin only. */
-const SM_SUBS=[['paper','Paper & Transfer'],['ink','Sublimation Ink'],['garment','Ink & Paper by Garment'],['usage','Actual Usage']];
+const SM_SUBS=[['paper','Paper & Transfer'],['ink','Sublimation Ink'],['garment','Ink & Paper by Garment'],['usage','Actual Usage'],['stock','Current Stock']];
 function smDefTab(){const t=window._smTab;return SM_SUBS.some(x=>x[0]===t)?t:(isAdminUser()?'usage':'paper');}
 function smSubNav(){const c=smDefTab();return '<div class="subnav">'+SM_SUBS.map(x=>'<div class="nav-sub'+(c===x[0]?' active':'')+'" data-ssub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>';}
 function canSubEntry(){const u=state.currentUser;return !!u&&u.role!=='viewer'&&(u.role==='admin'||u.subEntry===true);}   /* Sublimation P/T monthly entry: Admin, or a user the Admin allowed (off by default) */
@@ -2561,7 +2571,7 @@ function renderLogin(err,pending){
 function render(){
   if(!state.currentUser)return; /* nothing renders behind the login screen */
   if(!canAccess(state.view)){state.view=homeView();}
-  {const adm=isAdminUser(),vo=isViewOnly();['qNew','ownerBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=(adm||(vo&&id==='qNew'))?'none':'';});}   /* work shortcuts are hidden for the admin account */
+  {const adm=isAdminUser(),vo=isViewOnly();['qNew','ownerBtn','invSumBtn'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display=(adm||(vo&&id==='qNew')||(id==='invSumBtn'&&!canAccess('inventory')))?'none':'';});}   /* work shortcuts are hidden for the admin account */
   buildNav();
   {const ct=VIEW_TITLES[state.view]||'';$('#crumb').innerHTML=(ico(state.view)?'<i class="cico">'+ico(state.view)+'</i>':'')+ct+(isViewOnly()?'<span class="pill vo-pill" title="You can review and download everything. Adding, editing and deleting are not allowed by admin.">👁 View only</span>':'');}
   const root=$('#view');root.innerHTML='';root.setAttribute('data-vw',state.view);
@@ -2651,6 +2661,8 @@ VIEWS.dashboard=function(root){
   root.innerHTML=
   '<div class="page-head"><div><h1>Dashboard</h1><p class="sub">Live consolidation of every saved order, material and stock position.</p></div>'+
   '<div class="head-actions"><button class="btn ghost" id="dashPrint">Print</button><button class="btn primary" id="dashNew">+ New Order</button></div></div>'+quickTiles()+
+  '<div class="quick dashPS"><button class="qtile" id="dashPres" type="button"><span class="qi">&#10024;</span><span><b>Presentation</b><small>Full-screen fabric, ink and paper</small></span></button>'+
+  (canAccess('inventory')?'<button class="qtile" id="dashInvSum" type="button"><span class="qi">&#128202;</span><span><b>Inventory Summary</b><small>Stock, issue, return and usage summary</small></span></button>':'')+'</div>'+
   '<div class="grid4">'+
     kpiCard('Total Orders',nf(orders.length,0),'orders')+
     kpiCard('Total Order Qty',nf(totalQty,0),'pcs')+
@@ -2673,6 +2685,7 @@ VIEWS.dashboard=function(root){
     '<div class="card"><h2>Quick Unit Converter</h2>'+quickConverter()+'</div>'+
   '</div>';
   $('#dashNew').onclick=()=>{state.view='orders';render();};
+  {const dp=$('#dashPres'),ds=$('#dashInvSum');if(dp)dp.onclick=ownerMode;if(ds)ds.onclick=openInvSummary;}
   $('#dashPrint').onclick=()=>printReport('Dashboard — Consumption Summary',dashboardPrintHTML(agg,byUnit,orders));
   if(byUnit.length)barChart($('#chUnit'),byUnit.map(x=>({label:unitLabel(x.unit),value:x.value})));
   if(agg.length)donutChart($('#chCat'),Object.keys(catCount).map(k=>({label:k,value:catCount[k]})));
@@ -3479,15 +3492,111 @@ function subData(){
   const base=SUB_USAGE.months.map((m,i)=>'2026-'+String(i+1).padStart(2,'0'));
   const keys=base.slice();
   Object.keys(SUB_LOG).forEach(k=>{if(keys.indexOf(k)<0)keys.push(k);});
+  SUB_STK.use.forEach(u=>{const k=String(u.date).slice(0,7);if(u.date>=SUB_OPEN.date&&keys.indexOf(k)<0)keys.push(k);});
   keys.sort();
   const bv=(arr,k)=>{const i=base.indexOf(k);return i>=0?arr[i]:null;};
   const ink=SUB_USAGE.ink.map(g=>({machine:g.machine,rows:g.rows.map(r=>({c:r.c,brand:r.brand,pack:r.pack,packTxt:r.packTxt,
-    v:keys.map(k=>{const L=SUB_LOG[k]&&SUB_LOG[k].ink,id=g.machine+'|'+r.c;return(L&&L[id]!==undefined&&L[id]!==null)?L[id]:bv(r.v,k);})}))}));
+    v:keys.map(k=>{const W=subUseMonth(k);if(W)return W.ink[g.machine+'|'+r.c]||0;const L=SUB_LOG[k]&&SUB_LOG[k].ink,id=g.machine+'|'+r.c;return(L&&L[id]!==undefined&&L[id]!==null)?L[id]:bv(r.v,k);})}))}));
   const paper={};
-  ['mk','ms','tr'].forEach(t=>{paper[t]=keys.map(k=>{const L=SUB_LOG[k]&&SUB_LOG[k].paper;return(L&&L[t]!==undefined&&L[t]!==null)?L[t]:bv(SUB_USAGE.paper[t],k);});});
+  ['mk','ms','tr'].forEach(t=>{paper[t]=keys.map(k=>{const W=subUseMonth(k);if(W)return W.paper[t];const L=SUB_LOG[k]&&SUB_LOG[k].paper;return(L&&L[t]!==undefined&&L[t]!==null)?L[t]:bv(SUB_USAGE.paper[t],k);});});
   return {keys,months:keys.map(subMonthLabel),ink,paper};
 }
 const subUse={from:0,mk:100,ms:500,tr:500};
+/* ---------- Sublimation STOCK: opening stock (01-Dec-2026) + Receiving (+) - Usage entries (-) ----------
+   Opening stock = the 01-Dec-2026 stock report (ink in litres, paper in rolls). Usage up to November is already taken out of it and is never touched.
+   Usage is entered as dated entries (every Monday, and on the last date of the month); each month's total feeds Actual Usage automatically. */
+const SUB_OPEN={date:'2026-12-01',
+  ink:{'MK Machine|Cyan':403,'MK Machine|Magenta':269,'MK Machine|Yellow':193,'MK Machine|Black':305,
+       'MS Machines|Cyan':440,'MS Machines|Magenta':450,'MS Machines|Yellow':290,'MS Machines|Black':780,
+       'MK FLO Machine|Turquoise':3,'MK FLO Machine|Pink Flo':2,'MK FLO Machine|Yellow Flo':4},
+  paper:{mk:36,ms:26,tr:35}};
+let SUB_STK={rcv:[],use:[]};   /* entry = {id,date:'2026-12-07',ref,ink:{'MK Machine|Cyan':50},paper:{mk:2,ms:0,tr:0}} */
+async function persistSubStk(){await dbPut('meta',{id:'subStock',value:SUB_STK});}
+const SUB_PT=[['mk','MK Printing Paper','MK'],['ms','MS Printing Paper','MS'],['tr','Transfer Tissue Paper','Transfer']];
+const subShortM=m=>String(m).replace(/ Machines?$/,'');
+const fmtDMY=d=>{const p=String(d).split('-');return p.length===3?p[2]+'-'+(SUB_MN[+p[1]-1]||p[1])+'-'+p[0]:d;};
+function subUseMonth(k){   /* total of the usage entries of month k (December 2026 onwards), or null when the month has none */
+  const L=SUB_STK.use.filter(u=>u.date>=SUB_OPEN.date&&String(u.date).slice(0,7)===k);if(!L.length)return null;
+  const W={ink:{},paper:{mk:0,ms:0,tr:0}};
+  L.forEach(u=>{Object.keys(u.ink||{}).forEach(i=>{W.ink[i]=round((W.ink[i]||0)+num(u.ink[i],0),4);});SUB_PT.forEach(p=>{W.paper[p[0]]=round(W.paper[p[0]]+num(u.paper&&u.paper[p[0]],0),4);});});
+  return W;
+}
+function subTillLbl(k){   /* " (till 7 Dec)" while a month is only part-entered through weekly entries */
+  if(!subUseMonth(k))return '';const ds=SUB_STK.use.filter(x=>x.date>=SUB_OPEN.date&&String(x.date).slice(0,7)===k).map(x=>x.date).sort().pop(),e=new Date(+k.slice(0,4),+k.slice(5,7),0).getDate();
+  return(ds&&+ds.slice(8)<e)?' (till '+(+ds.slice(8))+' '+SUB_MN[+k.slice(5,7)-1]+')':'';
+}
+function subStock(){
+  const a=SUB_OPEN.date,R=SUB_STK.rcv.filter(x=>x.date>=a),Z=SUB_STK.use.filter(x=>x.date>=a);
+  const sm=(L,g)=>round(L.reduce((s,x)=>s+num(g(x),0),0),4);
+  const ink=[];SUB_USAGE.ink.forEach(g=>g.rows.forEach(r=>{const id=g.machine+'|'+r.c,o=SUB_OPEN.ink[id]||0,rc=sm(R,x=>x.ink&&x.ink[id]),us=sm(Z,x=>x.ink&&x.ink[id]);ink.push({id,machine:g.machine,c:r.c,o,rc,us,cur:round(o+rc-us,4)});}));
+  const paper=SUB_PT.map(p=>{const t=p[0],o=SUB_OPEN.paper[t]||0,rc=sm(R,x=>x.paper&&x.paper[t]),us=sm(Z,x=>x.paper&&x.paper[t]),len=subUse[t],cur=round(o+rc-us,4);return {t,name:p[1],o,rc,us,cur,len,m:cur*len};});
+  return {ink,paper};
+}
+const SUB_GRP=[{k:'inkMK',n:'Ink MK',kind:'ink',machine:'MK Machine'},{k:'inkMS',n:'Ink MS',kind:'ink',machine:'MS Machines'},{k:'inkFLO',n:'Ink MK FLO',kind:'ink',machine:'MK FLO Machine'},
+  {k:'pMK',n:'Paper MK',kind:'paper',t:'mk'},{k:'pMS',n:'Paper MS',kind:'paper',t:'ms'},{k:'pTR',n:'Transfer Paper',kind:'paper',t:'tr'}];   /* every item has its own stock, receiving and usage entries */
+const subGrp=k=>SUB_GRP.find(g=>g.k===k);
+const subGrpIds=g=>g.kind==='ink'?((SUB_USAGE.ink.find(m=>m.machine===g.machine)||{rows:[]}).rows.map(r=>({id:g.machine+'|'+r.c,l:r.c}))):[{id:g.t,l:SUB_PT.find(p=>p[0]===g.t)[1]}];
+const subEntHas=(e,g)=>g.kind==='ink'?Object.keys(e.ink||{}).some(i=>i.split('|')[0]===g.machine):num(e.paper&&e.paper[g.t],0)>0;
+const subGrpCur=(S,g)=>g.kind==='ink'?S.ink.filter(r=>r.machine===g.machine).reduce((s,r)=>s+r.cur,0):S.paper.find(p=>p.t===g.t).cur;
+function subStockHTML(print,gk){
+  const S=subStock(),adm=!print&&canSubEntry(),G=(!print&&gk&&gk!=='all')?subGrp(gk):null;
+  const neg=x=>x<-1e-9?' style="color:var(--err);font-weight:700"':'',cell=x=>'<td class="ro num">'+nf(x,2)+'</td>',cur=x=>'<td class="ro num"'+neg(x)+'><b>'+nf(x,2)+'</b></td>';
+  const th=(t,r)=>'<th'+(r?' style="text-align:right"':'')+'>'+t+'</th>';
+  let h='';
+  if(!print)h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">'+[['all','Overview']].concat(SUB_GRP.map(g=>[g.k,g.n])).map(x=>'<button class="btn sm '+((G?G.k:'all')===x[0]?'primary':'ghost')+'" data-skg="'+x[0]+'">'+esc(x[1])+'</button>').join('')+'<button class="btn sm" data-skx="1" style="margin-left:auto">⬇ Excel</button></div>';
+  const info='<p class="sub" style="margin:0 0 10px">Opening stock as on <b>'+fmtDMY(SUB_OPEN.date)+'</b> (fixed). <b>Current stock = Opening + Receiving − Usage</b>, counting only entries dated '+fmtDMY(SUB_OPEN.date)+' or later. Usage up to November is already deducted in the opening stock.</p>';
+  if(!G){
+    const kp=g=>{const c=subGrpCur(S,g),p=g.kind==='paper'?S.paper.find(x=>x.t===g.t):null;return '<div class="kpi"'+(print?'':' data-skg="'+g.k+'" style="cursor:pointer" title="Open '+esc(g.n)+'"')+'><span>'+esc(g.n)+'</span><b'+(c<-1e-9?' style="color:var(--err)"':'')+'>'+nf(c,2)+'</b><i>'+(g.kind==='ink'?'L':'rolls · '+nf(p.m,0)+' m')+'</i></div>';};
+    h+='<div class="res-grid" style="margin-bottom:12px">'+SUB_GRP.map(kp).join('')+'</div>'+info+(print?'':'<p class="sub" style="margin:0 0 10px">Receiving and usage are entered separately for each item: choose <b>Ink MK, Ink MS, Ink MK FLO, Paper MK, Paper MS or Transfer Paper</b> above.</p>')+
+      '<h2 style="margin:6px 0 8px">Ink stock (litres)</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Machine')+th('Colour')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current stock',1)+'</tr></thead><tbody>'+
+      S.ink.map(r=>'<tr><td>'+esc(r.machine)+'</td><td>'+esc(r.c)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cur(r.cur)+'</tr>').join('')+'</tbody></table></div>'+
+      '<h2 style="margin:18px 0 8px">Paper &amp; transfer tissue stock</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Material')+th('Opening (rolls)',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current (rolls)',1)+th('Roll (m)',1)+th('Current (m)',1)+'</tr></thead><tbody>'+
+      S.paper.map(p=>'<tr><td>'+esc(p.name)+'</td>'+cell(p.o)+cell(p.rc)+cell(p.us)+cur(p.cur)+cell(p.len)+'<td class="ro num"'+neg(p.m)+'><b>'+nf(p.m,0)+'</b></td></tr>').join('')+'</tbody></table></div>';
+    return h;
+  }
+  const isI=G.kind==='ink',rows=isI?S.ink.filter(r=>r.machine===G.machine):[S.paper.find(p=>p.t===G.t)];
+  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">'+(adm?'<button class="btn primary" data-skadd="rcv:'+G.k+'">＋ Receiving — '+esc(G.n)+'</button><button class="btn primary" data-skadd="use:'+G.k+'">＋ Usage entry — '+esc(G.n)+'</button>':'<span class="sub" style="margin:0">Entries are made by the Admin or an allowed user.</span>')+'</div>'+info+
+    '<h2 style="margin:6px 0 8px">'+esc(G.n)+' — stock ('+(isI?'litres':'rolls')+')</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th(isI?'Colour':'Material')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current stock',1)+(isI?'':th('Roll (m)',1)+th('Current (m)',1))+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(isI?r.c:r.name)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cur(r.cur)+(isI?'':cell(r.len)+'<td class="ro num"'+neg(r.m)+'><b>'+nf(r.m,0)+'</b></td>')).join('')+'</tbody>'+
+    (isI?'<tfoot><tr style="font-weight:700"><td>Total</td>'+['o','rc','us','cur'].map(k=>cell(rows.reduce((s,r)=>s+r[k],0))).join('')+'</tr></tfoot>':'')+'</table></div>';
+  const lg=(kind,title)=>{
+    const L=SUB_STK[kind].filter(x=>x.date>=SUB_OPEN.date&&subEntHas(x,G)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+    const it=x=>(isI?subGrpIds(G).filter(f=>x.ink&&x.ink[f.id]).map(f=>esc(f.l)+' <b>'+nf(x.ink[f.id],2)+'</b>'):[nf(x.paper[G.t],2)+' rolls']).join(' · ');
+    return '<h2 style="margin:18px 0 8px">'+title+'</h2>'+(L.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th>'+(kind==='rcv'?'<th>Ref</th>':'')+'<th>'+(isI?'Ink (L)':'Paper (rolls)')+'</th>'+(adm?'<th></th>':'')+'</tr></thead><tbody>'+
+      L.map(x=>'<tr><td>'+fmtDMY(x.date)+'</td>'+(kind==='rcv'?'<td>'+esc(x.ref||'')+'</td>':'')+'<td>'+it(x)+'</td>'+(adm?'<td style="white-space:nowrap"><button class="btn sm ghost" data-skedit="'+kind+':'+G.k+':'+x.id+'">Edit</button> <button class="btn sm ghost" data-skdel="'+kind+':'+x.id+'">Delete</button></td>':'')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No entries yet.</div>');
+  };
+  return h+lg('rcv',esc(G.n)+' — Receiving entries')+lg('use',esc(G.n)+' — Usage entries (weekly Monday / month-end)');
+}
+function openSubStkEntry(kind,gk,id,after){
+  if(!canSubEntry()){noRight('You do not have the right to make entries. Ask the Admin to give it in Users & Access.');return;}
+  const G=subGrp(gk),isR=kind==='rcv',isI=G.kind==='ink',ex=id?SUB_STK[kind].find(x=>x.id===id):null,F=subGrpIds(G);
+  let b='<div class="form-grid" style="margin-bottom:10px"><div class="field"><label>Date</label><input type="date" id="skDate" min="'+SUB_OPEN.date+'" value="'+esc(ex?ex.date:today())+'"/><span class="hint">'+(isR?'The date the material was received.':'Every Monday, and on the last date of the month: enter what was used up to this date.')+'</span></div>'+
+    (isR?'<div class="field"><label>Challan / Ref (optional)</label><input type="text" id="skRef" value="'+esc(ex&&ex.ref||'')+'"/></div>':'')+'</div><h3 style="margin:6px 0">'+esc(G.n)+' '+(isR?'received':'used')+' ('+(isI?'litres':'rolls')+')</h3><div class="form-grid">'+
+    F.map((f,i)=>{const v=ex?(isI?(ex.ink||{}):(ex.paper||{}))[f.id]:null;return '<div class="field"><label>'+esc(f.l)+'</label><input type="number" min="0" step="any" id="skI'+i+'" value="'+(v==null?'':v)+'"/></div>';}).join('')+
+    '</div><p class="sub" style="margin-top:8px">'+(isR?'Received material is added to the current stock of '+esc(G.n)+'.':'Used material is taken out of the current stock of '+esc(G.n)+' and added to that month in Actual Usage.')+'</p>';
+  modal((isR?'Receiving (stock in) — ':'Usage entry — ')+G.n,b,'<button class="btn ghost" id="skCancel">Cancel</button><button class="btn primary" id="skSave">Save</button>');
+  $('#skCancel').onclick=closeModal;
+  $('#skSave').onclick=async()=>{
+    const d=$('#skDate').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Pick the date first','err');return;}
+    if(d<SUB_OPEN.date){toast('Date must be '+fmtDMY(SUB_OPEN.date)+' or later: earlier usage is already taken out of the opening stock','err');return;}
+    const ent=ex?{id:ex.id,date:d,ink:Object.assign({},ex.ink),paper:Object.assign({},ex.paper)}:{id:uid(),date:d,ink:{},paper:{}};
+    if(isR)ent.ref=$('#skRef').value.trim();
+    const T=isI?ent.ink:ent.paper;let bad=false;
+    F.forEach((f,i)=>{delete T[f.id];const s=$('#skI'+i).value.trim();if(s==='')return;const x=Number(s);if(!isFinite(x)||x<0){bad=true;return;}if(x>0)T[f.id]=x;});
+    if(bad){toast('Every figure must be a number, 0 or more','err');return;}
+    if(!Object.keys(ent.ink).length&&!Object.keys(ent.paper).length){toast('Enter at least one figure','err');return;}
+    if(!isR&&!ex&&SUB_STK.use.some(x=>x.date===d&&subEntHas(x,G))&&!confirm('There is already a '+G.n+' usage entry dated '+fmtDMY(d)+'. Save another one for the same date?'))return;
+    const L=SUB_STK[kind],i=ex?L.findIndex(x=>x.id===ex.id):-1;if(i>=0)L[i]=ent;else L.push(ent);
+    await persistSubStk();closeModal();toast(G.n+' — '+(isR?'receiving':'usage')+' saved','ok');if(after)after();
+  };
+}
+function smxStock(){
+  const S=subStock(),r4=x=>round(x,4),lg=k=>({name:k==='rcv'?'Receiving Log':'Usage Log',heads:['Date','Ref','Item','Qty','Unit'],rows:[].concat.apply([],SUB_STK[k].filter(x=>x.date>=SUB_OPEN.date).slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>
+    Object.keys(x.ink||{}).map(i=>[x.date,x.ref||'',i.replace('|',' – '),x.ink[i],'LTR']).concat(SUB_PT.filter(p=>x.paper&&x.paper[p[0]]).map(p=>[x.date,x.ref||'',p[1],x.paper[p[0]],'Rolls']))))});
+  return [{name:'Ink Stock',heads:['Machine','Colour','Opening','Received','Used','Current stock','Unit'],rows:S.ink.map(r=>[r.machine,r.c,r.o,r4(r.rc),r4(r.us),r4(r.cur),'LTR'])},
+    {name:'Paper Stock',heads:['Material','Opening (rolls)','Received','Used','Current (rolls)','Roll (m)','Current (m)'],rows:S.paper.map(p=>[p.name,p.o,r4(p.rc),r4(p.us),r4(p.cur),p.len,r4(p.m)])},lg('rcv'),lg('use')];
+}
 /* ---------- Sublimation P/T: Excel downloads (every table has its own button; the header button downloads the whole tab) ---------- */
 const smxName=t=>'Sublimation_'+String(t).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+today()+'.xlsx';
 const smxN=(x,d)=>(typeof x==='number'&&isFinite(x))?round(x,d===undefined?3:d):'';
@@ -3500,7 +3609,7 @@ function smxUsage(which,onlyKey){
   const avg=a=>cnt(a)?sum(a)/cnt(a):0;
   const add=(a,b)=>a.map((x,i)=>(x==null&&b[i]==null)?null:(x||0)+(b[i]||0));
   const nul=U.keys.map(()=>null);
-  const src=i=>SUB_LOG[U.keys[i]]?'Entered':'Excel data';
+  const src=i=>subUseMonth(U.keys[i])?'Weekly entries':SUB_LOG[U.keys[i]]?'Entered':'Excel data';
   const out=[];
   /* ---- ink by machine ---- */
   if(which==='all'||which==='ink'){
@@ -3583,6 +3692,7 @@ function smxRun(tab,part,key){
   let sheets=[],name='';
   try{
     if(part==='hist'){sheets=[smxHistory()];name='Calculation_History';}
+    else if(tab==='stock'){sheets=smxStock();name='Current_Stock';}
     else if(tab==='usage'){sheets=smxUsage(part==='tab'?'all':part,key);name=key?('Usage_'+subMonthLabel(key)):(part==='tab'?'Actual_Usage':'Usage_'+part);}
     else if(tab==='garment'){sheets=smxGarment(part);name=part==='calc'?'Garment_Calculation':part==='std'?'Ink_Standards':'Ink_and_Paper_by_Garment';}
     else{
@@ -3607,7 +3717,7 @@ function subUsageHTML(print){
   const td=(cls,g,first,html)=>'<td class="ro num smw-c'+(g?' smw-'+g:'')+(first?' smw-f':'')+(cls?' '+cls:'')+'">'+html+'</td>';
   const thg=(t,g,first,span)=>'<th colspan="'+span+'" class="smw-h smw-'+g+(first?' smw-f':'')+'" style="text-align:center">'+t+'</th>';
   const ths=(t,g,first)=>'<th class="smw-s smw-'+g+(first?' smw-f':'')+'" style="text-align:right">'+t+'</th>';
-  const entryTd=i=>{const k=U.keys[i],inLog=!!SUB_LOG[k];return '<td>'+'<span class="pill">'+(inLog?'Entered':'Excel data')+'</span>'+' <button class="btn sm ghost" data-smxm="'+esc(k)+'" title="Download this month in Excel">⬇ Excel</button>'+(adm?' <button class="btn sm ghost" data-smedit="'+esc(k)+'">Edit</button>':'')+'</td>';};
+  const entryTd=i=>{const k=U.keys[i],inLog=!!SUB_LOG[k],wk=!!subUseMonth(k);return '<td>'+'<span class="pill">'+(wk?'Weekly entries':inLog?'Entered':'Excel data')+'</span>'+' <button class="btn sm ghost" data-smxm="'+esc(k)+'" title="Download this month in Excel">⬇ Excel</button>'+(adm?' <button class="btn sm ghost" data-smedit="'+esc(k)+'">Edit</button>':'')+'</td>';};
   const rowCls=i=>inP(i)?'':' class="smu-out"';
   /* ---- ink by machine ---- */
   const G=U.ink.map(g=>{let tot=nul;g.rows.forEach(r=>{tot=add(tot,r.v);});
@@ -3649,6 +3759,7 @@ function subUsageHTML(print){
 }
 function openSubMonthEntry(defKey,after){
   if(!canSubEntry()){noRight('You do not have the right to make monthly entries. Ask the Admin to give it in Users & Access.');return;}
+  if(defKey&&defKey>=SUB_OPEN.date.slice(0,7)){if(window._smGo)window._smGo('stock');return;}   /* Dec 2026 onwards: dated entries in Current Stock */
   const now=new Date(),ym=(y,m)=>y+'-'+String(m).padStart(2,'0');
   const pm=now.getMonth()===0?ym(now.getFullYear()-1,12):ym(now.getFullYear(),now.getMonth());
   const cm=ym(now.getFullYear(),now.getMonth()+1);
@@ -3690,6 +3801,7 @@ function openSubMonthEntry(defKey,after){
   $('#smSaveM').onclick=async()=>{
     const k=$('#smMonth').value;
     if(!/^\d{4}-\d{2}$/.test(k)){toast('Pick the month first','err');return;}
+    if(k>=SUB_OPEN.date.slice(0,7)){toast('From December 2026 usage is entered as dated entries (weekly / month-end) in Current Stock','err');return;}
     const ent={ink:{},paper:{}};let any=false,bad=false;
     fields.forEach((f,n)=>{const s=$('#sme'+n).value.trim();if(s==='')return;const x=Number(s);if(!isFinite(x)||x<0){bad=true;return;}ent.ink[f.id]=x;any=true;});
     ['mk','ms','tr'].forEach(t=>{const s=$('#smp_'+t).value.trim();if(s==='')return;const x=Number(s);if(!isFinite(x)||x<0){bad=true;return;}ent.paper[t]=x;any=true;});
@@ -3929,12 +4041,12 @@ VIEWS.sublimation=function(root){
   root.innerHTML=
     '<div class="page-head"><div><h1>Sublimation P/T</h1><p class="sub" id="smSub">Printing paper, transfer tissue, sticky paper and ink — machine-wise standards.</p></div>'+
     '<div class="head-actions"><button class="btn" id="smXAll" title="Download everything on this tab as one Excel file">⬇ Excel (whole tab)</button><button class="btn ghost" id="smMachines">Machine Standards</button><button class="btn ghost" id="smPrint">Print</button><button class="btn primary" id="smSave">Save to Order</button></div></div>'+
-    '<div class="tabs"><div class="tab active" data-tab="paper">'+ico('paper')+'Paper & Transfer</div><div class="tab" data-tab="ink">'+ico('ink')+'Sublimation Ink</div><div class="tab" data-tab="garment">'+ico('ink')+'Ink & Paper by Garment</div><div class="tab" data-tab="usage">'+ico('usage')+'Actual Usage</div></div>'+
+    '<div class="tabs"><div class="tab active" data-tab="paper">'+ico('paper')+'Paper & Transfer</div><div class="tab" data-tab="ink">'+ico('ink')+'Sublimation Ink</div><div class="tab" data-tab="garment">'+ico('ink')+'Ink & Paper by Garment</div><div class="tab" data-tab="usage">'+ico('usage')+'Actual Usage</div><div class="tab" data-tab="stock">'+ico('paper')+'Current Stock</div></div>'+
     '<div class="grid2"><div class="card" id="smForm"></div><div class="card" id="smRes"></div></div>'+
-    '<div class="card" id="smUsage" style="display:none"></div><div class="card" id="smGar" style="display:none"></div>'+
+    '<div class="card" id="smUsage" style="display:none"></div><div class="card" id="smGar" style="display:none"></div><div class="card" id="smStk" style="display:none"></div>'+
     '<div class="card" id="smHist"></div>';
   let tab=smDefTab();
-  const SM_DESC={paper:'Printing paper, transfer tissue and sticky paper — machine-wise standards.',ink:'Ink needed for an order, colour by colour.',garment:'Ink (ml) and printing paper needed for each garment and size.',usage:'Actual ink and paper used. One row per month; figures are entered at month end by the Admin or a user the Admin has allowed.'};
+  const SM_DESC={paper:'Printing paper, transfer tissue and sticky paper — machine-wise standards.',ink:'Ink needed for an order, colour by colour.',garment:'Ink (ml) and printing paper needed for each garment and size.',usage:'Actual ink and paper used. One row per month; from December 2026 each month is the total of the weekly (Monday) and month-end entries.',stock:'Opening stock 01-Dec-2026 + Receiving − Usage = current stock of sublimation ink, paper and transfer tissue.'};
   const paperFields=()=>[
     {l:'Machine & Paper',t:'legend'},
     {f:'machine',l:'Machine Standard',t:'select',opts:()=>state.machines.map(m=>({v:m.id,l:m.name}))},
@@ -4076,11 +4188,11 @@ VIEWS.sublimation=function(root){
     host.innerHTML=(missing?'<div class="warn-box">Month-end entry for <b>'+esc(subMonthLabel(pk))+'</b> is not added yet.'+(adm?' <button class="btn sm" id="suAddPrev" style="margin-left:8px">Add it now</button>':' The Admin (or an allowed user) adds it at month end.')+'</div>':'')+
       '<div class="form-grid" style="margin-bottom:14px"><div class="field"><label>Period</label><select id="suPeriod">'+D.months.map((m,i)=>'<option value="'+i+'">'+(i===0?'All months ('+esc(D.months[0])+' – '+esc(D.months[D.months.length-1])+')':'From '+esc(m))+'</option>').join('')+'</select></div>'+
       '<div class="field"><label>Excel download</label><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-smx="all" title="Ink, paper, roll settings and month-wise detail in one Excel file">⬇ Whole tab</button><button class="btn ghost" data-smx="detail" title="Every figure on its own row">⬇ Month-wise detail</button></div></div>'+
-      (adm?'<div class="field"><label>Every month end</label><button class="btn primary" id="suAdd">＋ Month-end entry (ink and paper used)</button></div>':'<div class="field"><label>Entries</label><span class="sub" style="margin:0;padding:9px 0">Monthly figures are entered by the Admin or an allowed user.</span></div>')+'</div>'+pr.head+pr.body;
+      (adm?'<div class="field"><label>Every Monday and month end</label><button class="btn primary" id="suAdd">＋ Usage entry (in Current Stock)</button></div>':'<div class="field"><label>Entries</label><span class="sub" style="margin:0;padding:9px 0">Monthly figures are entered by the Admin or an allowed user.</span></div>')+'</div>'+pr.head+pr.body;
     if(subUse.from>=D.months.length)subUse.from=0;
     $('#suPeriod').value=String(subUse.from);
     $('#suPeriod').onchange=e=>{subUse.from=+e.target.value;renderUsage();};
-    const ad=$('#suAdd');if(ad)ad.onclick=()=>openSubMonthEntry(null,renderUsage);
+    const ad=$('#suAdd');if(ad)ad.onclick=()=>switchTab('stock');
     const ap=$('#suAddPrev');if(ap)ap.onclick=()=>openSubMonthEntry(pk,renderUsage);
     host.querySelectorAll('[data-smedit]').forEach(b=>b.onclick=()=>openSubMonthEntry(b.dataset.smedit,renderUsage));
     [['suMk','mk'],['suMs','ms'],['suTr','tr']].forEach(a=>{$('#'+a[0]).onchange=e=>{const n=num(e.target.value,0);subUse[a[1]]=n>0?n:subUse[a[1]];renderUsage();};});
@@ -4088,18 +4200,31 @@ VIEWS.sublimation=function(root){
     host.querySelectorAll('[data-smxm]').forEach(b=>b.onclick=()=>smxRun('usage','all',b.dataset.smxm));
     smwSticky(host);
   }
+  function renderStock(){
+    const host=$('#smStk');host.innerHTML=subStockHTML(false,window._smStkG||'all');
+    host.querySelectorAll('[data-skg]').forEach(b=>b.onclick=()=>{window._smStkG=b.dataset.skg;renderStock();});
+    host.querySelectorAll('[data-skadd]').forEach(b=>b.onclick=()=>{const p=b.dataset.skadd.split(':');openSubStkEntry(p[0],p[1],null,renderStock);});
+    host.querySelectorAll('[data-skedit]').forEach(b=>b.onclick=()=>{const p=b.dataset.skedit.split(':');openSubStkEntry(p[0],p[1],p[2],renderStock);});
+    host.querySelectorAll('[data-skdel]').forEach(b=>b.onclick=async()=>{
+      if(!canSubEntry()){noRight('You do not have the right to delete entries.');return;}
+      const p=b.dataset.skdel.split(':');if(!confirm('Delete this entry? The stock will be recalculated.'))return;
+      SUB_STK[p[0]]=SUB_STK[p[0]].filter(x=>x.id!==p[1]);await persistSubStk();toast('Entry deleted','ok');renderStock();});
+    host.querySelectorAll('[data-skx]').forEach(b=>b.onclick=()=>smxRun('stock','all'));
+  }
   function switchTab(t){
     tab=t;window._smTab=t;
     $$('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
     $$('#nav [data-ssub]').forEach(x=>x.classList.toggle('active',x.dataset.ssub===t));
     {const sb=$('#smSub');if(sb)sb.textContent=SM_DESC[t]||'';}
-    const isU=t==='usage',isG=t==='garment',noForm=isU||isG;
+    const isU=t==='usage',isG=t==='garment',isS=t==='stock',noForm=isU||isG||isS;
     root.querySelector('.grid2').style.display=noForm?'none':'';
     $('#smHist').style.display=noForm?'none':'';
     $('#smUsage').style.display=isU?'':'none';
     $('#smGar').style.display=isG?'':'none';
+    $('#smStk').style.display=isS?'':'none';
     $('#smSave').style.display=(noForm||isAdminUser())?'none':'';
     if(isU){renderUsage();return;}
+    if(isS){renderStock();return;}
     if(isG){smgRender($('#smGar'));return;}
     renderForm();
     if(t==='paper'){$('#smForm').oninput=calc;$('#smForm').onchange=calc;}
@@ -4110,6 +4235,7 @@ VIEWS.sublimation=function(root){
   $('#smForm').addEventListener('change',()=>{const r=$('#smRes')._last;if(r)logCalc('Sublimation',tab==='paper'?'Paper':'Ink',(tab==='paper'?nf(r.eng.summary.grossO)+' m':nf(r.totalG)+' g'),'');});
   window._smGo=switchTab;
   $('#smPrint').onclick=()=>{
+    if(tab==='stock'){printReport('Sublimation — Current Stock',subStockHTML(true));return;}
     if(tab==='usage'){const pr=subUsageHTML(true);printReport('Sublimation — Actual Usage',pr.head+pr.body);return;}
     if(tab==='garment'){printReport('Sublimation — Ink and Paper by Garment',smgPrintHTML());return;}
     const r=$('#smRes')._last;if(!r){toast('Nothing to print.','err');return;}
@@ -4701,8 +4827,12 @@ function presData(){
       if(d)MO.set(d.slice(0,7),(MO.get(d.slice(0,7))||0)+is);
       if(d&&d.slice(0,7)===ms){DY.set(d,(DY.get(d)||0)+is);const w=new Date(d+'T00:00:00').getDay();if(!isNaN(w))WK[w]+=is;}});
     V.return.forEach(r=>{const d=dn(r.date),q=num(r.qty,0);if(d&&d>td)return;fo(r.fabric).stock-=q;A.stock-=q;});
+    /* stock = exactly the Stock Report (same function, same numbers); only the monthly movement below uses dates */
+    {const AG=invAggregate(),bf=new Map();A.stock=0;
+      AG.forEach(r=>{const v=r.kg.current;if(v==null)return;A.stock+=v;bf.set(r.fabric,(bf.get(r.fabric)||0)+v);});
+      if(AG.length)A.has=true;
+      A.top=Array.from(bf.entries()).filter(e=>e[1]>0.5).sort((x,y)=>y[1]-x[1]).slice(0,6);}
     const L=Array.from(F.entries());
-    A.top=L.filter(e=>e[1].stock>0.5).sort((x,y)=>y[1].stock-x[1].stock).slice(0,6).map(e=>[e[0],e[1].stock]);
     A.issTop=L.filter(e=>e[1].iss>0).sort((x,y)=>y[1].iss-x[1].iss).slice(0,6).map(e=>[e[0],e[1].iss]);
   }catch(e){}
   A.reas=Array.from(RS.entries()).map(e=>({k:e[0],n:e[1].n,v:e[1].v})).sort((x,y)=>y.v-x.v);
@@ -4719,14 +4849,29 @@ function presSub(){
   let li=-1;for(let i=n-1;i>=0&&li<0;i--){if(inkAt(i)>0||D.paper.mk[i]>0||D.paper.ms[i]>0)li=i;}
   if(li<0)return {ok:false};
   const mm=i=>(D.paper.mk[i]||0)*rk,sm=i=>(D.paper.ms[i]||0)*rs,st=Math.max(0,li-5),idx=[];for(let i=st;i<=li;i++)idx.push(i);
-  return {ok:true,label:D.months[li],tot:inkAt(li),mk:mAt(li,'MK Machine'),ms:mAt(li,'MS Machines'),flo:mAt(li,'MK FLO Machine'),
+  /* ---- year-to-date: Jan 1 of the current year through the LAST MONTH THAT ACTUALLY HAS INK ENTRIES, 100% working-days-based.
+     Using "today" as the cutoff would silently count not-yet-entered recent months as zero usage and drag the
+     per-day/week/month averages down, so the cutoff never runs past the latest month with a real entry. ---- */
+  const td=new Date(),curYear=td.getFullYear(),wdw=6 /* Mon-Sat, Sunday off */,oneDay=86400000;
+  const yIdx=D.keys.map((k,i)=>({k,i})).filter(o=>o.k.slice(0,4)===String(curYear)).map(o=>o.i);
+  const yMonths=yIdx.map(i=>D.months[i]),yVals=yIdx.map(inkAt),yTot=yVals.reduce((a,b)=>a+b,0);
+  let liY=-1;for(let k=yIdx.length-1;k>=0;k--){if(yVals[k]>0){liY=k;break;}}
+  let cutoff=td,partial=false;
+  if(liY>=0){const mm=+D.keys[yIdx[liY]].split('-')[1],lastDayOfMonth=new Date(curYear,mm,0);
+    if(lastDayOfMonth<td){cutoff=lastDayOfMonth;partial=true;}}
+  const nCal=Math.round((Date.UTC(cutoff.getFullYear(),cutoff.getMonth(),cutoff.getDate())-Date.UTC(curYear,0,1))/oneDay)+1;
+  let nWork=0;{const d=new Date(curYear,0,1);for(let g=0;g<400&&d<=cutoff;g++){if(d.getDay()!==0)nWork++;d.setDate(d.getDate()+1);}}
+  const perDay=nWork||1,perWeek=nWork/wdw||1,perMon=nWork/(wdw*52/12)||1;
+  const ytd={label:String(curYear),tot:yTot,nCal,nWork,perDay:yTot/perDay,perWeek:yTot/perWeek,perMon:yTot/perMon,partial,
+    asOf:cutoff.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),months:yMonths,vals:yVals};
+  return {ok:true,label:D.months[li]+subTillLbl(D.keys[li]),tot:inkAt(li),mk:mAt(li,'MK Machine'),ms:mAt(li,'MS Machines'),flo:mAt(li,'MK FLO Machine'),
     cols:rows.filter(r=>r.v[li]>0).map(r=>({l:(r.m==='MK Machine'?'MK':r.m==='MS Machines'?'MS':'FLO')+' \u00b7 '+r.c,v:r.v[li],c:r.c})).sort((x,y)=>y.v-x.v),
     pmk:mm(li),pms:sm(li),ptr:(D.paper.tr[li]||0)*rt,rmk:D.paper.mk[li]||0,rms:D.paper.ms[li]||0,rtr:D.paper.tr[li]||0,
-    tl:idx.map(i=>D.months[i]),ti:idx.map(inkAt),tp:idx.map(i=>mm(i)+sm(i))};
+    tl:idx.map(i=>D.months[i]),ti:idx.map(inkAt),tp:idx.map(i=>mm(i)+sm(i)),ytd:ytd};
 }
 function ownerMode(){
   if(document.getElementById('ownerRoot'))return;
-  const FB=presData(),SB=presSub(),mon=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  let FB,SB,mon;
   const pk=(n,d,l,u,em,cls)=>'<div class="ow-k pr-k '+cls+'"><em>'+em+'</em><b data-n="'+n+'" data-d="'+d+'">0</b><i>'+esc(u)+'</i><span>'+esc(l)+'</span></div>';
   const pbar=(l,v,mx,txt,cls,col)=>'<div class="ow-bar2 '+cls+'"><span title="'+esc(l)+'">'+(col?'<i class="pr-dot" style="background:'+col+'"></i>':'')+esc(l)+'</span><div><u style="--w:'+Math.max(4,Math.min(100,v/(mx||1)*100)).toFixed(1)+'%'+(col?';background:'+col:'')+'"></u></div><b>'+txt+'</b></div>';
   const cols=(lb,vals,color,dec)=>{const mx=Math.max.apply(null,vals.concat([1e-9]));return '<div class="pr-cols">'+lb.map((l,i)=>'<div><b>'+nf(vals[i],dec)+'</b><u style="--h:'+Math.max(6,vals[i]/mx*150).toFixed(0)+'px;background:'+color+'"></u><small>'+esc(l)+'</small></div>').join('')+'</div>';};
@@ -4741,7 +4886,8 @@ function ownerMode(){
     const pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)),area='M'+X(0).toFixed(1)+','+(H-34)+' L'+pts.join(' L')+' L'+X(n-1).toFixed(1)+','+(H-34)+' Z';
     return '<svg class="pr-ln" viewBox="0 0 '+W+' '+H+'"><defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".5"></stop><stop offset="1" stop-color="'+c+'" stop-opacity="0"></stop></linearGradient></defs><path d="'+area+'" fill="url(#'+gid+')" class="pr-ar"></path><polyline points="'+pts.join(' ')+'" pathLength="1" class="pr-pl" style="stroke:'+c+'"></polyline>'+
       vals.map((v,i)=>{const d='animation-delay:'+(.6+i*.15).toFixed(2)+'s';return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="5.5" fill="'+c+'" class="pr-pt" style="'+d+'"></circle><text x="'+X(i).toFixed(1)+'" y="'+(Y(v)-12).toFixed(1)+'" text-anchor="middle" class="pr-tv" style="'+d+'">'+nf(v,dec)+'</text><text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" class="pr-tl">'+esc(lb[i])+'</text>';}).join('')+'</svg>';};
-  const S=[];
+  let S=[];
+  const buildSlides=()=>{FB=presData();SB=presSub();mon=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});S=[];
   S.push('<h2>\ud83c\udf08 Fabric \u00b7 Ink \u00b7 Paper</h2><p>Live store snapshot \u00b7 '+esc(mon)+'</p><div class="ow-row">'+
     pk(FB.stock,0,'Fabric in stock','kg','\ud83e\uddf5','pr-fb')+pk(SB.ok?SB.tot:0,1,'Ink used'+(SB.ok?' \u00b7 '+SB.label:''),'litres','\ud83c\udfa8','pr-ink')+pk(SB.ok?SB.pmk+SB.pms:0,0,'Printing paper'+(SB.ok?' \u00b7 '+SB.label:''),'metres','\ud83d\udcdc','pr-pp')+'</div>');
   S.push(FB.has?'<h2>\ud83e\uddf5 Fabric this month</h2><p>'+esc(mon)+' \u00b7 kilograms</p><div class="ow-row">'+pk(FB.rec,0,'Received','kg','\ud83d\udce6','pr-fb')+pk(FB.iss,0,'Issued','kg','\ud83d\ude9a','pr-pp')+pk(FB.ret,0,'Returned unused','kg','\u21a9\ufe0f','pr-gr')+pk(FB.used,0,'Actually used','kg','\u2702\ufe0f','pr-ink')+'</div>':none('Fabric','\ud83e\uddf5'));
@@ -4775,32 +4921,74 @@ function ownerMode(){
     S.push('<h2>\ud83c\udfa8 Ink used</h2><p>'+esc(SB.label)+' \u00b7 litres, machine by machine</p><div class="ow-row">'+pk(SB.tot,1,'All machines','L','\ud83c\udfa8','pr-ink')+pk(SB.mk,1,'MK machine','L','\ud83d\udda8\ufe0f','pr-pp')+pk(SB.ms,1,'MS machines','L','\ud83d\udda8\ufe0f','pr-gr')+pk(SB.flo,1,'MK FLO','L','\u2728','pr-fb')+'</div>');
     if(SB.cols.length){const top=SB.cols.slice(0,7),sm=top.reduce((a,r)=>a+r.v,0),its=top.map(r=>({l:r.l,v:r.v,c:INKC[String(r.c).toLowerCase()]||'#a78bfa',t:nf(r.v,1)+' L \u00b7 '+Math.round(r.v/sm*100)+'%'}));
       S.push('<h2>\ud83c\udfa8 Ink by colour</h2><p>'+esc(SB.label)+' \u00b7 who drank how much</p>'+donut(its,'<b data-n="'+SB.tot+'" data-d="1">0</b><small>litres</small>'));}
+    if(SB.ytd&&SB.ytd.tot>0){const Y=SB.ytd;
+      S.push('<h2>\ud83c\udfa8 Ink used \u2014 year to date</h2><p>'+esc(Y.label)+' \u00b7 Jan 1 to '+esc(Y.asOf)+' \u00b7 litres</p><div class="ow-row">'+
+        pk(Y.tot,1,'Total so far this year','L','\ud83c\udfa8','pr-ink')+pk(Y.perDay,2,'Average per working day','L','\ud83d\udcc5','pr-pp')+
+        pk(Y.perWeek,1,'Average per week','L','\ud83d\uddd3\ufe0f','pr-gr')+pk(Y.perMon,1,'Average per month','L','\ud83d\udcc8','pr-fb')+'</div>'+
+        '<p class="pr-note">'+nf(Y.nWork,0)+' working days counted of '+nf(Y.nCal,0)+' calendar days, Jan 1 to '+esc(Y.asOf)+' (Sundays off)'+
+        (Y.partial?' \u2014 averages stop at the last month with entries, so later un-entered months don\u2019t drag them down':'')+'.</p>'+
+        (Y.months.length>1?'<h3 class="pr-h3">Month by month (litres)</h3>'+cols(Y.months,Y.vals,'#a78bfa',1):''));}
     S.push('<h2>\ud83d\udcdc Printing paper</h2><p>'+esc(SB.label)+' \u00b7 metres used</p><div class="ow-row">'+pk(SB.pmk,0,'MK paper','m','\ud83d\udcdc','pr-pp')+pk(SB.pms,0,'MS paper','m','\ud83d\udcdc','pr-gr')+(SB.ptr>0?pk(SB.ptr,0,'Transfer paper (est.)','m','\ud83d\udccb','pr-ink'):'')+'</div><p class="pr-note">'+nf(SB.rmk,1)+' MK rolls \u00b7 '+nf(SB.rms,1)+' MS rolls'+(SB.rtr>0?' \u00b7 '+nf(SB.rtr,1)+' transfer rolls':'')+'</p>');
     if(SB.tl.length>1)S.push('<h2>\ud83d\udcc8 Last '+SB.tl.length+' months</h2><p>Ink and printing paper, month by month</p><div class="pr-two"><div><h3 class="pr-h3">\ud83c\udfa8 Ink (litres)</h3>'+line(SB.tl,SB.ti,'#a78bfa',0)+'</div><div><h3 class="pr-h3">\ud83d\udcdc Paper (metres)</h3>'+line(SB.tl,SB.tp,'#60a5fa',0)+'</div></div>');
   }else S.push(none('Ink and paper','\ud83c\udfa8'));
-  {const ft=[];if(FB.has&&FB.stock>0)ft.push(pk(FB.stock/5000,1,'Fabric stock = elephants','elephants (5 t each)','\ud83d\udc18','pr-fun'));
-    if(SB.ok&&SB.pmk+SB.pms>0)ft.push(pk((SB.pmk+SB.pms)/105,1,'Paper = football pitches','pitches (105 m each)','\u26bd','pr-fun'));
-    if(SB.ok&&SB.tot>0)ft.push(pk(SB.tot/1.5,0,'Ink = cold-drink bottles','bottles (1.5 L each)','\ud83e\udd64','pr-fun'));
-    if(ft.length)S.push('<h2>\ud83c\udf89 Just for fun</h2><p>How big are our numbers? Rough comparisons</p><div class="ow-row">'+ft.join('')+'</div>');}
+  /* ---- Sublimation stock (opening 01-Dec + receiving - usage): rebuilt from the live data every time the Presentation opens ---- */
+  try{
+    const ST=subStock(),gI=SUB_GRP.filter(g=>g.kind==='ink'),cu=g=>subGrpCur(ST,g),iT=k=>ST.ink.reduce((a,r)=>a+r[k],0),pa=t=>ST.paper.find(p=>p.t===t);
+    const pmv=k=>['mk','ms'].reduce((a,t)=>a+pa(t)[k]*pa(t).len,0),since='since '+fmtDMY(SUB_OPEN.date);
+    const lastU=SUB_STK.use.filter(x=>x.date>=SUB_OPEN.date).map(x=>x.date).sort().pop(),lastR=SUB_STK.rcv.filter(x=>x.date>=SUB_OPEN.date).map(x=>x.date).sort().pop();
+    const upd='last usage entry '+(lastU?fmtDMY(lastU):'\u2013')+' \u00b7 last receiving '+(lastR?fmtDMY(lastR):'\u2013');
+    S.push('<h2>📦 Ink in stock</h2><p>Sublimation store · right now · litres</p><div class="ow-row">'+pk(iT('cur'),1,'All ink','L','📦','pr-ink')+pk(cu(gI[0]),1,'MK ink','L','🖨️','pr-pp')+pk(cu(gI[1]),1,'MS ink','L','🖨️','pr-gr')+pk(cu(gI[2]),1,'MK FLO ink','L','✨','pr-fb')+'</div><p class="pr-note">Opening stock + receiving − usage · '+esc(upd)+'</p>');
+    S.push('<h2>📜 Paper &amp; transfer tissue in stock</h2><p>Sublimation store · right now · rolls</p><div class="ow-row">'+pk(pa('mk').cur,1,'MK printing paper · '+nf(pa('mk').m,0)+' m','rolls','📜','pr-pp')+pk(pa('ms').cur,1,'MS printing paper · '+nf(pa('ms').m,0)+' m','rolls','📜','pr-gr')+pk(pa('tr').cur,1,'Transfer tissue · '+nf(pa('tr').m,0)+' m','rolls','📋','pr-ink')+'</div><p class="pr-note">'+esc(upd)+'</p>');
+    const its=ST.ink.filter(r=>r.cur>0.0001).sort((x,y)=>y.cur-x.cur),top=its.slice(0,7),tot=its.reduce((a,r)=>a+r.cur,0);
+    if(top.length){const dl=top.map(r=>({l:subShortM(r.machine)+' · '+r.c,v:r.cur,c:INKC[String(r.c).toLowerCase()]||'#a78bfa',t:nf(r.cur,1)+' L · '+Math.round(r.cur/tot*100)+'%'})),rest=tot-top.reduce((a,r)=>a+r.cur,0);
+      if(rest>0.0001)dl.push({l:'Others',v:rest,c:PAL[6],t:nf(rest,1)+' L'});
+      S.push('<h2>🎨 Ink stock by colour</h2><p>MK · MS · MK FLO · litres in store</p>'+donut(dl,'<b data-n="'+tot+'" data-d="1">0</b><small>litres in stock</small>'));}
+    const tubes=L=>'<div class="pr-tubes">'+L.map((x,k)=>'<div class="pr-tube"><b>'+nf(x.v,1)+'</b><i><u style="--h:'+Math.max(2,Math.min(100,x.p)).toFixed(1)+'%;--c:'+x.c+';--dl:'+(k*.08).toFixed(2)+'s"></u></i><small>'+x.l+'</small></div>').join('')+'</div>';
+    const ring=(p,c,l,s)=>'<div class="pr-rg"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" pathLength="100" class="rb"></circle><circle cx="60" cy="60" r="48" pathLength="100" class="rf" style="--d:'+Math.max(0,Math.min(100,p)).toFixed(1)+';stroke:'+c+'"></circle></svg><div class="rc"><em>🧻</em><b>'+nf(p,0)+'%</b></div><span>'+esc(l)+'<br><small>'+esc(s)+'</small></span></div>';
+    const left=r=>(r.o+r.rc)>0?Math.max(0,r.cur)/(r.o+r.rc)*100:0;
+    S.push('<h2>🧪 Ink tank levels</h2><p>Litres on top · level = stock now out of everything we had '+since+'</p>'+tubes(ST.ink.map(r=>({v:r.cur,p:left(r),c:INKC[String(r.c).toLowerCase()]||'#a78bfa',l:esc(subShortM(r.machine))+'<br>'+esc(r.c)}))));
+    S.push('<h2>📜 Paper roll levels</h2><p>Rolls left out of everything we had '+since+'</p><div class="pr-rings">'+ST.paper.map((p,k)=>ring(left(p),['#60a5fa','#34d399','#a78bfa'][k],p.name,nf(p.cur,1)+' of '+nf(p.o+p.rc,1)+' rolls')).join('')+'</div>');
+    S.push('<h2>🔄 Ink — stock movement</h2><p>'+since+' · litres</p><div class="ow-row">'+pk(iT('o'),1,'Opening stock','L','🏁','pr-fb')+pk(iT('rc'),1,'Received (+)','L','📥','pr-pp')+pk(iT('us'),1,'Used (−)','L','🎨','pr-ink')+pk(iT('cur'),1,'In stock now','L','📦','pr-gr')+'</div>');
+    S.push('<h2>🔄 Printing paper — stock movement</h2><p>'+since+' · metres (MK + MS)</p><div class="ow-row">'+pk(pmv('o'),0,'Opening stock','m','🏁','pr-fb')+pk(pmv('rc'),0,'Received (+)','m','📥','pr-pp')+pk(pmv('us'),0,'Used (−)','m','📜','pr-ink')+pk(pmv('cur'),0,'In stock now','m','📦','pr-gr')+'</div><p class="pr-note">Transfer tissue: '+nf(pa('tr').cur,1)+' rolls in stock · '+nf(pa('tr').rc,1)+' received · '+nf(pa('tr').us,1)+' used.</p>');
+  }catch(e){}
   S.push('<h2 class="ow-ok">\ud83c\udf1f Great work, team!</h2><p>Every kilogram, litre and metre counted keeps the factory smiling.</p><div class="ow-big pr-spin" style="text-align:center">\ud83c\udf89</div>');
+  };buildSlides();
   const root=document.createElement('div');root.id='ownerRoot';
-  root.innerHTML='<div class="ow-top"><b>TexConsume Pro</b><span id="owClk"></span><button class="btn sm" id="owX">\u2715 Exit</button></div><div class="ow-stage" id="owStage"></div><div class="ow-dots" id="owDots"></div><div class="ow-prog"><u id="owProg"></u></div><div class="ow-by">Developed by Wajid</div>';
-  document.body.appendChild(root);
-  let i=-1,paused=false;const tm=[];
-  const go=n=>{i=(n+S.length)%S.length;const st=document.getElementById('owStage');st.className='ow-stage';void st.offsetWidth;st.className='ow-stage in';st.innerHTML=S[i];
+  root.innerHTML='<div class="ow-top"><b>TexConsume Pro</b><span id="owClk"></span><button class="btn sm" id="owX">\u2715 Exit</button></div><div class="ow-stage" id="owStage"></div><div class="ow-dots" id="owDots"></div><div class="ow-prog"><u id="owProg"></u></div><div class="ow-pause" id="owPause">⏸ Paused · press Space to continue</div><div class="ow-by">Developed by Wajid</div>';
+  document.body.appendChild(root);try{document.activeElement.blur();}catch(e){}
+  let i=-1,paused=false,frozen=false,fresh=false,remain=8000,t0=0,timer=0;const tm=[],STEP=8000;   /* Space: freeze everything exactly where it is, Space again: carry on from the same point */
+  const bar=on=>{const p=document.getElementById('owProg');if(!p)return;p.style.animation='none';void p.offsetWidth;if(on)p.style.animation='owP '+(STEP/1000)+'s linear forwards';};
+  const sched=()=>{clearTimeout(timer);t0=performance.now();timer=setTimeout(()=>go(i+1),remain);};
+  const mark=()=>{root.classList.toggle('ow-pz',paused);root.classList.toggle('ow-fz',frozen);};
+  const go=n=>{i=(n+S.length)%S.length;frozen=false;mark();const st=document.getElementById('owStage');st.className='ow-stage';void st.offsetWidth;st.className='ow-stage in';st.innerHTML=S[i];
     document.getElementById('owDots').innerHTML=S.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');
-    const pg=document.getElementById('owProg');pg.style.animation='none';void pg.offsetWidth;pg.style.animation=paused?'none':'owP 8s linear forwards';
-    st.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,d=+el.dataset.d,t0=performance.now(),f=x=>{const p=Math.min(1,(x-t0)/1200),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(p<1&&document.body.contains(el))requestAnimationFrame(f);};requestAnimationFrame(f);});};
+    clearTimeout(timer);remain=STEP;fresh=paused;bar(!paused);if(!paused)sched();
+    cnt(st);};
+  const cnt=st=>{st.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,d=+el.dataset.d;let acc=0,last=performance.now();const f=x=>{if(!document.body.contains(el))return;if(!frozen)acc+=x-last;last=x;const p=Math.min(1,acc/1200),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);});};
+  const pause=()=>{paused=true;frozen=true;if(!fresh)remain=Math.max(0,remain-(performance.now()-t0));clearTimeout(timer);mark();};
+  const resume=()=>{paused=false;frozen=false;if(fresh){fresh=false;remain=STEP;bar(true);}mark();sched();};
   const tk=()=>{const d=new Date(),c=document.getElementById('owClk');if(c)c.innerHTML='<b>'+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'})+'</b>'+d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});};
-  const close=()=>{tm.forEach(clearInterval);document.removeEventListener('keydown',kd);document.removeEventListener('fullscreenchange',fc);root.remove();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}};
-  const kd=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);else if(e.key===' '){e.preventDefault();paused=!paused;go(i);}};
+  const isSp=e=>e.key===' '||e.code==='Space';
+  const close=()=>{tm.forEach(clearInterval);clearTimeout(timer);document.removeEventListener('keydown',kd,true);document.removeEventListener('keyup',ku,true);document.removeEventListener('fullscreenchange',fc);root.remove();try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}};
+  const kd=e=>{if(isSp(e)){e.preventDefault();e.stopPropagation();if(!e.repeat){if(paused)resume();else pause();}}else if(e.key==='Escape')close();else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);};
+  const ku=e=>{if(isSp(e)){e.preventDefault();e.stopPropagation();}};
   const fc=()=>{if(!document.fullscreenElement)close();};
-  document.addEventListener('keydown',kd);tk();tm.push(setInterval(tk,1000),setInterval(()=>{if(!paused)go(i+1);},8000));
+  document.addEventListener('keydown',kd,true);document.addEventListener('keyup',ku,true);tk();tm.push(setInterval(tk,1000));
+  /* LIVE: every 20 s the slides are rebuilt from the current data; if anything changed (new entry, edit, delete, new day or month) the screen updates by itself */
+  {let lastS=S.join('\u0001');tm.push(setInterval(()=>{try{
+    const was=(i>=0&&i<S.length)?S[i]:'';buildSlides();const now=S.join('\u0001');if(now===lastS)return;lastS=now;
+    if(i>=S.length)i=S.length-1;
+    const st=document.getElementById('owStage');
+    if(st&&S[i]!==was){st.innerHTML=S[i];cnt(st);}
+    document.getElementById('owDots').innerHTML=S.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');
+  }catch(e){}},20000));}
   document.getElementById('owX').onclick=close;document.getElementById('owStage').onclick=()=>go(i+1);
   try{root.requestFullscreen().then(()=>document.addEventListener('fullscreenchange',fc)).catch(()=>{});}catch(e){}
   go(0);
 }
 document.getElementById('ownerBtn').onclick=ownerMode;
+function openInvSummary(){window._invTab='owner';state.view='inventory';closeSidebar();render();}
+document.getElementById('invSumBtn').onclick=openInvSummary;
 /* ---------- AI voice: speak a question, hear the answer ---------- */
 let aiRec=null;
 function aiSay(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/[*_`#]/g,'').slice(0,900));u.lang='en-US';speechSynthesis.speak(u);}catch(e){}}
@@ -6067,6 +6255,7 @@ VIEWS.inventory=function(root){
     const ow=window._invOw||(window._invOw=(()=>{const t=new Date();return{from:P(new Date(t.getFullYear(),t.getMonth(),1)),to:today(),uom:'kg'};})());
     const dn=v=>{v=String(v==null?'':v).trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/.exec(v);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'';};
     const q=v=>nf(round(v,2),Math.abs(v%1)>1e-9?2:0);
+    if(ow.auto!==false&&ow.to&&ow.to<today())ow.to=today();   /* live: 'To' moves with the calendar until the user picks a date */
     host.innerHTML=
       '<div class="tk-bar" id="owTk"><span class="tk-t">\uD83C\uDFAB Show only</span><button type="button" class="tk" data-tkc="all">All</button><button type="button" class="tk" data-tkc="fabric">Fabric</button><button type="button" class="tk" data-tkc="ink">Ink</button><button type="button" class="tk" data-tkc="paper">Paper</button><button type="button" class="tk clr" data-tkc="clear" title="Remove every ticket and show all details">\u2715 Clear all tickets</button></div>'+
       '<div class="ow-bar" id="owBar"><label class="ow-fabdt">From<input type="date" id="owFrom" value="'+esc(ow.from)+'"></label><label class="ow-fabdt">To<input type="date" id="owTo" value="'+esc(ow.to)+'"></label>'+
@@ -6321,9 +6510,9 @@ VIEWS.inventory=function(root){
       $$('[data-cu]',host).forEach(el=>{const to=+el.dataset.cu,d=+(el.dataset.dec||0),t0=performance.now(),f=x=>{const p=Math.min(1,(x-t0)/1100),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(p<1&&document.body.contains(el))requestAnimationFrame(f);};requestAnimationFrame(f);});
       rowsCsv=[['Fabric','Colour','GSM','Received','Issued','Returned from transfer','Actual used','Returned to WH','Stock as of To']].concat(list.sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.rec,o.iss,o.ret,o.used,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x)));
     };
-    const setR=(f,t)=>{ow.from=f;ow.to=t;$('#owFrom',host).value=f;$('#owTo',host).value=t;paint();};
+    const setR=(f,t)=>{ow.from=f;ow.to=t;ow.auto=(t===today());$('#owFrom',host).value=f;$('#owTo',host).value=t;paint();};
     $('#owFrom',host).onchange=e=>{ow.from=e.target.value;paint();};
-    $('#owTo',host).onchange=e=>{ow.to=e.target.value;paint();};
+    $('#owTo',host).onchange=e=>{ow.to=e.target.value;ow.auto=(e.target.value===today());paint();};
     $('#owU',host).onchange=e=>{ow.uom=e.target.value;paint();};
     $('.ow-quick',host).onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r,t=new Date();
       if(r==='all')setR('','');else if(r==='m')setR(P(new Date(t.getFullYear(),t.getMonth(),1)),P(t));else setR(P(new Date(t.getTime()-(+r-1)*864e5)),P(t));};
@@ -6612,7 +6801,7 @@ VIEWS.data=function(root){
   $('#dExport').onclick=()=>{
     const payload={app:'TexConsume Pro',version:1,exportedAt:new Date().toISOString(),
       orders:state.orders,standards:state.standards,formulas:state.formulas,history:state.history,
-      stock:state.stock,machines:state.machines,customFactors:state.customFactors,users:state.users,fabricMaster:GC_FABRICS,garmentMaster:GARMENT_MASTER,subUsageLog:SUB_LOG,
+      stock:state.stock,machines:state.machines,customFactors:state.customFactors,users:state.users,fabricMaster:GC_FABRICS,garmentMaster:GARMENT_MASTER,subUsageLog:SUB_LOG,subStock:SUB_STK,
       inv:[].concat(state.inv.opening,state.inv.receiving,state.inv.issue,state.inv.return,state.inv.fusing,state.inv.log||[],state.inv.msl||[]),
       meta:[{id:'theme',value:state.theme},{id:'decimals',value:state.decimals}]};
     download('texconsume_backup_'+today()+'.json',JSON.stringify(payload,null,2),'application/json');
@@ -6635,6 +6824,7 @@ VIEWS.data=function(root){
       if(Array.isArray(data.fabricMaster))await dbPut('meta',{id:'fabricMaster',value:data.fabricMaster});
       if(Array.isArray(data.garmentMaster))await dbPut('meta',{id:'garmentMaster',value:data.garmentMaster});
       if(data.subUsageLog&&typeof data.subUsageLog==='object')await dbPut('meta',{id:'subUsageLog',value:data.subUsageLog});
+      if(data.subStock&&Array.isArray(data.subStock.rcv)&&Array.isArray(data.subStock.use))await dbPut('meta',{id:'subStock',value:data.subStock});
       await loadAll();applyTheme();
       const cu=state.currentUser?state.users.find(x=>x.id===state.currentUser.id):null;
       if(state.currentUser&&!cu){   /* the restored list no longer has this login: sign out cleanly */
@@ -6827,7 +7017,7 @@ function openUserModal(u){
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvDelRow" '+(!u||u.invDelRow!==false?'checked':'')+'/> Inventory — Delete one entry (delete a single row)</label>'+
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvLogDel" '+(u&&u.invLogDel===true?'checked':'')+'/> Inventory — Delete Stock Ledger log (clear the Saved &amp; deleted history)</label>'+
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvImp" '+(u&&u.invImport===true?'checked':'')+'/> Inventory — Excel upload (import Excel files into the inventory tabs)</label>'+
-      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uSubEntry" '+(u&&u.subEntry===true?'checked':'')+'/> Sublimation P/T — Monthly entry (add, edit and remove month-end ink and paper figures)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uSubEntry" '+(u&&u.subEntry===true?'checked':'')+'/> Sublimation P/T — Stock entries (receiving, weekly and month-end usage)</label>'+
     '</div>'+
     '<p class="sub" id="uRoleNote" style="margin-top:10px"></p>',
     '<button class="btn ghost" id="uCancel">Cancel</button><button class="btn primary" id="uSave">Save</button>');
