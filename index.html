@@ -848,6 +848,13 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .pr-spin{display:inline-block;animation:prS 4s ease-in-out infinite}
 @keyframes prD{to{stroke-dasharray:var(--d)}}@keyframes prL{to{stroke-dashoffset:0}}@keyframes prFd{to{opacity:1}}@keyframes prS{50%{transform:scale(1.18) rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){.pr-donut circle.sl{animation:none;stroke-dasharray:var(--d)}.pr-pl{animation:none;stroke-dashoffset:0}.pr-ar,.pr-pt,.pr-tv{animation:none;opacity:1}.pr-spin{animation:none}}
+/* ===== Presentation: Knitted Orders extras (stacked columns, legend) ===== */
+.pr-cols .pr-sg{width:72%;max-width:60px;height:0;display:flex;flex-direction:column;border-radius:14px 14px 5px 5px;overflow:hidden;animation:prG 1s .2s cubic-bezier(.2,.8,.2,1) forwards}
+.pr-cols .pr-sg u{display:block;width:100%;max-width:none;height:auto;border-radius:0;animation:none;min-height:0}
+.pr-leg{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:12px;color:#dfe6ff;font-size:clamp(13px,1.6vw,19px)}
+.pr-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+.pr-two .pr-gauge{width:min(420px,96%)}
+@media(prefers-reduced-motion:reduce){.pr-cols .pr-sg{animation:none;height:var(--h)}}
 /* ===== Summary: animated visual insights (sx-) + extra presentation charts ===== */
 @keyframes sxFade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes sxSl{from{stroke-dasharray:0 100}}
@@ -2303,6 +2310,11 @@ const SM_SUBS=[['paper','Paper & Transfer'],['ink','Sublimation Ink'],['garment'
 function smDefTab(){const t=window._smTab;return SM_SUBS.some(x=>x[0]===t)?t:(isAdminUser()?'usage':'paper');}
 function smSubNav(){const c=smDefTab();return '<div class="subnav">'+SM_SUBS.map(x=>'<div class="nav-sub'+(c===x[0]?' active':'')+'" data-ssub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>';}
 function canSubEntry(){const u=state.currentUser;return !!u&&u.role!=='viewer'&&(u.role==='admin'||u.subEntry===true);}   /* Sublimation P/T monthly entry: Admin, or a user the Admin allowed (off by default) */
+/* Knitted Orders rights. Admin always has both. A Main User has both ON until the Admin unticks them (nobody loses what they already do).
+   koEntry = may open the Order Entry tab (the order list). koEdit = may add / edit / delete / upload there.
+   Review only (View Only) sees the Order Entry list read-only. The Delay Report is open to everyone who has the Knitted Orders module. */
+function canKoEntry(){const u=state.currentUser;return !!u&&(u.role==='admin'||u.role==='viewer'||u.koEntry!==false);}
+function canKoEdit(){const u=state.currentUser;return !!u&&u.role!=='viewer'&&(u.role==='admin'||(u.koEntry!==false&&u.koEdit!==false));}
 function buildNav(){
   try{lowBellPaint();clearTimeout(window._lowT);window._lowT=setTimeout(lowCheck,1200);}catch(e){}
   $('#nav').innerHTML=NAV.map(g=>{
@@ -4951,6 +4963,62 @@ function ownerMode(){
     S.push('<h2>🔄 Ink — stock movement</h2><p>'+since+' · litres</p><div class="ow-row">'+pk(iT('o'),1,'Opening stock','L','🏁','pr-fb')+pk(iT('rc'),1,'Received (+)','L','📥','pr-pp')+pk(iT('us'),1,'Used (−)','L','🎨','pr-ink')+pk(iT('cur'),1,'In stock now','L','📦','pr-gr')+'</div>');
     S.push('<h2>🔄 Printing paper — stock movement</h2><p>'+since+' · metres (MK + MS)</p><div class="ow-row">'+pk(pmv('o'),0,'Opening stock','m','🏁','pr-fb')+pk(pmv('rc'),0,'Received (+)','m','📥','pr-pp')+pk(pmv('us'),0,'Used (−)','m','📜','pr-ink')+pk(pmv('cur'),0,'In stock now','m','📦','pr-gr')+'</div><p class="pr-note">Transfer tissue: '+nf(pa('tr').cur,1)+' rolls in stock · '+nf(pa('tr').rc,1)+' received · '+nf(pa('tr').us,1)+' used.</p>');
   }catch(e){}
+  /* ---- Knitted Orders (cuff & collar): every slide below appears only when its figures exist in Knitted Orders ---- */
+  try{const K=window.koPres&&window.koPres();if(K){
+    const T='🧶 ',SUB='Knitted Orders · Cuff &amp; Collar',pcs=v=>nf(v,0)+' pcs',cap=s=>s.charAt(0)+s.slice(1).toLowerCase();
+    const KC={'CLOSED ON TIME':'#4ade80','CLOSED LATE':'#f87171','PENDING - OVERDUE':'#fb923c','PENDING - IN TIME':'#60a5fa','NO PPC DATE':'#94a3b8'};
+    const DC={'DISPATCHED ON TIME':'#4ade80','DISPATCHED LATE':'#f87171','NOT DISPATCHED - OVERDUE':'#fb923c','NOT DISPATCHED - NOT DUE':'#60a5fa','NO SHIP DATE':'#94a3b8'};
+    const gauge=(p,sub)=>'<div class="pr-gauge"><svg viewBox="0 0 200 112"><path class="gb" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"></path><path class="gf" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="--d:'+p.toFixed(2)+' 100;stroke:'+(p>=80?'#4ade80':p>=50?'#facc15':'#f87171')+'"></path></svg><div class="pr-gc"><b data-n="'+p+'" data-d="0">0</b><b>%</b><small>'+sub+'</small></div></div>';
+    const stk=(lb,A,B,ca,cb,na,nb)=>{const mx=Math.max.apply(null,A.map((a,i)=>a+B[i]).concat([1e-9]));return '<div class="pr-cols pr-stk">'+lb.map((l,i)=>'<div><b>'+(A[i]+B[i])+'</b><div class="pr-sg" style="--h:'+Math.max(8,(A[i]+B[i])/mx*150).toFixed(0)+'px"><u style="flex:'+B[i]+';background:'+cb+'"></u><u style="flex:'+A[i]+';background:'+ca+'"></u></div><small>'+esc(l)+'</small></div>').join('')+'</div><div class="pr-leg"><span><i style="background:'+ca+'"></i>'+na+'</span><span><i style="background:'+cb+'"></i>'+nb+'</span></div>';};
+    const stDonut=(obj,list,CM,title,cen)=>{const its=list.filter(k=>obj[k]&&obj[k].n>0).map(k=>({l:cap(k),v:obj[k].n,c:CM[k],t:obj[k].n+' · '+nf(obj[k].qty,0)+' pcs'}));return its.length?'<h2>'+T+title+'</h2><p>'+SUB+' · work orders (pieces beside each)</p>'+donut(its,'<b data-n="'+K.n+'" data-d="0">0</b><small>'+cen+'</small>'):'';};
+    const S0=K.S,cu=K.cust.slice().sort((a,b)=>b.qty-a.qty);
+    /* 1 overview */
+    S.push('<h2>'+T+'Knitted Orders</h2><p>Cuff &amp; collar · live from Knitted Orders · all work orders</p><div class="ow-row">'+pk(K.n,0,'Work orders','orders','📋','pr-fb')+pk(K.qty,0,'Total quantity','pcs','🧵','pr-ink')+pk(K.cust.length,0,'Customers','customers','🤝','pr-pp')+(K.colors.length?pk(K.colors.length,0,'Colours','colours','🎨','pr-gr'):'')+'</div>');
+    /* 2 pipeline funnel */
+    S.push('<h2>'+T+'Order pipeline</h2><p>'+SUB+' · from posting to the customer</p>'+pbar('Posted',K.n,K.n,K.n+' orders · '+pcs(K.qty),'pr-ink')+pbar('Knitting closed',K.fc,K.n,K.fc+' orders · '+pcs(K.fcq),'pr-pp')+pbar('Dispatched (FGS)',K.fd,K.n,K.fd+' orders · '+pcs(K.fdq),'pr-fb')+'<p class="pr-note">Still in knitting: '+(K.n-K.fc)+' orders · still to dispatch: '+(K.n-K.fd)+' orders.</p>');
+    /* 3-4 status donuts */
+    {const a=stDonut(S0.ks,['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'],KC,'Knitting status','work orders');if(a)S.push(a);
+     const b=stDonut(S0.ds,['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'],DC,'Delivery status','work orders');if(b)S.push(b);}
+    /* 5 on-time gauges */
+    if(S0.closed>0||S0.disp>0){const g1=S0.closed?(S0.closed-S0.closedLate)/S0.closed*100:null,g2=S0.disp?S0.dispOn/S0.disp*100:null;
+      S.push('<h2>'+T+'On-time performance</h2><p>'+SUB+' · closed on time vs PPC date · dispatched on time vs Ship Date</p><div class="pr-two">'+
+        '<div><h3 class="pr-h3">🧶 Knitting on time</h3>'+(g1==null?'<p class="pr-note">No closed orders yet</p>':gauge(g1,(S0.closed-S0.closedLate)+' of '+S0.closed+' closed'))+'</div>'+
+        '<div><h3 class="pr-h3">🚚 Delivery on time</h3>'+(g2==null?'<p class="pr-note">Nothing dispatched yet</p>':gauge(g2,S0.dispOn+' of '+S0.disp+' dispatched'))+'</div></div>');}
+    /* 6 delay KPIs */
+    if(S0.closed>0||S0.disp>0)S.push('<h2>'+T+'Delay in days</h2><p>'+SUB+' · closed and dispatched orders only</p><div class="ow-row">'+(S0.closed?pk(S0.kdSum/S0.closed,1,'Average knitting delay','days','🧶','pr-ink')+pk(S0.kdMax,0,'Worst knitting delay','days','🐢','pr-gr'):'')+(S0.disp?pk(S0.ddSum/S0.disp,1,'Average dispatch delay','days','🚚','pr-pp')+pk(S0.ddMax,0,'Worst dispatch delay','days','⏰','pr-fun'):'')+'</div>'+(K.gap!=null||K.buf!=null?'<p class="pr-note">'+(K.gap!=null?'Average gap from knitting closed to dispatch: '+nf(K.gap,1)+' days. ':'')+(K.buf!=null?'Average PPC buffer (Ship date − Knits required): '+nf(K.buf,1)+' days.':'')+'</p>':''));
+    /* 7-8 customer bars + share donut */
+    if(cu.length){const t8=cu.slice(0,8);S.push('<h2>'+T+'Orders by customer</h2><p>'+SUB+' · top '+t8.length+' by quantity</p>'+t8.map((b,k)=>pbar(b.cust,b.qty,t8[0].qty,pcs(b.qty)+' · '+b.n+' WO','pr-ink',PAL[k%6])).join(''));
+      if(cu.length>1){const t6=cu.slice(0,6),its=t6.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:pcs(b.qty)+' · '+nf(b.qty/K.qty*100,0)+'%'})),rest=K.qty-t6.reduce((a,b)=>a+b.qty,0);if(rest>0.5)its.push({l:'Others',v:rest,c:PAL[6],t:pcs(rest)});
+        S.push('<h2>'+T+'Customer share</h2><p>'+SUB+' · who the quantity belongs to</p>'+donut(its,'<b data-n="'+K.qty+'" data-d="0">0</b><small>pieces</small>'));}}
+    /* 9 delivery % per customer */
+    {const d=cu.filter(b=>b.disp>0).map(b=>({l:b.cust,p:b.dispOn/b.disp*100,n:b.disp})).sort((a,b)=>b.p-a.p).slice(0,8);
+     if(d.length)S.push('<h2>'+T+'On-time delivery by customer</h2><p>'+SUB+' · % of dispatched orders sent on or before the Ship Date</p>'+d.map(x=>pbar(x.l,x.p,100,nf(x.p,0)+'% · '+x.n+' sent','pr-fb',x.p>=80?'#4ade80':x.p>=50?'#facc15':'#f87171')).join(''));
+     const k=cu.filter(b=>b.closed>0).map(b=>({l:b.cust,v:b.kdSum/b.closed,n:b.closed})).sort((a,b)=>b.v-a.v).slice(0,8);
+     if(k.length)S.push('<h2>'+T+'Average knitting delay by customer</h2><p>'+SUB+' · days after the PPC date (negative = early)</p>'+k.map(x=>pbar(x.l,Math.max(0,x.v),Math.max(1,k[0].v),nf(x.v,1)+' d · '+x.n+' closed','pr-ink',x.v>7?'#f87171':x.v>0?'#facc15':'#4ade80')).join(''));}
+    /* 10 delay bands */
+    {const bl=['On time','1–7 d','8–14 d','15–21 d','22+ d','Not due'],kb=K.bk.slice(0,6),db=K.bd.slice(0,6);
+     if(kb.some(x=>x.n)||db.some(x=>x.n))S.push('<h2>'+T+'How late? Delay bands</h2><p>'+SUB+' · number of work orders in each delay band</p><div class="pr-two"><div><h3 class="pr-h3">🧶 Knitting</h3>'+cols(bl,kb.map(x=>x.n),'#a78bfa',0)+'</div><div><h3 class="pr-h3">🚚 Dispatch</h3>'+cols(bl,db.map(x=>x.n),'#22d3ee',0)+'</div></div>');}
+    /* 11-12 monthly */
+    if(K.posted.length>1)S.push('<h2>'+T+'Orders month by month</h2><p>'+SUB+' · by posted date</p><div class="pr-two"><div><h3 class="pr-h3">📋 Work orders</h3>'+line(K.posted.map(x=>x.l),K.posted.map(x=>x.n),'#f0a500',0)+'</div><div><h3 class="pr-h3">🧵 Quantity (pcs)</h3>'+cols(K.posted.map(x=>x.l),K.posted.map(x=>x.qty),'#60a5fa',0)+'</div></div>');
+    if(K.closedM.length>1)S.push('<h2>'+T+'Knitting closed — on time vs late</h2><p>'+SUB+' · work orders closed each month</p>'+stk(K.closedM.map(x=>x.l),K.closedM.map(x=>x.on),K.closedM.map(x=>x.late),'#4ade80','#f87171','Closed on time','Closed late'));
+    /* 13 colours */
+    if(K.colors.length>1){const t6=K.colors.slice(0,6),its=t6.map((e,k)=>({l:cap(e[0]),v:e[1],c:PAL[k%6],t:pcs(e[1])})),rest=K.qty-t6.reduce((a,e)=>a+e[1],0);if(rest>0.5)its.push({l:'Others',v:rest,c:PAL[6],t:pcs(rest)});
+      S.push('<h2>'+T+'Colour mix</h2><p>'+SUB+' · quantity by colour</p>'+donut(its,'<b data-n="'+K.colors.length+'" data-d="0">0</b><small>colours</small>'));}
+    /* 14 biggest orders */
+    if(K.top.length>1&&K.top[0].v>0)S.push('<h2>'+T+'Biggest orders</h2><p>'+SUB+' · top '+K.top.length+' work orders by quantity</p>'+K.top.map(x=>pbar(x.l,x.v,K.top[0].v,pcs(x.v),'pr-pp')).join(''));
+    /* 15 overdue */
+    if(K.odN>0||K.koN>0)S.push('<h2 class="ow-w">'+T+'Needs attention</h2><p>'+SUB+' · past the date and still open</p><div class="ow-row">'+pk(K.koN,0,'Knitting overdue','orders','🧶','pr-ink')+pk(K.koQty,0,'Quantity in overdue knitting','pcs','🧵','pr-pp')+pk(K.odN,0,'Dispatch overdue','orders','🚚','pr-fun')+pk(K.odQty,0,'Quantity not yet sent','pcs','📦','pr-gr')+'</div>'+(K.odTop.length?'<h3 class="pr-h3" style="margin-top:14px">Longest waiting for dispatch (days past Ship Date)</h3>'+K.odTop.map(x=>pbar(x.l,x.v,K.odTop[0].v,x.v+' d · '+pcs(x.q),'pr-pp','#fb923c')).join(''):''));
+    /* 16 coming ship dates */
+    if(K.up.some(x=>x.qty>0))S.push('<h2>'+T+'Coming up to ship</h2><p>'+SUB+' · pieces still to dispatch, by Ship Date (customer)</p>'+cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#34d399',0)+'<p class="pr-note">Number of work orders in brackets.</p>');
+    /* 17 highlights */
+    {const c=[];if(cu.length)c.push('<div class="ow-k pr-k pr-ink"><em>🏆</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(cu[0].cust)+'</b><i>'+pcs(cu[0].qty)+' · '+nf(cu[0].qty/K.qty*100,0)+'% of all pieces</i><span>Biggest customer</span></div>');
+     const bd=cu.filter(b=>b.disp>0).sort((a,b)=>b.dispOn/b.disp-a.dispOn/a.disp||b.disp-a.disp)[0];
+     if(bd)c.push('<div class="ow-k pr-k pr-gr"><em>⭐</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(bd.cust)+'</b><i>'+nf(bd.dispOn/bd.disp*100,0)+'% on-time · '+bd.disp+' dispatched</i><span>Best on-time delivery</span></div>');
+     const wk=cu.filter(b=>b.closed>0&&b.closedLate>0).sort((a,b)=>b.closedLate/b.closed-a.closedLate/a.closed)[0];
+     if(wk)c.push('<div class="ow-k pr-k pr-pp"><em>🐢</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(wk.cust)+'</b><i>'+wk.closedLate+' of '+wk.closed+' closed late</i><span>Most late knitting</span></div>');
+     if(K.odTop.length)c.push('<div class="ow-k pr-k pr-fun"><em>⏰</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(K.odTop[0].l.split(' · ')[0])+'</b><i>'+K.odTop[0].v+' days past Ship Date</i><span>Longest waiting</span></div>');
+     if(c.length>1)S.push('<h2>'+T+'Highlights</h2><p>'+SUB+' · the story in four cards</p><div class="ow-row">'+c.join('')+'</div>');}
+  }}catch(e){}
   S.push('<h2 class="ow-ok">\ud83c\udf1f Great work, team!</h2><p>Every kilogram, litre and metre counted keeps the factory smiling.</p><div class="ow-big pr-spin" style="text-align:center">\ud83c\udf89</div>');
   };buildSlides();
   const root=document.createElement('div');root.id='ownerRoot';
@@ -4975,13 +5043,14 @@ function ownerMode(){
   const fc=()=>{if(!document.fullscreenElement)close();};
   document.addEventListener('keydown',kd,true);document.addEventListener('keyup',ku,true);tk();tm.push(setInterval(tk,1000));
   /* LIVE: every 20 s the slides are rebuilt from the current data; if anything changed (new entry, edit, delete, new day or month) the screen updates by itself */
-  {let lastS=S.join('\u0001');tm.push(setInterval(()=>{try{
+  let lastS=S.join('\u0001');const live=()=>{try{
     const was=(i>=0&&i<S.length)?S[i]:'';buildSlides();const now=S.join('\u0001');if(now===lastS)return;lastS=now;
     if(i>=S.length)i=S.length-1;
     const st=document.getElementById('owStage');
     if(st&&S[i]!==was){st.innerHTML=S[i];cnt(st);}
     document.getElementById('owDots').innerHTML=S.map((_,k)=>'<i'+(k===i?' class="on"':'')+'></i>').join('');
-  }catch(e){}},20000));}
+  }catch(e){}};tm.push(setInterval(live,20000));
+  try{if(window.koPresLoad)window.koPresLoad().then(live);}catch(e){}
   document.getElementById('owX').onclick=close;document.getElementById('owStage').onclick=()=>go(i+1);
   try{root.requestFullscreen().then(()=>document.addEventListener('fullscreenchange',fc)).catch(()=>{});}catch(e){}
   go(0);
@@ -6927,7 +6996,7 @@ function drawUserList(){
       '<div style="min-width:0"><b>'+esc(u.name||userEmail(u))+'</b><br/><span class="badge '+(u.role==='admin'?'ok':'')+'">'+roleLabel(u)+'</span>'+(isMe?' <span class="pill">you</span>':'')+
       '<p class="sub" style="margin-top:6px;word-break:break-all">'+(googleOn()?'Email':'Login')+': <b>'+esc(userEmail(u))+'</b></p>'+
       (googleOn()?'<p class="sub" style="margin-top:4px">'+(u.verified?'<span class="badge ok">&#10003; Verified by Google</span>':'<span class="badge warn">Waiting for Google verification</span><span style="display:block;margin-top:4px">No rights until this person signs in with Google using this email.</span>')+'</p>':'')+
-      '<p class="sub">'+(u.role==='admin'?'Admin panel only':u.role==='viewer'?'View only: can review and download everything, cannot add, edit or delete':permCount(u)+' of '+PERM_MODULES.length+' modules allowed'+(u.invImport===true?' · Inventory Excel upload: allowed':'')+(u.invDelAll===true?' · Inventory Delete all: allowed':'')+(u.invDelRow===false?' · Delete one entry: blocked':'')+(u.invLogDel===true?' · Ledger log delete: allowed':'')+(u.subEntry===true?' · Sublimation P/T monthly entry: allowed':''))+'</p>'+
+      '<p class="sub">'+(u.role==='admin'?'Admin panel only':u.role==='viewer'?'View only: can review and download everything, cannot add, edit or delete':permCount(u)+' of '+PERM_MODULES.length+' modules allowed'+(u.invImport===true?' · Inventory Excel upload: allowed':'')+(u.invDelAll===true?' · Inventory Delete all: allowed':'')+(u.invDelRow===false?' · Delete one entry: blocked':'')+(u.invLogDel===true?' · Ledger log delete: allowed':'')+(u.subEntry===true?' · Sublimation P/T monthly entry: allowed':'')+(u.koEntry===false?' · Knitted Orders: Delay Report only':(u.koEdit===false?' · Knitted Orders: look only':'')))+'</p>'+
       '</div>'+
       '<div class="row">'+
         (u.role!=='admin'?'<button class="btn sm'+(u.role==='viewer'?' primary':'')+'" data-vo="'+u.id+'" title="'+(u.role==='viewer'?'Review only is ON - click to give entry rights back':'Click to make this person Review only: they can see and download everything but cannot add, edit or delete')+'">👁 Review only'+(u.role==='viewer'?': ON':'')+'</button>':'')+
@@ -6960,7 +7029,9 @@ function drawMatrix(){
   const mk=(label,color,attr,tip,on)=>'<tr><td style="'+stick+';font-weight:700;white-space:nowrap;color:'+color+'">'+label+'</td>'+us.map(u=>'<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" '+attr+'="1" title="'+tip+'" '+(u.role!=='viewer'&&on(u)?'checked ':'')+(u.role==='viewer'?'disabled ':'')+'/></td>').join('')+'</tr>';
   const moreRows=mk('Inventory — Delete one entry','#c0392b','data-invdelrow','Allow this user to delete a single entry (row) in the Inventory tabs',u=>u.invDelRow!==false)+
     mk('Inventory — Delete Stock Ledger log','#c0392b','data-invlogdel','Allow this user to delete the whole Stock Ledger history (Saved &amp; deleted log)',u=>u.invLogDel===true)+
-    mk('Sublimation P/T — Monthly entry','#7c3aed','data-subentry','Allow this user to add, edit and remove the month-end entries in Sublimation P/T › Actual Usage',u=>u.subEntry===true);
+    mk('Sublimation P/T — Monthly entry','#7c3aed','data-subentry','Allow this user to add, edit and remove the month-end entries in Sublimation P/T › Actual Usage',u=>u.subEntry===true)+
+    mk('Knitted Orders — Order Entry tab','#1f3864','data-koentry','Show the Order Entry tab (the list of orders) to this user. Unticked = this user sees only the Delay Report',u=>u.koEntry!==false)+
+    mk('Knitted Orders — Edit (add / edit / delete / upload)','#c00000','data-koedit','Allow this user to add, edit, delete and upload knitted orders. Unticked = can only look at the orders (Not allowed by admin)',u=>u.koEdit!==false);
   const voRow='<tr style="background:rgba(245,158,11,.08)"><td style="'+stick+';font-weight:700;white-space:nowrap;color:#b45309">👁 Review only (View Only)</td>'+us.map(u=>'<td style="text-align:center"><input type="checkbox" data-uid="'+u.id+'" data-viewonly="1" title="Tick = can see and download everything, cannot add, edit or delete (Not allowed by admin)" '+(u.role==='viewer'?'checked ':'')+'/></td>').join('')+'</tr>';
   const foot='<tr><td style="'+stick+';font-weight:600">Quick set</td>'+us.map(u=>u.role==='viewer'?'<td style="text-align:center;color:var(--txt3)">—</td>':'<td style="text-align:center;white-space:nowrap"><button class="btn sm ghost" data-all="'+u.id+'">All</button> <button class="btn sm ghost" data-none="'+u.id+'">None</button></td>').join('')+'</tr>';
   host.innerHTML='<div class="tbl-scroll"><table class="tbl"><thead><tr>'+head+'</tr></thead><tbody>'+voRow+body+impRow+delRow+moreRows+foot+'</tbody></table></div>';
@@ -6981,7 +7052,7 @@ function drawMatrix(){
     u.invImport=!!c.checked;
     await save(u);toast(c.checked?'Excel upload right given':'Excel upload right removed','ok');
   });
-  [['data-invdelrow','invDelRow','Delete one entry'],['data-invlogdel','invLogDel','Delete Stock Ledger log'],['data-subentry','subEntry','Sublimation P/T monthly entry']].forEach(x=>{
+  [['data-invdelrow','invDelRow','Delete one entry'],['data-invlogdel','invLogDel','Delete Stock Ledger log'],['data-subentry','subEntry','Sublimation P/T monthly entry'],['data-koentry','koEntry','Knitted Orders entry tab'],['data-koedit','koEdit','Knitted Orders editing']].forEach(x=>{
     $$('input['+x[0]+']',host).forEach(c=>c.onchange=async()=>{
       const u=state.users.find(y=>y.id===c.dataset.uid);if(!u)return;
       u[x[1]]=!!c.checked;
@@ -7018,6 +7089,8 @@ function openUserModal(u){
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvLogDel" '+(u&&u.invLogDel===true?'checked':'')+'/> Inventory — Delete Stock Ledger log (clear the Saved &amp; deleted history)</label>'+
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uInvImp" '+(u&&u.invImport===true?'checked':'')+'/> Inventory — Excel upload (import Excel files into the inventory tabs)</label>'+
       '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uSubEntry" '+(u&&u.subEntry===true?'checked':'')+'/> Sublimation P/T — Stock entries (receiving, weekly and month-end usage)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uKoEntry" '+(!u||u.koEntry!==false?'checked':'')+'/> Knitted Orders — show the Order Entry tab (unticked = this user sees only the Delay Report)</label>'+
+      '<label class="row" style="grid-column:1/-1;gap:6px;font-weight:600"><input type="checkbox" id="uKoEdit" '+(!u||u.koEdit!==false?'checked':'')+'/> Knitted Orders — edit rights (add, edit, delete, Excel upload; unticked = look only)</label>'+
     '</div>'+
     '<p class="sub" id="uRoleNote" style="margin-top:10px"></p>',
     '<button class="btn ghost" id="uCancel">Cancel</button><button class="btn primary" id="uSave">Save</button>');
@@ -7057,7 +7130,9 @@ function openUserModal(u){
     rec.invDelRow=!!($('#uInvDelRow')&&$('#uInvDelRow').checked);
     rec.invLogDel=!!($('#uInvLogDel')&&$('#uInvLogDel').checked);
     rec.subEntry=!!($('#uSubEntry')&&$('#uSubEntry').checked);
-    if(role==='viewer'){rec.perms={};rec.invDelAll=false;rec.invImport=false;rec.invDelRow=false;rec.invLogDel=false;rec.subEntry=false;}   /* View Only never carries any entry right */
+    rec.koEntry=!($('#uKoEntry')&&!$('#uKoEntry').checked);
+    rec.koEdit=!($('#uKoEdit')&&!$('#uKoEdit').checked);
+    if(role==='viewer'){rec.perms={};rec.invDelAll=false;rec.invImport=false;rec.invDelRow=false;rec.invLogDel=false;rec.subEntry=false;rec.koEdit=false;}   /* View Only never carries any entry right */
     if(!editing||String(userEmail(u)).toLowerCase()!==email){rec.verified=false;delete rec.gsub;delete rec.verifiedAt;}   /* a new or changed email must be verified by Google again */
     if(passRaw)rec.pass=simpleHash(passRaw);
     await dbPut('users',rec);
@@ -7978,7 +8053,7 @@ document.addEventListener('DOMContentLoaded',init);
 </script>
 
 <script id="ko-module">
-(function(){try{var s=document.createElement('style');s.id='ko-style';s.textContent="/* ===== Knitted Orders (added module) \u2014 every rule below is scoped with .ko- / #ko\u2026, so no other screen changes ===== */\n.ko-g{--kc:#404040}.ko-n{--kc:#1f3864}.ko-r{--kc:#c00000}.ko-a{--kc:#44546a}.ko-o{--kc:#375623}\n.ko-card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}\n.ko-card-h h2{margin:0}\n.ko-keep{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt2);cursor:pointer;margin-left:auto}\n.ko-keep input{width:auto;margin:0}\n.ko-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}\n@media(max-width:520px){.ko-form{grid-template-columns:repeat(2,minmax(0,1fr))}.ko-bar .field{min-width:46%}}\n.ko-form .field label{display:flex;align-items:center;gap:7px;font-weight:650}\n.ko-form .field label i{width:10px;height:10px;border-radius:3px;background:var(--kc);flex:none}\n.ko-form .field .hint{min-height:13px}\n.ko-form .field.ko-kept input{background:color-mix(in srgb,var(--acc) 12%,var(--panel2))}\n.ko-form input.ko-bad{border-color:var(--err)}\n.ko-hint-bad{color:var(--err)!important;font-weight:600}\n.ko-addrow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}\n.ko-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}\n.ko-bar .field{min-width:138px;flex:0 1 auto}\n.ko-bar .field.grow{flex:1 1 230px}\n.ko-scroll{max-height:64vh}\n.tbl th.ko-h{background:var(--kc);color:#fff;border-bottom:0;text-transform:none;letter-spacing:0;font-size:11.5px;line-height:1.25;white-space:nowrap;text-align:center;cursor:pointer;padding:9px 8px;border-right:1px solid rgba(255,255,255,.18)}\n.tbl th.ko-h:hover{filter:brightness(1.18)}\n.ko-ar{margin-left:4px;font-size:9px;opacity:.9}\n.ko-tbl td{white-space:nowrap}\n.ko-tbl td.ko-no{text-align:center;color:var(--txt3);font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto{text-align:center;font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto .badge{font-size:10px;font-weight:700;letter-spacing:.2px}\n.ko-tbl td.ko-act{text-align:center;width:34px}\n.tbl td .ko-c{width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-size:12px}\n.tbl td .ko-c:hover{border-color:var(--line)}\n.tbl td .ko-c:focus{background:var(--bg2);border-color:var(--acc)}\n.tbl td .ko-c[type=date]{min-width:128px}\n.tbl td .ko-num{text-align:right;min-width:66px}\n.tbl td .ko-wo{font-weight:650;min-width:128px}\n.tbl td .ko-cu{min-width:120px}\n.tbl td .ko-co{min-width:104px}\n.tbl td .ko-rem{min-width:230px}\n.ko-late{color:var(--err);font-weight:700}\n.ko-ok{color:var(--ok);font-weight:700}\n.ko-warn{color:var(--warn);font-weight:700}\n.ko-dim{color:var(--txt3)}\n.ko-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--txt2)}\n.ko-foot .sp{flex:1}\n.ko-foot select{width:auto;padding:4px 8px}\n.ko-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}\n@media(max-width:900px){.ko-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:520px){.ko-kpis{grid-template-columns:minmax(0,1fr)}}\n.ko-kpis .kpi small{display:block;margin-top:3px;font-size:11.5px;color:var(--txt2)}\n.ko-kpis .kpi.bad b{color:var(--err)}\n.ko-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}\n.ko-rep th{text-align:center}\n.ko-rep td.n,.ko-rep th.n{text-align:right;font-variant-numeric:tabular-nums}\n.ko-rep tr.tot td{font-weight:700;background:var(--panel2)}\n.ko-note{font-size:12px;color:var(--txt2);margin:8px 0 0}\n.ko-asof{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}\n.ko-asof .field{max-width:190px}\n@media print{.ko-form,.ko-bar,.ko-addrow,.head-actions{display:none!important}.ko-scroll{max-height:none;overflow:visible}}\n";document.head.appendChild(s);}catch(e){}})();
+(function(){try{var s=document.createElement('style');s.id='ko-style';s.textContent="/* ===== Knitted Orders (added module) \u2014 every rule below is scoped with .ko- / #ko\u2026, so no other screen changes ===== */\n.ko-g{--kc:#404040}.ko-n{--kc:#1f3864}.ko-r{--kc:#c00000}.ko-a{--kc:#44546a}.ko-o{--kc:#375623}\n.ko-card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}\n.ko-card-h h2{margin:0}\n.ko-keep{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt2);cursor:pointer;margin-left:auto}\n.ko-keep input{width:auto;margin:0}\n.ko-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}\n@media(max-width:520px){.ko-form{grid-template-columns:repeat(2,minmax(0,1fr))}.ko-bar .field{min-width:46%}}\n.ko-form .field label{display:flex;align-items:center;gap:7px;font-weight:650}\n.ko-form .field label i{width:10px;height:10px;border-radius:3px;background:var(--kc);flex:none}\n.ko-form .field .hint{min-height:13px}\n.ko-form .field.ko-kept input{background:color-mix(in srgb,var(--acc) 12%,var(--panel2))}\n.ko-form input.ko-bad{border-color:var(--err)}\n.ko-hint-bad{color:var(--err)!important;font-weight:600}\n.ko-addrow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}\n.ko-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}\n.ko-bar .field{min-width:138px;flex:0 1 auto}\n.ko-bar .field.grow{flex:1 1 230px}\n.ko-scroll{max-height:64vh}\n.tbl th.ko-h{background:var(--kc);color:#fff;border-bottom:0;text-transform:none;letter-spacing:0;font-size:11.5px;line-height:1.25;white-space:nowrap;text-align:center;cursor:pointer;padding:9px 8px;border-right:1px solid rgba(255,255,255,.18)}\n.tbl th.ko-h:hover{filter:brightness(1.18)}\n.ko-ar{margin-left:4px;font-size:9px;opacity:.9}\n.ko-tbl td{white-space:nowrap}\n.ko-tbl td.ko-no{text-align:center;color:var(--txt3);font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto{text-align:center;font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto .badge{font-size:10px;font-weight:700;letter-spacing:.2px}\n.ko-tbl td.ko-act{text-align:center;width:34px}\n.tbl td .ko-c{width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-size:12px}\n.tbl td .ko-c:hover{border-color:var(--line)}\n.tbl td .ko-c:focus{background:var(--bg2);border-color:var(--acc)}\n.tbl td .ko-c[type=date]{min-width:128px}\n.tbl td .ko-num{text-align:right;min-width:66px}\n.tbl td .ko-wo{font-weight:650;min-width:128px}\n.tbl td .ko-cu{min-width:120px}\n.tbl td .ko-co{min-width:104px}\n.tbl td .ko-rem{min-width:230px}\n.ko-ro .ko-c:disabled{opacity:1;color:var(--txt);-webkit-text-fill-color:var(--txt);cursor:default}\n.ko-late{color:var(--err);font-weight:700}\n.ko-ok{color:var(--ok);font-weight:700}\n.ko-warn{color:var(--warn);font-weight:700}\n.ko-dim{color:var(--txt3)}\n.ko-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--txt2)}\n.ko-foot .sp{flex:1}\n.ko-foot select{width:auto;padding:4px 8px}\n.ko-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}\n@media(max-width:900px){.ko-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:520px){.ko-kpis{grid-template-columns:minmax(0,1fr)}}\n.ko-kpis .kpi small{display:block;margin-top:3px;font-size:11.5px;color:var(--txt2)}\n.ko-kpis .kpi.bad b{color:var(--err)}\n.ko-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}\n.ko-rep th{text-align:center}\n.ko-rep td.n,.ko-rep th.n{text-align:right;font-variant-numeric:tabular-nums}\n.ko-rep tr.tot td{font-weight:700;background:var(--panel2)}\n.ko-note{font-size:12px;color:var(--txt2);margin:8px 0 0}\n.ko-asof{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}\n.ko-asof .field{max-width:190px}\n@media print{.ko-form,.ko-bar,.ko-addrow,.head-actions{display:none!important}.ko-scroll{max-height:none;overflow:visible}}\n";document.head.appendChild(s);}catch(e){}})();
 /* =====================================================================
    KNITTED ORDERS  (added module — nothing above this block was edited)
    Own sidebar tab with two sub-tabs: Order Entry · Delay Report.
@@ -8014,6 +8089,7 @@ const days=(a,b)=>Math.round(dnum(b)-dnum(a));
 const fmtD=s=>{if(!isoOK(s))return '';const p=s.split('-');return p[2]+'-'+MON[+p[1]-1]+'-'+p[0].slice(2);};
 const fmtL=s=>{if(!isoOK(s))return '';const p=s.split('-');return p[2]+'-'+MON[+p[1]-1]+'-'+p[0];};
 const serial=s=>dnum(s)+25569;
+const koRO=()=>isViewOnly()||!canKoEdit();   /* look-only: Review only role, or the Admin took away this user's Knitted Orders edit rights */
 const who=()=>{const u=state.currentUser;return u?String(u.name||u.username||''):'';};
 const asOfNow=()=>isoOK(KO.asOf)?KO.asOf:today();
 const pct=v=>(Math.round(v*1000)/10)+'%';
@@ -8068,10 +8144,11 @@ function load(){
   });
   return KO.loading;
 }
-function save(){return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
+function save(){if(koRO())return Promise.resolve();return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
 
 /* ---------- 5. sidebar: the two sub-tabs sit under "Knitted Orders" (same idea as Inventory) ---------- */
-const KO_SUBS=[['orders','Order Entry'],['report','Delay Report']];
+const KO_SUBS_ALL=[['orders','Order Entry'],['report','Delay Report']];
+const koSubs=()=>KO_SUBS_ALL.filter(x=>x[0]!=='orders'||canKoEntry());
 (function(){
   const _bn=buildNav;
   buildNav=function(){
@@ -8079,7 +8156,7 @@ const KO_SUBS=[['orders','Order Entry'],['report','Delay Report']];
     try{
       if(state.view!==ID)return;
       const it=document.querySelector('#nav .nav-item[data-view="'+ID+'"]');if(!it)return;
-      it.insertAdjacentHTML('afterend','<div class="subnav">'+KO_SUBS.map(x=>'<div class="nav-sub'+(KO.tab===x[0]?' active':'')+'" data-ksub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>');
+      it.insertAdjacentHTML('afterend','<div class="subnav">'+koSubs().map(x=>'<div class="nav-sub'+(KO.tab===x[0]?' active':'')+'" data-ksub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>');
       document.querySelectorAll('#nav [data-ksub]').forEach(el=>el.onclick=e=>{e.stopPropagation();KO.tab=el.dataset.ksub;closeSidebar();render();});
     }catch(e){}
   };
@@ -8091,6 +8168,7 @@ VIEWS[ID]=function(root){
     root.innerHTML='<div class="card"><h2>Loading Knitted Orders…</h2><p class="sub">Your saved orders are being opened — this screen appears by itself in a moment.</p></div>';
     load().then(()=>{if(state.view===ID)render();});return;
   }
+  if(!canKoEntry())KO.tab='report';   /* no Order Entry right: only the Delay Report opens */
   if(KO.tab==='report')reportView(root);else ordersView(root);
 };
 
@@ -8105,16 +8183,16 @@ const fld=(id,label,cls,inner,hint)=>'<div class="field '+cls+'" id="'+id+'F"><l
 function ordersView(root){
   const asOf=asOfNow();
   root.innerHTML=
-  '<div class="page-head"><div><h1>Knitted Orders</h1><p class="sub">Add each work order once — delays and statuses work out by themselves. A Work Order can never be added twice.</p></div>'+
+  '<div class="page-head"><div><h1>Knitted Orders</h1><p class="sub">Add each work order once — delays and statuses work out by themselves. A Work Order can never be added twice.'+(koRO()?' <b>Look-only: you can search, filter and download, but not add or change orders.</b>':'')+'</p></div>'+
     '<div class="head-actions">'+
       '<button class="btn" id="koTpl" title="A blank Excel with the exact columns, ready to fill and upload">⬇ Template</button>'+
-      '<button class="btn" id="koUp" title="Upload an Excel / CSV of knitted orders — new Work Orders are added, existing ones are never repeated">⬆ Upload Excel</button>'+
+      '<button class="btn" id="koUp"'+(koRO()?' style="display:none"':'')+' title="Upload an Excel / CSV of knitted orders — new Work Orders are added, existing ones are never repeated">⬆ Upload Excel</button>'+
       '<button class="btn primary" id="koDown" title="Download the list as shown (current filters), with the automatic delay columns">⬇ Download Excel</button>'+
       (isAdminUser()?'<button class="btn danger" id="koDelAll">Delete all</button>':'')+
       '<input type="file" id="koFile" accept=".xlsx,.csv,.txt" style="display:none"/>'+
     '</div></div>'+
 
-  '<div class="card"><div class="ko-card-h"><h2>Add knitted order</h2>'+
+  '<div class="card" id="koAddCard"'+(koRO()?' style="display:none"':'')+'><div class="ko-card-h"><h2>Add knitted order</h2>'+
     '<label class="ko-keep" title="Handy when you add many work orders of the same customer"><input type="checkbox" id="koKeep"'+(KO.keep?' checked':'')+'/> Keep Customer &amp; dates for the next order</label></div>'+
     '<div class="ko-form">'+
       fld('koCust','Customer','ko-g','<input id="koCust" list="koCustList" autocomplete="off" placeholder="e.g. KLUPP SPORTS"/>')+
@@ -8141,7 +8219,7 @@ function ordersView(root){
       '<div class="field"><label for="koFTo">To</label><input id="koFTo" type="date" data-vo-ok value="'+esc(KO.f.to)+'"/></div>'+
       '<button class="btn ghost sm" id="koFClr" data-vo-ok>Clear filters</button>'+
     '</div>'+
-    '<div class="tbl-scroll ko-scroll" id="koScroll"><table class="tbl ko-tbl"><thead id="koHead"></thead><tbody id="koBody"></tbody></table></div>'+
+    '<div class="tbl-scroll ko-scroll" id="koScroll"><table class="tbl ko-tbl'+(koRO()?' ko-ro':'')+'"><thead id="koHead"></thead><tbody id="koBody"></tbody></table></div>'+
     '<div class="ko-foot" id="koFoot"></div></div>';
 
   fillLists();wireOrders();drawTable();
@@ -8156,12 +8234,13 @@ function fillLists(){
 }
 
 function rowHTML(r,c,no){
-  const ti=(f,cls)=>'<td><input class="ko-c '+cls+'" data-f="'+f+'" value="'+esc(r[f])+'" autocomplete="off"/></td>';
-  const di=f=>'<td><input class="ko-c" type="date" data-f="'+f+'" value="'+esc(r[f])+'"/></td>';
+  const ro=koRO()?' disabled':'';
+  const ti=(f,cls)=>'<td><input class="ko-c '+cls+'" data-f="'+f+'" value="'+esc(r[f])+'" autocomplete="off"'+ro+'/></td>';
+  const di=f=>'<td><input class="ko-c" type="date" data-f="'+f+'" value="'+esc(r[f])+'"'+ro+'/></td>';
   return '<tr data-id="'+esc(r.id)+'"><td class="ko-no">'+no+'</td>'+ti('cust','ko-cu')+ti('wo','ko-wo')+ti('color','ko-co')+
-    '<td><input class="ko-c ko-num" type="number" min="0" step="any" data-f="qty" value="'+esc(r.qty)+'"/></td>'+
+    '<td><input class="ko-c ko-num" type="number" min="0" step="any" data-f="qty" value="'+esc(r.qty)+'"'+ro+'/></td>'+
     di('posted')+di('req')+di('closed')+di('ship')+di('disp')+autoCells(c)+ti('remarks','ko-rem')+
-    '<td class="ko-act"><button class="icon-btn" data-del title="Delete this order">✕</button></td></tr>';
+    '<td class="ko-act">'+(ro?'':'<button class="icon-btn" data-del title="Delete this order">✕</button>')+'</td></tr>';
 }
 const autoCells=c=>'<td class="ko-auto" data-a="kd">'+dly(c.kd)+'</td><td class="ko-auto" data-a="ks">'+bdg(c.ks)+'</td><td class="ko-auto" data-a="dd">'+dly(c.dd)+'</td><td class="ko-auto" data-a="ds">'+bdg(c.ds)+'</td><td class="ko-auto" data-a="gap">'+plain(c.gap)+'</td><td class="ko-auto" data-a="buf">'+bufH(c.buf)+'</td>';
 function refreshRow(tr,r){
@@ -8218,11 +8297,11 @@ function wireOrders(){
   /* header buttons */
   $k('koTpl').onclick=templateDownload;
   $k('koDown').onclick=()=>excelDownload(false);
-  $k('koUp').onclick=()=>{if(isViewOnly()){voDeny();return;}$k('koFile').click();};
+  $k('koUp').onclick=()=>{if(koRO()){voDeny();return;}$k('koFile').click();};
   $k('koFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importFile(f);};
   const da=$k('koDelAll');
   if(da)da.onclick=()=>{
-    if(isViewOnly()){voDeny();return;}
+    if(koRO()){voDeny();return;}
     if(!KO.rows.length){toast('There is nothing to delete.');return;}
     const t=prompt('This permanently deletes all '+KO.rows.length+' knitted orders.\nType DELETE to confirm:');
     if(t!=='DELETE'){toast('Nothing deleted.');return;}
@@ -8257,7 +8336,7 @@ function wireOrders(){
   $k('koBody').onchange=onCellChange;
   $k('koBody').onclick=e=>{
     const b=e.target.closest('[data-del]');if(!b)return;
-    if(isViewOnly()){voDeny();return;}
+    if(koRO()){voDeny();return;}
     const r=byId(b.closest('tr').dataset.id);if(!r)return;
     if(!confirm('Delete work order '+r.wo+'?\nThis cannot be undone.'))return;
     KO.rows.splice(KO.rows.indexOf(r),1);reindex();save();fillLists();drawTable();toast('Deleted '+r.wo,'ok');
@@ -8267,7 +8346,7 @@ function wireOrders(){
 }
 
 function addOrder(kept,woChk){
-  if(isViewOnly()){voDeny();return;}
+  if(koRO()){voDeny();return;}
   const g=id=>{const e=$k(id);return e?e.value:'';};
   const bad=(m,id)=>{toast(m,'err');const e=$k(id);if(e)e.focus();};
   const cust=canonCust(g('koCust')),wo=clean(g('koWo')).toUpperCase(),color=clean(g('koColor')),qs=String(g('koQty')).trim();
@@ -8292,7 +8371,7 @@ function onCellChange(e){
   const inp=e.target;if(!inp.classList||!inp.classList.contains('ko-c'))return;
   const tr=inp.closest('tr'),r=byId(tr.dataset.id),f=inp.dataset.f;if(!r)return;
   const old=r[f]==null?'':r[f];
-  if(isViewOnly()){voDeny();inp.value=old;return;}
+  if(koRO()){voDeny();inp.value=old;return;}
   let v=inp.value,redo=false;
   if(f==='wo'){
     v=clean(v).toUpperCase();
@@ -8413,7 +8492,7 @@ function planImport(rows,h){
   return P;
 }
 async function importFile(file){
-  if(isViewOnly()){voDeny();return;}
+  if(koRO()){voDeny();return;}
   try{
     toast('Reading '+file.name+'…');
     const sheets=/\.(csv|txt)$/i.test(file.name)?[{name:'CSV',rows:csvRows(await file.text())}]:await readWorkbook(await file.arrayBuffer());
@@ -8437,7 +8516,7 @@ function showPlan(P,fname,sheet){
   $k('koUpYes').onclick=()=>commitPlan(P);
 }
 function commitPlan(P){
-  if(isViewOnly()){voDeny();return;}
+  if(koRO()){voDeny();return;}
   const at=Date.now(),local=new Map(KO.cust);let n=nextN();
   P.fill.forEach(x=>x.fields.forEach(f=>{x.ex[f]=x.vals[f];}));
   P.add.forEach(o=>{
@@ -8607,6 +8686,7 @@ function reportView(root){
     kpi(S.dispLate?'bad':'ok','Dispatched late',S.dispLate+' / '+S.disp,'On-time delivery: '+(S.disp?pct(S.dispOn/S.disp):'0%'))+
     kpi('warn','Avg dispatch delay',S.disp?avg1(S.ddSum/S.disp)+' d':'—','Worst: '+S.ddMax+' days late')+
     kpi(S.notDispOver?'bad':'acc','Not yet dispatched',nf(S.notDisp,0),'Qty '+nf(S.notDispQty,0)+' · '+S.notDispOver+' overdue')+'</div>';
+  try{h+=koCharts(window.koPres(asOf));}catch(e){}
   const tc=(v,d)=>v==null||v===''?'—':nf(v,d==null?0:d);
   h+='<div class="card"><h2>Customer-wise performance</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th class="ko-h ko-g" colspan="3">ORDERS</th><th class="ko-h ko-n" colspan="4">KNITTING (Closed vs KNITS REQUIRED DATE)</th><th class="ko-h ko-r" colspan="5">DISPATCH (Dispatched vs SHIP DATE)</th></tr>'+
     '<tr>'+['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Dispatched','Dispatched Late','Avg Delay (days)','Max Delay (days)','On-Time Delivery %'].map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+
@@ -8629,6 +8709,92 @@ function wireReport(){
   $k('koAsOf').onchange=e=>{KO.asOf=isoOK(e.target.value)?e.target.value:'';render();};
   $k('koToday').onclick=()=>{KO.asOf='';render();};
 }
+/* ---------- Delay Report: animated charts (read-only; each chart shows only when its figures exist) ---------- */
+(function(){try{const s=document.createElement('style');s.id='kc-style';s.textContent=
+".kc-h{margin:6px 2px 10px;font-size:18px}.kc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px}"+
+".kc-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden;animation:kcIn .7s cubic-bezier(.2,.8,.2,1) both}"+
+".kc-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#f0a500,transparent)}.kc-w{grid-column:1/-1}"+
+".kc-card h3{margin:0 0 2px;font-size:14.5px}.kc-card>p{margin:0 0 10px;font-size:12px;color:var(--txt2)}"+
+".kc-dn{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap}.kc-dw{position:relative;width:170px;flex:none}.kc-dw svg{width:100%;display:block;transform:rotate(-90deg)}"+
+".kc-dw circle.sl{fill:none;stroke-width:20;stroke-dasharray:0 100;animation:kcD 1.2s .2s cubic-bezier(.2,.8,.2,1) forwards}.kc-dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.kc-dc b{font-size:22px}.kc-dc small{font-size:11px;color:var(--txt3)}"+
+".kc-lg{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1;min-width:170px;font-size:12.5px}.kc-lg li{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center}.kc-lg i{width:11px;height:11px;border-radius:50%}"+
+".kc-br{display:grid;grid-template-columns:minmax(80px,34%) 1fr auto;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}.kc-br span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kc-br div{height:12px;border-radius:99px;background:var(--panel2);overflow:hidden}.kc-br u{display:block;height:100%;width:0;border-radius:99px;animation:kcW 1.1s .2s cubic-bezier(.2,.8,.2,1) forwards}.kc-br b{font-variant-numeric:tabular-nums}"+
+".kc-cl{display:flex;gap:8px;align-items:flex-end;height:190px;padding-top:4px}.kc-cl>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.kc-cl b{font-size:11px}.kc-cl small{font-size:10.5px;color:var(--txt3);text-align:center}"+
+".kc-cl u,.kc-sg{display:block;width:70%;max-width:46px;height:0;border-radius:8px 8px 3px 3px;animation:kcH 1s .2s cubic-bezier(.2,.8,.2,1) forwards}.kc-sg{display:flex;flex-direction:column;overflow:hidden}.kc-sg u{width:100%;max-width:none;height:auto;border-radius:0;animation:none}"+
+".kc-lgd{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--txt2);margin-top:6px}.kc-lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}"+
+".kc-gg{position:relative;width:min(260px,100%);margin:0 auto}.kc-gg svg{width:100%;display:block}.kc-gg .gb{fill:none;stroke:var(--panel2);stroke-width:16;stroke-linecap:round}.kc-gg .gf{fill:none;stroke-width:16;stroke-linecap:round;stroke-dasharray:0 100;animation:kcD 1.4s .2s cubic-bezier(.2,.8,.2,1) forwards}.kc-gc{position:absolute;left:0;right:0;bottom:2px;text-align:center}.kc-gc b{font-size:28px}.kc-gc small{display:block;font-size:11.5px;color:var(--txt3)}"+
+".kc-ln{width:100%;height:auto;overflow:visible}.kc-ln polyline{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:kcL 1.6s .2s ease forwards}.kc-ln .pt{opacity:0;animation:kcF .4s forwards}.kc-ln text{font-size:10px;fill:var(--txt3)}"+
+"@keyframes kcIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes kcD{to{stroke-dasharray:var(--d)}}@keyframes kcW{to{width:var(--w)}}@keyframes kcH{to{height:var(--h)}}@keyframes kcL{to{stroke-dashoffset:0}}@keyframes kcF{to{opacity:1}}"+
+"@media(prefers-reduced-motion:reduce){.kc-card,.kc-dw circle.sl,.kc-br u,.kc-cl u,.kc-sg,.kc-gg .gf,.kc-ln polyline,.kc-ln .pt{animation:none!important;opacity:1;stroke-dashoffset:0}.kc-dw circle.sl,.kc-gg .gf{stroke-dasharray:var(--d)}.kc-br u{width:var(--w)}.kc-cl u,.kc-sg{height:var(--h)}}"+
+"@media print{.kc-grid,.kc-h{display:none!important}}";document.head.appendChild(s);}catch(e){}})();
+function koCharts(K){
+  const PAL=['#f0a500','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#fb923c','#94a3b8'],cap=t=>t.charAt(0)+t.slice(1).toLowerCase(),pcs=v=>nf(v,0)+' pcs';
+  const KC={'CLOSED ON TIME':'#22c55e','CLOSED LATE':'#ef4444','PENDING - OVERDUE':'#fb923c','PENDING - IN TIME':'#3b82f6','NO PPC DATE':'#94a3b8'};
+  const DC={'DISPATCHED ON TIME':'#22c55e','DISPATCHED LATE':'#ef4444','NOT DISPATCHED - OVERDUE':'#fb923c','NOT DISPATCHED - NOT DUE':'#3b82f6','NO SHIP DATE':'#94a3b8'};
+  const card=(t,s,b,w)=>'<div class="kc-card'+(w?' kc-w':'')+'"><h3>'+t+'</h3><p>'+s+'</p>'+b+'</div>';
+  const donut=(its,cv,cs)=>{let st=0;const sum=its.reduce((a,x)=>a+x.v,0)||1;return '<div class="kc-dn"><div class="kc-dw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" pathLength="100" fill="none" stroke="rgba(128,128,128,.15)" stroke-width="20"></circle>'+its.map(x=>{const len=x.v/sum*100,c='<circle class="sl" cx="60" cy="60" r="44" pathLength="100" style="--d:'+Math.max(0,len-.6).toFixed(2)+' 100;stroke:'+x.c+';stroke-dashoffset:-'+st.toFixed(2)+'"></circle>';st+=len;return c;}).join('')+'</svg><div class="kc-dc"><b>'+cv+'</b><small>'+cs+'</small></div></div><ul class="kc-lg">'+its.map(x=>'<li><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+x.t+'</b></li>').join('')+'</ul></div>';};
+  const bars=(rows,mx)=>rows.map(x=>'<div class="kc-br"><span title="'+esc(x.l)+'">'+esc(x.l)+'</span><div><u style="--w:'+Math.max(3,Math.min(100,x.v/(mx||1)*100)).toFixed(1)+'%;background:'+x.c+'"></u></div><b>'+x.t+'</b></div>').join('');
+  const cols=(lb,vals,c)=>{const mx=Math.max.apply(null,vals.concat([1e-9]));return '<div class="kc-cl">'+lb.map((l,i)=>'<div><b>'+nf(vals[i],0)+'</b><u style="--h:'+Math.max(5,vals[i]/mx*140).toFixed(0)+'px;background:'+c+'"></u><small>'+esc(l)+'</small></div>').join('')+'</div>';};
+  const stk=(lb,A,B)=>{const mx=Math.max.apply(null,A.map((a,i)=>a+B[i]).concat([1e-9]));return '<div class="kc-cl">'+lb.map((l,i)=>'<div><b>'+(A[i]+B[i])+'</b><div class="kc-sg" style="--h:'+Math.max(8,(A[i]+B[i])/mx*140).toFixed(0)+'px"><u style="flex:'+B[i]+';background:#ef4444"></u><u style="flex:'+A[i]+';background:#22c55e"></u></div><small>'+esc(l)+'</small></div>').join('')+'</div><div class="kc-lgd"><span><i style="background:#22c55e"></i>On time</span><span><i style="background:#ef4444"></i>Late</span></div>';};
+  const gauge=(p,sub)=>'<div class="kc-gg"><svg viewBox="0 0 200 112"><path class="gb" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"></path><path class="gf" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="--d:'+p.toFixed(2)+' 100;stroke:'+(p>=80?'#22c55e':p>=50?'#facc15':'#ef4444')+'"></path></svg><div class="kc-gc"><b>'+nf(p,0)+'%</b><small>'+sub+'</small></div></div>';
+  const line=(lb,vals,c)=>{const W=420,H=190,px=26,py=24,n=vals.length,mx=Math.max.apply(null,vals.concat([1e-9])),X=i=>px+i*(W-2*px)/Math.max(1,n-1),Y=v=>H-30-(v/mx)*(H-30-py);const pts=vals.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1));
+    return '<svg class="kc-ln" viewBox="0 0 '+W+' '+H+'"><polyline points="'+pts.join(' ')+'" pathLength="1" style="stroke:'+c+'"></polyline>'+vals.map((v,i)=>'<circle class="pt" cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="4.5" fill="'+c+'" style="animation-delay:'+(.5+i*.12).toFixed(2)+'s"></circle><text class="pt" x="'+X(i).toFixed(1)+'" y="'+(Y(v)-9).toFixed(1)+'" text-anchor="middle" style="animation-delay:'+(.5+i*.12).toFixed(2)+'s">'+v+'</text><text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(lb[i])+'</text>').join('')+'</svg>';};
+  const S0=K.S,cu=K.cust.slice().sort((a,b)=>b.qty-a.qty),out=[];
+  const stD=(obj,list,CM)=>list.filter(k=>obj[k]&&obj[k].n>0).map(k=>({l:cap(k),v:obj[k].n,c:CM[k],t:obj[k].n+' · '+nf(obj[k].qty,0)+' pcs'}));
+  if(S0.closed>0||S0.disp>0){const g1=S0.closed?(S0.closed-S0.closedLate)/S0.closed*100:null,g2=S0.disp?S0.dispOn/S0.disp*100:null;
+    if(g1!=null)out.push(card('🧶 Knitting on time','Closed on or before the PPC date',gauge(g1,(S0.closed-S0.closedLate)+' of '+S0.closed+' closed')));
+    if(g2!=null)out.push(card('🚚 Delivery on time','Dispatched on or before the Ship Date',gauge(g2,S0.dispOn+' of '+S0.disp+' dispatched')));}
+  {const a=stD(S0.ks,['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'],KC);if(a.length)out.push(card('Knitting status','Work orders · pieces beside each',donut(a,K.n,'work orders')));
+   const b=stD(S0.ds,['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'],DC);if(b.length)out.push(card('Delivery status','Work orders · pieces beside each',donut(b,K.n,'work orders')));}
+  out.push(card('Order pipeline','From posting to the customer',bars([{l:'Posted',v:K.n,c:'#8b5cf6',t:K.n+' · '+pcs(K.qty)},{l:'Knitting closed',v:K.fc,c:'#3b82f6',t:K.fc+' · '+pcs(K.fcq)},{l:'Dispatched',v:K.fd,c:'#22c55e',t:K.fd+' · '+pcs(K.fdq)}],K.n)));
+  if(cu.length){const t8=cu.slice(0,8);out.push(card('Quantity by customer','Top '+t8.length+' · pieces and work orders',bars(t8.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:pcs(b.qty)+' · '+b.n+' WO'})),t8[0].qty)));
+    if(cu.length>1){const t6=cu.slice(0,6),its=t6.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:nf(b.qty/K.qty*100,0)+'%'})),rest=K.qty-t6.reduce((a,b)=>a+b.qty,0);if(rest>.5)its.push({l:'Others',v:rest,c:PAL[6],t:nf(rest/K.qty*100,0)+'%'});out.push(card('Customer share','Share of total pieces',donut(its,nf(K.qty,0),'pieces')));}
+    const d=cu.filter(b=>b.disp>0).map(b=>({l:b.cust,p:b.dispOn/b.disp*100,n:b.disp})).sort((a,b)=>b.p-a.p).slice(0,8);
+    if(d.length)out.push(card('On-time delivery by customer','% of dispatched orders sent on time',bars(d.map(x=>({l:x.l,v:x.p,c:x.p>=80?'#22c55e':x.p>=50?'#facc15':'#ef4444',t:nf(x.p,0)+'% · '+x.n})),100)));
+    const k=cu.filter(b=>b.closed>0).map(b=>({l:b.cust,v:b.kdSum/b.closed,n:b.closed})).sort((a,b)=>b.v-a.v).slice(0,8);
+    if(k.length)out.push(card('Average knitting delay by customer','Days after PPC date (negative = early)',bars(k.map(x=>({l:x.l,v:Math.max(0,x.v),c:x.v>7?'#ef4444':x.v>0?'#facc15':'#22c55e',t:nf(x.v,1)+' d · '+x.n})),Math.max(1,k[0].v))));}
+  {const bl=['On time','1–7 d','8–14 d','15–21 d','22+ d','Not due'],kb=K.bk.slice(0,6),db=K.bd.slice(0,6);
+   if(kb.some(x=>x.n))out.push(card('Knitting delay bands','Work orders by days late',cols(bl,kb.map(x=>x.n),'#8b5cf6')));
+   if(db.some(x=>x.n))out.push(card('Dispatch delay bands','Work orders by days late',cols(bl,db.map(x=>x.n),'#06b6d4')));}
+  if(K.posted.length>1){out.push(card('Work orders per month','By posted date',line(K.posted.map(x=>x.l),K.posted.map(x=>x.n),'#f0a500')));out.push(card('Quantity per month','Pieces by posted date',cols(K.posted.map(x=>x.l),K.posted.map(x=>x.qty),'#3b82f6')));}
+  if(K.closedM.length>1)out.push(card('Knitting closed: on time vs late','Work orders closed each month',stk(K.closedM.map(x=>x.l),K.closedM.map(x=>x.on),K.closedM.map(x=>x.late))));
+  if(K.colors.length>1){const t6=K.colors.slice(0,6),its=t6.map((e,k)=>({l:cap(e[0]),v:e[1],c:PAL[k%6],t:pcs(e[1])})),rest=K.qty-t6.reduce((a,e)=>a+e[1],0);if(rest>.5)its.push({l:'Others',v:rest,c:PAL[6],t:pcs(rest)});out.push(card('Colour mix','Pieces by colour',donut(its,K.colors.length,'colours')));}
+  if(K.top.length>1&&K.top[0].v>0)out.push(card('Biggest orders','Top '+K.top.length+' work orders by pieces',bars(K.top.map(x=>({l:x.l,v:x.v,c:'#3b82f6',t:pcs(x.v)})),K.top[0].v)));
+  if(K.odTop.length)out.push(card('⚠ Longest waiting for dispatch','Days past Ship Date · '+K.odN+' orders · '+pcs(K.odQty)+' not sent',bars(K.odTop.map(x=>({l:x.l,v:x.v,c:'#fb923c',t:x.v+' d · '+pcs(x.q)})),K.odTop[0].v)));
+  if(K.up.some(x=>x.qty>0))out.push(card('Coming up to ship','Pieces still to dispatch, by Ship Date',cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#14b8a6')));
+  return out.length?'<h2 class="kc-h">📊 Charts</h2><div class="kc-grid">'+out.join('')+'</div>':'';
+}
+
+/* ---------- Presentation feed (read-only): numbers for the full-screen Presentation. Nothing is saved or changed here. ---------- */
+window.koPresLoad=function(){return load();};
+window.koPres=function(asOf){
+  if(!KO.loaded||!KO.rows.length)return null;
+  const td=asOf||today(),items=KO.rows.map(r=>({r:r,c:calc(r,td)})),S=stats(items);
+  const mk=s=>isoOK(s)?s.slice(0,7):'';
+  const P={S:S,n:S.n,qty:S.qty,bk:bands(items,'k'),bd:bands(items,'d'),cust:Array.from(S.by.values())};
+  const bm=new Map(),cm=new Map(),col=new Map();let gs=0,gn=0,bs=0,bn=0,fc=0,fcq=0,fd=0,fdq=0;
+  items.forEach(it=>{const r=it.r,c=it.c,q=Number(r.qty)||0;
+    const m=mk(r.posted)||mk(r.req)||mk(r.ship);if(m){const z=bm.get(m)||{n:0,qty:0};z.n++;z.qty+=q;bm.set(m,z);}
+    if(r.closed&&r.req){const m2=mk(r.closed);if(m2){const z=cm.get(m2)||{on:0,late:0};if(c.ks==='CLOSED LATE')z.late++;else z.on++;cm.set(m2,z);}}
+    const ck=clean(r.color).toUpperCase();if(ck)col.set(ck,(col.get(ck)||0)+q);
+    if(c.gap!=null){gs+=c.gap;gn++;} if(c.buf!=null){bs+=c.buf;bn++;}
+    if(r.closed){fc++;fcq+=q;} if(r.disp){fd++;fdq+=q;}});
+  const ML=k=>MON[+k.slice(5)-1]+' '+k.slice(2,4);
+  P.posted=Array.from(bm.keys()).sort().slice(-8).map(k=>({l:ML(k),n:bm.get(k).n,qty:bm.get(k).qty}));
+  P.closedM=Array.from(cm.keys()).sort().slice(-8).map(k=>({l:ML(k),on:cm.get(k).on,late:cm.get(k).late}));
+  P.colors=Array.from(col.entries()).sort((a,b)=>b[1]-a[1]);
+  P.top=items.slice().sort((a,b)=>(Number(b.r.qty)||0)-(Number(a.r.qty)||0)).slice(0,6).map(it=>({l:it.r.wo+' · '+it.r.cust,v:Number(it.r.qty)||0}));
+  const od=items.filter(it=>it.c.ds==='NOT DISPATCHED - OVERDUE');
+  P.odN=od.length;P.odQty=od.reduce((a,it)=>a+(Number(it.r.qty)||0),0);
+  P.odTop=od.sort((a,b)=>b.c.dd-a.c.dd).slice(0,6).map(it=>({l:it.r.wo+' · '+it.r.cust,v:it.c.dd,q:Number(it.r.qty)||0}));
+  const ko=items.filter(it=>it.c.ks==='PENDING - OVERDUE');P.koN=ko.length;P.koQty=ko.reduce((a,it)=>a+(Number(it.r.qty)||0),0);
+  const wk=[0,0,0,0,0],wn=[0,0,0,0,0];
+  items.forEach(it=>{const r=it.r;if(r.disp||!r.ship||r.ship<td)return;const w=Math.min(4,Math.floor(days(td,r.ship)/7));wk[w]+=Number(r.qty)||0;wn[w]++;});
+  P.up=['Next 7 d','8–14 d','15–21 d','22–28 d','29 d +'].map((l,i)=>({l:l,qty:wk[i],n:wn[i]}));
+  P.gap=gn?gs/gn:null;P.buf=bn?bs/bn:null;P.fc=fc;P.fcq=fcq;P.fd=fd;P.fdq=fdq;
+  return P;
+};
+
 })();
 </script>
 
