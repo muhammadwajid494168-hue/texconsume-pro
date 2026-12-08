@@ -1236,32 +1236,6 @@ h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="TexConsume"/>
-<script>
-/* ===== TexConsume Pro - page guard =====
-   1) Ctrl+S / Cmd+S can never open the browser's "Save page as..." (no index.html download).
-      We only call preventDefault - we do NOT stop propagation - so the ERP's own Ctrl+S entry-save keeps working.
-   2) F12, Ctrl+U (view source), Ctrl+Shift+I/J/C/K and right-click menu are blocked (deterrent only).
-   Registered first, in the capture phase, so it runs before every other handler. */
-(function(){
-  'use strict';
-  var typing=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'));};
-  window.addEventListener('keydown',function(e){
-    var k=String(e.key||'').toLowerCase(),c=e.code||'',mod=e.ctrlKey||e.metaKey;
-    if(mod&&k==='s'){e.preventDefault();return;}                                   /* Save page as... */
-    if(e.key==='F12'||e.keyCode===123){e.preventDefault();return;}                 /* DevTools */
-    if(mod&&(k==='u'||c==='KeyU')){e.preventDefault();return;}                     /* View source */
-    if(mod&&e.shiftKey&&/^(KeyI|KeyJ|KeyC|KeyK)$/.test(c)){e.preventDefault();return;}   /* DevTools (Win/Linux/Mac) */
-    if(e.metaKey&&e.altKey&&/^(KeyI|KeyJ|KeyC|KeyU)$/.test(c)){e.preventDefault();return;} /* DevTools / source (Mac) */
-  },true);
-  window.addEventListener('contextmenu',function(e){
-    if(typing(e.target))return;                                                    /* keep right-click paste inside entry fields */
-    e.preventDefault();
-  },true);
-  window.addEventListener('dragstart',function(e){
-    if(e.target&&e.target.tagName==='IMG')e.preventDefault();                      /* no dragging images out */
-  },true);
-})();
-</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -1750,12 +1724,11 @@ async function dbBulk(store,list,op,onProgress){
    CLOUD SYNC  (users + inventory)
    Every PC / browser keeps a local copy (works offline) and syncs it with ONE shared Google Sheet through the
    Apps Script web app. Fill CLOUD_URL (the Web app URL). While CLOUD_URL is empty the app works exactly as before.
-   There is NO secret in this file: every device signs in with Google, the Apps Script checks the email against the
-   users list and hands back a short-lived signed session. Cloud sync therefore also needs GOOGLE_CLIENT_ID (below).
    ===================================================================== */
 const CLOUD_URL='https://script.google.com/macros/s/AKfycbyerx_pmMmwhedhXA6hY74avACOoeLNJNrSb6p6vGUv419-1JcCAvfMA-IrEud2FpU-/exec';
+const CLOUD_KEY='tc-0a536b30217cbfecdbc014e7';   /* must match SECRET in the Apps Script */
 const CLOUD_STORES=['users','inv'];
-const CLOUD={get on(){try{return !!String(CLOUD_URL).trim()&&googleOn();}catch(e){return false;}},q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
+const CLOUD={on:!!(String(CLOUD_URL).trim()&&String(CLOUD_KEY).trim()),q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
 const cloudKey=(c,id)=>c+'|'+id;
 const _dbPut0=dbPut,_dbDel0=dbDel,_dbPutMany0=dbPutMany,_dbClear0=dbClear,_dbDelFast0=dbDelFast,_dbBulk0=dbBulk,_dbAll0=dbAll;
 let _cloudPT=null,_cloudFT=null;
@@ -1884,51 +1857,16 @@ window.addEventListener('click',e=>{
   const b=t.closest('button,[role=button],.icon-btn');
   if(b&&voBtnBlocked(b)){e.preventDefault();e.stopImmediatePropagation();voDeny();}
 },true);
-/* the cloud session (signed by the Apps Script, valid for days, renewed while in use). Kept in this browser only. */
-const CSESS_KEY='tcCloudSess';let _csMem=null;
-function cloudSessGet(){
-  let s=_csMem;
-  try{const r=localStorage.getItem(CSESS_KEY);if(r)s=JSON.parse(r);}catch(e){}
-  return (s&&s.t&&Number(s.x)>Date.now()+60000)?s:null;
-}
-function cloudSessSet(t,x,em){_csMem={t:t,x:Number(x),em:String(em||'').toLowerCase()};try{localStorage.setItem(CSESS_KEY,JSON.stringify(_csMem));}catch(e){}}
-function cloudSessClear(){_csMem=null;try{localStorage.removeItem(CSESS_KEY);}catch(e){}}
 async function cloudCall(body){
-  const isLogin=!!body&&body.op==='login';
-  const sess=isLogin?null:cloudSessGet();
-  if(!isLogin&&!sess){const er=new Error('Sign in with Google to sync with the cloud.');er.code='nosession';throw er;}
   const ac=typeof AbortController!=='undefined'?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),25000):0;
   try{
-    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(isLogin?body:Object.assign({session:sess.t},body)),signal:ac?ac.signal:undefined});
+    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:CLOUD_KEY},body)),signal:ac?ac.signal:undefined});
     const tx=await r.text();let j;
     try{j=JSON.parse(tx);}catch(e){throw new Error('Cloud gave an unexpected reply — in Apps Script deploy the web app with "Who has access: Anyone".');}
-    if(!j||!j.ok){
-      const er=new Error((j&&j.error)||'Cloud error');er.code=(j&&j.code)||'';
-      if(er.code==='auth'||er.code==='denied')cloudSessClear();
-      throw er;
-    }
-    if(j.session&&!isLogin)cloudSessSet(j.session,j.exp,sess.em);   /* the server renews a session that is half used up */
+    if(!j||!j.ok)throw new Error((j&&j.error)||'Cloud error');
     return j;
-  }catch(e){if(e&&e.code)throw e;throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
+  }catch(e){throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
   finally{if(t)clearTimeout(t);}
-}
-/* Google sign-in -> cloud session. 'denied' = the Admin has not given this email access (stop); anything else = cloud not reachable (carry on locally). */
-async function cloudSignIn(idToken,email){
-  let j;
-  try{j=await cloudCall({op:'login',idToken:idToken});}
-  catch(e){if(e&&e.code==='denied')throw e;CLOUD.err=String((e&&e.message)||e);return false;}
-  cloudSessSet(j.session,j.exp,j.email||email);CLOUD.err='';
-  await cloudBind();   /* new PC: fetch the users (and inventory) now, so this person can be found in the list */
-  try{
-    const us=await dbAll('users');
-    if(us&&us.length){const old=new Map(state.users.map(u=>[u.id,u]));state.users=us.map(u=>{const o=old.get(u.id);if(o){cloudAssign(o,u);return o;}return u;});}
-  }catch(e){}
-  return true;
-}
-/* a session belongs to one person: if somebody else signs in on this PC without Google, the old session is dropped */
-function cloudOwnSession(u){
-  try{const s=cloudSessGet();if(s&&u&&s.em&&s.em!==String(userEmail(u)).toLowerCase())cloudSessClear();}catch(e){}
-  try{if(CLOUD.on&&cloudSessGet())setTimeout(()=>{try{cloudSyncNow();}catch(e){}},50);}catch(e){}
 }
 /* send queued changes (300 per call) */
 async function cloudFlush(){
@@ -2039,8 +1977,7 @@ async function cloudInit(skipBind){   /* before the app loads its data, so a new
 function cloudChip(m){
   const c=document.getElementById('cloudChip');if(!c)return;
   const n=CLOUD.q.size;let t,col='';
-  if(!cloudSessGet()){t='☁ Sign in to sync'+(n?' · '+n+' pending':'');col='#b9770e';}
-  else if(CLOUD.err){t='☁ Offline'+(n?' · '+n+' pending':'');col='#c0392b';}
+  if(CLOUD.err){t='☁ Offline'+(n?' · '+n+' pending':'');col='#c0392b';}
   else if(m==='sync'){t='☁ Syncing…';}
   else if(n){t='☁ Saving '+n+'…';col='#b9770e';}
   else{t='☁ Synced';col='#1e8e3e';}
@@ -2049,7 +1986,6 @@ function cloudChip(m){
 }
 async function cloudSyncNow(){
   if(!CLOUD.on)return;
-  if(!cloudSessGet()){CLOUD.err='Sign in with Google to sync with the cloud.';cloudChip();return;}
   cloudChip('sync');
   try{
     if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
@@ -2165,7 +2101,7 @@ async function bootHeavy(){
       if(!state.currentUser){
         const lu=document.getElementById('lUser'),lp=document.getElementById('lPass'),typing=(lu&&lu.value)||(lp&&lp.value);
         if(!wasBound&&!typing&&!loginPending)renderLogin();   /* new PC: show the users that just arrived (never wipes what is being typed) */
-        if(!CLOUD.bound)showLoginMsg(cloudSessGet()?'Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.':'Sign in with Google to load your team from the cloud.',cloudSessGet()?'err':'info');
+        if(!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
       }
     }
     await loadInv();
@@ -2471,7 +2407,6 @@ async function finishGoogle(g,pending){
 }
 function enterApp(u,note){
   state.currentUser=u;
-  cloudOwnSession(u);
   const host=$('#loginScreen');host.style.display='none';host.innerHTML='';
   loginPending=null;
   updateUserBadge();
@@ -2493,7 +2428,6 @@ async function onGoogleCred(resp){
   loginBusy(true,'Checking with Google…');
   try{
     const g=await verifyGoogleToken(resp&&resp.credential);
-    if(CLOUD.on){loginBusy(true,'Connecting to the cloud…');await cloudSignIn(resp.credential,g.email);}   /* throws if the Admin has not given this email access */
     const r=await finishGoogle(g,loginPending);
     loginBusy(false);
     enterApp(r.user,r.removedDefault?'Verified. The old default password was removed — set a new one in Users & Access if you want password login.':'');
@@ -6806,7 +6740,7 @@ VIEWS.inventory=function(root){
    ===================================================================== */
 
 function cloudCardHTML(){
-  if(!CLOUD.on)return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" style="margin:0">Not active. To share users and inventory between PCs, fill <b>CLOUD_URL</b> (Apps Script link) and <b>GOOGLE_CLIENT_ID</b> in this file, and open the app from its https address.</p></div>';
+  if(!CLOUD.on)return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" style="margin:0">Not set up. Paste the Apps Script web-app link into <b>CLOUD_URL</b> in this file to share users and inventory between PCs.</p></div>';
   return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" id="cSt" style="margin:0 0 10px"></p>'+
     '<div class="row"><button class="btn primary" id="cNow">Sync now</button><button class="btn" id="cAll">Upload everything from this PC again</button></div>'+
     '<p class="sub" style="margin:8px 0 0">Users and inventory entries are saved to the cloud automatically and appear on every PC within about 15 seconds. Orders and the rest stay on each PC.</p></div>';
@@ -7981,7 +7915,7 @@ async function init(){
   /* every time the app is opened (or reloaded) the person must sign in again: no login is ever remembered */
   try{localStorage.removeItem('tcSession');}catch(e){}
   renderLogin();           /* login box is on screen now — cloud sync and the big inventory load continue behind it */
-  if(CLOUD.on&&!CLOUD.bound)showLoginMsg(cloudSessGet()?'Connecting to the cloud… users are loading.':'Sign in with Google to load your team from the cloud.','info');
+  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Connecting to the cloud… users are loading.','info');
   bootHeavy();
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
@@ -7999,7 +7933,6 @@ async function init(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck();});
   $('#logoutBtn').onclick=()=>{
     if(!confirm('Sign out?'))return;
-    cloudSessClear();
     state.currentUser=null;
     try{localStorage.removeItem('tcSession');}catch(e){}
     updateUserBadge();
@@ -8042,6 +7975,661 @@ async function init(){
   t.filter(x=>!x.pass).forEach(x=>console.warn('FAIL:',x.name,'expected',x.exp,'got',x.got));});
 }
 document.addEventListener('DOMContentLoaded',init);
+</script>
+
+<script id="ko-module">
+(function(){try{var s=document.createElement('style');s.id='ko-style';s.textContent="/* ===== Knitted Orders (added module) \u2014 every rule below is scoped with .ko- / #ko\u2026, so no other screen changes ===== */\n.ko-g{--kc:#404040}.ko-n{--kc:#1f3864}.ko-r{--kc:#c00000}.ko-a{--kc:#44546a}.ko-o{--kc:#375623}\n.ko-card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}\n.ko-card-h h2{margin:0}\n.ko-keep{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--txt2);cursor:pointer;margin-left:auto}\n.ko-keep input{width:auto;margin:0}\n.ko-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}\n@media(max-width:520px){.ko-form{grid-template-columns:repeat(2,minmax(0,1fr))}.ko-bar .field{min-width:46%}}\n.ko-form .field label{display:flex;align-items:center;gap:7px;font-weight:650}\n.ko-form .field label i{width:10px;height:10px;border-radius:3px;background:var(--kc);flex:none}\n.ko-form .field .hint{min-height:13px}\n.ko-form .field.ko-kept input{background:color-mix(in srgb,var(--acc) 12%,var(--panel2))}\n.ko-form input.ko-bad{border-color:var(--err)}\n.ko-hint-bad{color:var(--err)!important;font-weight:600}\n.ko-addrow{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}\n.ko-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}\n.ko-bar .field{min-width:138px;flex:0 1 auto}\n.ko-bar .field.grow{flex:1 1 230px}\n.ko-scroll{max-height:64vh}\n.tbl th.ko-h{background:var(--kc);color:#fff;border-bottom:0;text-transform:none;letter-spacing:0;font-size:11.5px;line-height:1.25;white-space:nowrap;text-align:center;cursor:pointer;padding:9px 8px;border-right:1px solid rgba(255,255,255,.18)}\n.tbl th.ko-h:hover{filter:brightness(1.18)}\n.ko-ar{margin-left:4px;font-size:9px;opacity:.9}\n.ko-tbl td{white-space:nowrap}\n.ko-tbl td.ko-no{text-align:center;color:var(--txt3);font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto{text-align:center;font-variant-numeric:tabular-nums}\n.ko-tbl td.ko-auto .badge{font-size:10px;font-weight:700;letter-spacing:.2px}\n.ko-tbl td.ko-act{text-align:center;width:34px}\n.tbl td .ko-c{width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-size:12px}\n.tbl td .ko-c:hover{border-color:var(--line)}\n.tbl td .ko-c:focus{background:var(--bg2);border-color:var(--acc)}\n.tbl td .ko-c[type=date]{min-width:128px}\n.tbl td .ko-num{text-align:right;min-width:66px}\n.tbl td .ko-wo{font-weight:650;min-width:128px}\n.tbl td .ko-cu{min-width:120px}\n.tbl td .ko-co{min-width:104px}\n.tbl td .ko-rem{min-width:230px}\n.ko-late{color:var(--err);font-weight:700}\n.ko-ok{color:var(--ok);font-weight:700}\n.ko-warn{color:var(--warn);font-weight:700}\n.ko-dim{color:var(--txt3)}\n.ko-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--txt2)}\n.ko-foot .sp{flex:1}\n.ko-foot select{width:auto;padding:4px 8px}\n.ko-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}\n@media(max-width:900px){.ko-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:520px){.ko-kpis{grid-template-columns:minmax(0,1fr)}}\n.ko-kpis .kpi small{display:block;margin-top:3px;font-size:11.5px;color:var(--txt2)}\n.ko-kpis .kpi.bad b{color:var(--err)}\n.ko-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}\n.ko-rep th{text-align:center}\n.ko-rep td.n,.ko-rep th.n{text-align:right;font-variant-numeric:tabular-nums}\n.ko-rep tr.tot td{font-weight:700;background:var(--panel2)}\n.ko-note{font-size:12px;color:var(--txt2);margin:8px 0 0}\n.ko-asof{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px}\n.ko-asof .field{max-width:190px}\n@media print{.ko-form,.ko-bar,.ko-addrow,.head-actions{display:none!important}.ko-scroll{max-height:none;overflow:visible}}\n";document.head.appendChild(s);}catch(e){}})();
+/* =====================================================================
+   KNITTED ORDERS  (added module — nothing above this block was edited)
+   Own sidebar tab with two sub-tabs: Order Entry · Delay Report.
+   Data lives in the browser database (meta store, key "knitOrders"), exactly like the other local screens.
+   It only ADDS itself to the app's own lists (NAV, VIEWS, PERM_MODULES …) and reuses the app's helpers
+   (xlsx reader helpers, zipStore, modal, toast, View-Only role).
+   ===================================================================== */
+(function(){
+"use strict";
+if(typeof VIEWS==='undefined'||typeof NAV==='undefined'||typeof buildNav!=='function')return;
+const ID='knitord',KEY='knitOrders';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $k=id=>document.getElementById(id);
+
+/* ---------- 1. register with the app (adds only; nothing existing is edited) ---------- */
+(function(){
+  const pl=NAV.find(g=>g.g==='Planning');
+  if(pl&&!pl.items.some(i=>i[0]===ID))pl.items.push([ID,'Knitted Orders','▦']);
+  VIEW_TITLES[ID]='Knitted Orders';
+  if(!PERM_MODULES.some(p=>p[0]===ID)){const ix=PERM_MODULES.findIndex(p=>p[0]==='mrp');PERM_MODULES.splice(ix>=0?ix+1:PERM_MODULES.length,0,[ID,'Knitted Orders']);}
+  if(ADMIN_VIEWS.indexOf(ID)<0)ADMIN_VIEWS.push(ID);
+  ICONS[ID]='<circle cx="12" cy="12" r="8.5"/><path d="M5.2 8.6c4.6 1.4 8.4 5 10 10.4M3.6 13.2c3.5-.4 7.2 1.4 9.6 5.3M8.6 4.2c.8 3.7 3.6 6.6 9.6 7.7"/><path d="M17.5 17.5c1.6 1 3 1.7 3.5 3"/>';
+})();
+
+/* ---------- 2. state + small helpers ---------- */
+const KO={rows:[],map:new Map(),cust:new Map(),loaded:false,loading:null,tab:'orders',page:1,ps:50,sort:{k:'seq',d:-1},
+  f:{q:'',cust:'',ks:'',ds:'',df:'ship',from:'',to:''},asOf:'',keep:true};
+const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const key=s=>clean(s).toUpperCase();
+const isoOK=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const p=s.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));return d.getUTCFullYear()===p[0]&&d.getUTCMonth()===p[1]-1&&d.getUTCDate()===p[2];};
+const dnum=s=>{const p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5;};
+const days=(a,b)=>Math.round(dnum(b)-dnum(a));
+const fmtD=s=>{if(!isoOK(s))return '';const p=s.split('-');return p[2]+'-'+MON[+p[1]-1]+'-'+p[0].slice(2);};
+const fmtL=s=>{if(!isoOK(s))return '';const p=s.split('-');return p[2]+'-'+MON[+p[1]-1]+'-'+p[0];};
+const serial=s=>dnum(s)+25569;
+const who=()=>{const u=state.currentUser;return u?String(u.name||u.username||''):'';};
+const asOfNow=()=>isoOK(KO.asOf)?KO.asOf:today();
+const pct=v=>(Math.round(v*1000)/10)+'%';
+const avg1=v=>Math.round(v*10)/10;
+function reindex(){
+  KO.map=new Map();KO.cust=new Map();
+  KO.rows.forEach(r=>{KO.map.set(key(r.wo),r);const k=String(r.cust||'').toUpperCase();if(k&&!KO.cust.has(k))KO.cust.set(k,r.cust);});
+}
+const custNames=()=>Array.from(KO.cust.values()).sort((a,b)=>a.localeCompare(b));
+function canonCust(s){const c=clean(s);if(!c)return '';const k=c.toUpperCase();return KO.cust.get(k)||k;}
+const nextN=()=>KO.rows.reduce((m,r)=>r.n>m?r.n:m,0)+1;
+const byId=id=>KO.rows.find(r=>r.id===id);
+
+/* ---------- 3. the automatic part (same rules as the Delay Report Excel) ---------- */
+function calc(r,asOf){
+  const o={kd:null,ks:'',dd:null,ds:'',gap:null,buf:null};
+  if(r.req){
+    if(r.closed){o.kd=days(r.req,r.closed);o.ks=r.closed>r.req?'CLOSED LATE':'CLOSED ON TIME';}
+    else{o.kd=days(r.req,asOf);o.ks=asOf>r.req?'PENDING - OVERDUE':'PENDING - IN TIME';}
+  }else o.ks='NO PPC DATE';
+  if(r.ship){
+    if(r.disp){o.dd=days(r.ship,r.disp);o.ds=r.disp>r.ship?'DISPATCHED LATE':'DISPATCHED ON TIME';}
+    else if(asOf>r.ship){o.dd=days(r.ship,asOf);o.ds='NOT DISPATCHED - OVERDUE';}
+    else o.ds='NOT DISPATCHED - NOT DUE';
+  }else o.ds=r.disp?'DISPATCHED - NO SHIP DATE':'NO SHIP DATE';
+  if(r.closed&&r.disp)o.gap=days(r.closed,r.disp);
+  if(r.req&&r.ship)o.buf=days(r.req,r.ship);
+  return o;
+}
+const BADGE={'CLOSED LATE':'err','CLOSED ON TIME':'ok','PENDING - OVERDUE':'err','PENDING - IN TIME':'warn','DISPATCHED LATE':'err','DISPATCHED ON TIME':'ok','NOT DISPATCHED - OVERDUE':'err','NOT DISPATCHED - NOT DUE':'warn'};
+const KS_LIST=['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'];
+const DS_LIST=['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'];
+const bdg=s=>s?'<span class="badge '+(BADGE[s]||'')+'">'+esc(s)+'</span>':'<span class="ko-dim">—</span>';
+const dly=v=>v==null?'<span class="ko-dim">—</span>':'<b class="'+(v>0?'ko-late':'ko-ok')+'">'+(v>0?'+':'')+v+'</b>';
+const plain=v=>v==null?'<span class="ko-dim">—</span>':String(v);
+const bufH=v=>v==null?'<span class="ko-dim">—</span>':(v<=0?'<b class="ko-late">'+v+'</b>':String(v));
+
+/* ---------- 4. load / save ---------- */
+function load(){
+  if(KO.loaded)return Promise.resolve();
+  if(KO.loading)return KO.loading;
+  KO.loading=new Promise(res=>{
+    const done=rec=>{
+      const arr=rec&&rec.value&&Array.isArray(rec.value.rows)?rec.value.rows:[];
+      KO.rows=arr.filter(r=>r&&r.id&&r.wo);reindex();KO.loaded=true;KO.loading=null;res();
+    };
+    try{
+      if(typeof dbOK==='undefined'||!dbOK)return done(null);
+      const q=tx('meta').get(KEY);
+      q.onsuccess=()=>done(q.result||null);q.onerror=()=>done(null);
+    }catch(e){done(null);}
+  });
+  return KO.loading;
+}
+function save(){return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
+
+/* ---------- 5. sidebar: the two sub-tabs sit under "Knitted Orders" (same idea as Inventory) ---------- */
+const KO_SUBS=[['orders','Order Entry'],['report','Delay Report']];
+(function(){
+  const _bn=buildNav;
+  buildNav=function(){
+    _bn.apply(this,arguments);
+    try{
+      if(state.view!==ID)return;
+      const it=document.querySelector('#nav .nav-item[data-view="'+ID+'"]');if(!it)return;
+      it.insertAdjacentHTML('afterend','<div class="subnav">'+KO_SUBS.map(x=>'<div class="nav-sub'+(KO.tab===x[0]?' active':'')+'" data-ksub="'+x[0]+'">'+esc(x[1])+'</div>').join('')+'</div>');
+      document.querySelectorAll('#nav [data-ksub]').forEach(el=>el.onclick=e=>{e.stopPropagation();KO.tab=el.dataset.ksub;closeSidebar();render();});
+    }catch(e){}
+  };
+})();
+
+/* ---------- 6. the screen ---------- */
+VIEWS[ID]=function(root){
+  if(!KO.loaded){
+    root.innerHTML='<div class="card"><h2>Loading Knitted Orders…</h2><p class="sub">Your saved orders are being opened — this screen appears by itself in a moment.</p></div>';
+    load().then(()=>{if(state.view===ID)render();});return;
+  }
+  if(KO.tab==='report')reportView(root);else ordersView(root);
+};
+
+const TC=[
+  {k:'seq',l:'#',g:'g'},{k:'cust',l:'Customer',g:'g'},{k:'wo',l:'Work Order',g:'g'},{k:'color',l:'Color',g:'g'},{k:'qty',l:'Total Qty',g:'g'},{k:'posted',l:'Posted Date',g:'g'},
+  {k:'req',l:'KNITS REQUIRED DATE<br>(PPC)',g:'n'},{k:'closed',l:'CLOSED DATE<br>(Knitting)',g:'n'},{k:'ship',l:'SHIP DATE<br>(Customer)',g:'r'},{k:'disp',l:'DISPATCHED DATE<br>(FGS)',g:'o'},
+  {k:'kd',l:'KNITTING DELAY<br>(Days)',g:'a'},{k:'ks',l:'KNITTING<br>STATUS',g:'a'},{k:'dd',l:'DISPATCH DELAY<br>(Days)',g:'a'},{k:'ds',l:'DELIVERY<br>STATUS',g:'a'},
+  {k:'gap',l:'FGS GAP<br>Closed to Dispatch<br>(Days)',g:'a'},{k:'buf',l:'PPC BUFFER<br>Ship − Knits Req.<br>(Days)',g:'a'},{k:'remarks',l:'REMARKS',g:'o'},{k:'',l:'',g:'g'}
+];
+const fld=(id,label,cls,inner,hint)=>'<div class="field '+cls+'" id="'+id+'F"><label for="'+id+'"><i></i>'+label+'</label>'+inner+'<div class="hint"'+(hint?'':' id="'+id+'H"')+'>'+(hint||'')+'</div></div>';
+
+function ordersView(root){
+  const asOf=asOfNow();
+  root.innerHTML=
+  '<div class="page-head"><div><h1>Knitted Orders</h1><p class="sub">Add each work order once — delays and statuses work out by themselves. A Work Order can never be added twice.</p></div>'+
+    '<div class="head-actions">'+
+      '<button class="btn" id="koTpl" title="A blank Excel with the exact columns, ready to fill and upload">⬇ Template</button>'+
+      '<button class="btn" id="koUp" title="Upload an Excel / CSV of knitted orders — new Work Orders are added, existing ones are never repeated">⬆ Upload Excel</button>'+
+      '<button class="btn primary" id="koDown" title="Download the list as shown (current filters), with the automatic delay columns">⬇ Download Excel</button>'+
+      (isAdminUser()?'<button class="btn danger" id="koDelAll">Delete all</button>':'')+
+      '<input type="file" id="koFile" accept=".xlsx,.csv,.txt" style="display:none"/>'+
+    '</div></div>'+
+
+  '<div class="card"><div class="ko-card-h"><h2>Add knitted order</h2>'+
+    '<label class="ko-keep" title="Handy when you add many work orders of the same customer"><input type="checkbox" id="koKeep"'+(KO.keep?' checked':'')+'/> Keep Customer &amp; dates for the next order</label></div>'+
+    '<div class="ko-form">'+
+      fld('koCust','Customer','ko-g','<input id="koCust" list="koCustList" autocomplete="off" placeholder="e.g. KLUPP SPORTS"/>')+
+      fld('koWo','Work Order','ko-g','<input id="koWo" autocomplete="off" placeholder="e.g. KS26-0238-1"/>')+
+      fld('koColor','Color','ko-g','<input id="koColor" list="koColorList" autocomplete="off" placeholder="e.g. Black/Red"/>')+
+      fld('koQty','Total Qty','ko-g','<input id="koQty" type="number" min="0" step="any" inputmode="decimal" placeholder="0"/>')+
+      fld('koPosted','Posted Date','ko-g','<input id="koPosted" type="date" value="'+today()+'"/>')+
+      fld('koReq','KNITS REQUIRED DATE (PPC)','ko-n','<input id="koReq" type="date"/>')+
+      fld('koClosed','CLOSED DATE (Knitting)','ko-n','<input id="koClosed" type="date"/>','Leave blank until knitting closes')+
+      fld('koShip','SHIP DATE (Customer)','ko-r','<input id="koShip" type="date"/>')+
+      fld('koDisp','DISPATCHED DATE (FGS)','ko-o','<input id="koDisp" type="date"/>','Optional — add when FGS dispatches')+
+      fld('koRem','Remarks','ko-o','<input id="koRem" autocomplete="off" placeholder="Optional — reason for delay etc."/>')+
+    '</div>'+
+    '<div class="ko-addrow"><button class="btn primary" id="koAdd">+ Add order</button><span class="sub">Press Enter in any box to add. Dates can be filled later — just edit the table below.</span></div>'+
+    '<datalist id="koCustList"></datalist><datalist id="koColorList"></datalist></div>'+
+
+  '<div class="card"><div class="ko-bar">'+
+      '<div class="field grow"><label for="koQ">Search</label><input id="koQ" type="search" data-vo-ok placeholder="Customer, work order, color, remarks…" value="'+esc(KO.f.q)+'"/></div>'+
+      '<div class="field"><label for="koFCust">Customer</label><select id="koFCust" data-vo-ok></select></div>'+
+      '<div class="field"><label for="koFKs">Knitting status</label><select id="koFKs" data-vo-ok><option value="">All</option>'+KS_LIST.map(s=>'<option'+(KO.f.ks===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label for="koFDs">Delivery status</label><select id="koFDs" data-vo-ok><option value="">All</option>'+DS_LIST.map(s=>'<option'+(KO.f.ds===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label for="koFDf">Date column</label><select id="koFDf" data-vo-ok>'+[['posted','Posted Date'],['req','KNITS REQUIRED'],['closed','CLOSED'],['ship','SHIP DATE'],['disp','DISPATCHED (FGS)']].map(x=>'<option value="'+x[0]+'"'+(KO.f.df===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label for="koFFrom">From</label><input id="koFFrom" type="date" data-vo-ok value="'+esc(KO.f.from)+'"/></div>'+
+      '<div class="field"><label for="koFTo">To</label><input id="koFTo" type="date" data-vo-ok value="'+esc(KO.f.to)+'"/></div>'+
+      '<button class="btn ghost sm" id="koFClr" data-vo-ok>Clear filters</button>'+
+    '</div>'+
+    '<div class="tbl-scroll ko-scroll" id="koScroll"><table class="tbl ko-tbl"><thead id="koHead"></thead><tbody id="koBody"></tbody></table></div>'+
+    '<div class="ko-foot" id="koFoot"></div></div>';
+
+  fillLists();wireOrders();drawTable();
+}
+
+function fillLists(){
+  const cl=$k('koCustList');if(cl)cl.innerHTML=custNames().map(c=>'<option value="'+esc(c)+'"></option>').join('');
+  const co=$k('koColorList');if(co)co.innerHTML=Array.from(new Set(KO.rows.map(r=>r.color).filter(Boolean))).sort().map(c=>'<option value="'+esc(c)+'"></option>').join('');
+  const fs=$k('koFCust');
+  if(fs){const names=custNames();if(KO.f.cust&&names.indexOf(KO.f.cust)<0)KO.f.cust='';
+    fs.innerHTML='<option value="">All customers</option>'+names.map(c=>'<option value="'+esc(c)+'"'+(KO.f.cust===c?' selected':'')+'>'+esc(c)+'</option>').join('');}
+}
+
+function rowHTML(r,c,no){
+  const ti=(f,cls)=>'<td><input class="ko-c '+cls+'" data-f="'+f+'" value="'+esc(r[f])+'" autocomplete="off"/></td>';
+  const di=f=>'<td><input class="ko-c" type="date" data-f="'+f+'" value="'+esc(r[f])+'"/></td>';
+  return '<tr data-id="'+esc(r.id)+'"><td class="ko-no">'+no+'</td>'+ti('cust','ko-cu')+ti('wo','ko-wo')+ti('color','ko-co')+
+    '<td><input class="ko-c ko-num" type="number" min="0" step="any" data-f="qty" value="'+esc(r.qty)+'"/></td>'+
+    di('posted')+di('req')+di('closed')+di('ship')+di('disp')+autoCells(c)+ti('remarks','ko-rem')+
+    '<td class="ko-act"><button class="icon-btn" data-del title="Delete this order">✕</button></td></tr>';
+}
+const autoCells=c=>'<td class="ko-auto" data-a="kd">'+dly(c.kd)+'</td><td class="ko-auto" data-a="ks">'+bdg(c.ks)+'</td><td class="ko-auto" data-a="dd">'+dly(c.dd)+'</td><td class="ko-auto" data-a="ds">'+bdg(c.ds)+'</td><td class="ko-auto" data-a="gap">'+plain(c.gap)+'</td><td class="ko-auto" data-a="buf">'+bufH(c.buf)+'</td>';
+function refreshRow(tr,r){
+  const c=calc(r,asOfNow());
+  const set={kd:dly(c.kd),ks:bdg(c.ks),dd:dly(c.dd),ds:bdg(c.ds),gap:plain(c.gap),buf:bufH(c.buf)};
+  tr.querySelectorAll('td[data-a]').forEach(td=>{td.innerHTML=set[td.dataset.a];});
+}
+
+function filtered(asOf){
+  const f=KO.f,q=f.q.trim().toUpperCase(),out=[];
+  for(const r of KO.rows){
+    if(f.cust&&r.cust!==f.cust)continue;
+    if(q&&(r.cust+' '+r.wo+' '+r.color+' '+r.remarks).toUpperCase().indexOf(q)<0)continue;
+    if(f.from||f.to){const v=r[f.df]||'';if(!v)continue;if(f.from&&v<f.from)continue;if(f.to&&v>f.to)continue;}
+    const c=calc(r,asOf);
+    if(f.ks&&c.ks!==f.ks)continue;
+    if(f.ds&&c.ds!==f.ds)continue;
+    out.push({r:r,c:c});
+  }
+  return out;
+}
+function sortVal(it,k){
+  if(k==='kd'||k==='ks'||k==='dd'||k==='ds'||k==='gap'||k==='buf')return it.c[k];
+  const v=it.r[k];return k==='qty'?Number(v):String(v==null?'':v).toUpperCase();
+}
+function cmp(a,b){
+  const k=KO.sort.k,d=KO.sort.d;
+  if(k==='seq')return (d<0?b.r.at-a.r.at:a.r.at-b.r.at)||(a.r.n-b.r.n);
+  const x=sortVal(a,k),y=sortVal(b,k),xn=x===null||x===''||(typeof x==='number'&&isNaN(x)),yn=y===null||y===''||(typeof y==='number'&&isNaN(y));
+  if(xn&&yn)return a.r.n-b.r.n;if(xn)return 1;if(yn)return -1;
+  return x<y?-d:x>y?d:(a.r.n-b.r.n);
+}
+function drawTable(){
+  const body=$k('koBody');if(!body)return;
+  const asOf=asOfNow(),items=filtered(asOf);items.sort(cmp);
+  const total=items.length,pages=Math.max(1,Math.ceil(total/KO.ps));
+  if(KO.page>pages)KO.page=pages;if(KO.page<1)KO.page=1;
+  const from=(KO.page-1)*KO.ps,slice=items.slice(from,from+KO.ps);
+  $k('koHead').innerHTML='<tr>'+TC.map(c=>'<th class="ko-h ko-'+c.g+'"'+(c.k?' data-sort="'+c.k+'" title="Click to sort"':'')+'>'+c.l+(c.k&&KO.sort.k===c.k?'<span class="ko-ar">'+(KO.sort.d<0?'▼':'▲')+'</span>':'')+'</th>').join('')+'</tr>';
+  body.innerHTML=slice.length?slice.map((it,i)=>rowHTML(it.r,it.c,from+i+1)).join(''):'<tr><td colspan="'+TC.length+'" class="empty">'+(KO.rows.length?'No knitted order matches these filters.':'No knitted orders yet — add one above, or use ⬆ Upload Excel.')+'</td></tr>';
+  drawFoot(items);
+}
+function drawFoot(items){
+  const foot=$k('koFoot');if(!foot)return;
+  const total=items.length,pages=Math.max(1,Math.ceil(total/KO.ps)),from=(KO.page-1)*KO.ps,shown=Math.max(0,Math.min(KO.ps,total-from));
+  const qty=items.reduce((s,it)=>s+(Number(it.r.qty)||0),0);
+  const note=KO.asOf&&KO.asOf!==today()?' · pending orders are aged to <b>'+fmtL(KO.asOf)+'</b> (set in Delay Report)':' · pending orders are aged to today';
+  foot.innerHTML='<span>'+(total?'Showing <b>'+nf(from+1,0)+'–'+nf(from+shown,0)+'</b> of <b>'+nf(total,0)+'</b>':'<b>0</b>')+(total!==KO.rows.length?' (filtered from '+nf(KO.rows.length,0)+')':'')+' work orders · Total Qty <b>'+nf(qty,0)+'</b>'+note+'</span><span class="sp"></span>'+
+    '<span>Rows per page <select data-pgsize>'+[25,50,100,200,500].map(n=>'<option'+(KO.ps===n?' selected':'')+'>'+n+'</option>').join('')+'</select></span>'+
+    '<button class="btn sm" data-pg="prev"'+(KO.page<=1?' disabled':'')+'>‹ Prev</button><span>Page <b>'+KO.page+'</b> of '+pages+'</span><button class="btn sm" data-pg="next"'+(KO.page>=pages?' disabled':'')+'>Next ›</button>';
+}
+
+function wireOrders(){
+  /* header buttons */
+  $k('koTpl').onclick=templateDownload;
+  $k('koDown').onclick=()=>excelDownload(false);
+  $k('koUp').onclick=()=>{if(isViewOnly()){voDeny();return;}$k('koFile').click();};
+  $k('koFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importFile(f);};
+  const da=$k('koDelAll');
+  if(da)da.onclick=()=>{
+    if(isViewOnly()){voDeny();return;}
+    if(!KO.rows.length){toast('There is nothing to delete.');return;}
+    const t=prompt('This permanently deletes all '+KO.rows.length+' knitted orders.\nType DELETE to confirm:');
+    if(t!=='DELETE'){toast('Nothing deleted.');return;}
+    KO.rows=[];reindex();save();fillLists();KO.page=1;drawTable();toast('All knitted orders deleted','ok');
+  };
+  /* entry form */
+  const kept=on=>['koCustF','koPostedF','koReqF','koShipF'].forEach(i=>{const e=$k(i);if(e)e.classList.toggle('ko-kept',!!on);});
+  ['koCust','koPosted','koReq','koShip'].forEach(i=>$k(i).addEventListener('input',()=>$k(i+'F').classList.remove('ko-kept')));
+  $k('koKeep').onchange=e=>{KO.keep=e.target.checked;};
+  const woChk=()=>{
+    const v=key($k('koWo').value),h=$k('koWoH'),x=v?KO.map.get(v):null;
+    $k('koWo').classList.toggle('ko-bad',!!x);
+    h.className='hint'+(x?' ko-hint-bad':'');
+    h.textContent=x?'Already in the list ('+x.cust+(x.color?' · '+x.color:'')+', qty '+x.qty+') — cannot add again':'';
+    $k('koAdd').disabled=!!x;
+  };
+  $k('koWo').addEventListener('input',woChk);
+  $k('koAdd').onclick=()=>addOrder(kept,woChk);
+  document.querySelectorAll('.ko-form input').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$k('koAdd').disabled)addOrder(kept,woChk);}}));
+  /* filters */
+  const redraw=()=>{KO.page=1;drawTable();};let qt=null;
+  $k('koQ').oninput=e=>{KO.f.q=e.target.value;clearTimeout(qt);qt=setTimeout(redraw,140);};
+  $k('koFCust').onchange=e=>{KO.f.cust=e.target.value;redraw();};
+  $k('koFKs').onchange=e=>{KO.f.ks=e.target.value;redraw();};
+  $k('koFDs').onchange=e=>{KO.f.ds=e.target.value;redraw();};
+  $k('koFDf').onchange=e=>{KO.f.df=e.target.value;redraw();};
+  $k('koFFrom').onchange=e=>{KO.f.from=e.target.value;redraw();};
+  $k('koFTo').onchange=e=>{KO.f.to=e.target.value;redraw();};
+  $k('koFClr').onclick=()=>{KO.f={q:'',cust:'',ks:'',ds:'',df:'ship',from:'',to:''};['koQ','koFFrom','koFTo'].forEach(i=>$k(i).value='');$k('koFCust').value='';$k('koFKs').value='';$k('koFDs').value='';$k('koFDf').value='ship';redraw();};
+  /* table: sort, edit, delete, paging */
+  $k('koHead').onclick=e=>{const th=e.target.closest('th[data-sort]');if(!th)return;const k=th.dataset.sort;KO.sort=KO.sort.k===k?{k:k,d:-KO.sort.d}:{k:k,d:(k==='seq'?-1:1)};drawTable();};
+  $k('koBody').onchange=onCellChange;
+  $k('koBody').onclick=e=>{
+    const b=e.target.closest('[data-del]');if(!b)return;
+    if(isViewOnly()){voDeny();return;}
+    const r=byId(b.closest('tr').dataset.id);if(!r)return;
+    if(!confirm('Delete work order '+r.wo+'?\nThis cannot be undone.'))return;
+    KO.rows.splice(KO.rows.indexOf(r),1);reindex();save();fillLists();drawTable();toast('Deleted '+r.wo,'ok');
+  };
+  $k('koFoot').onclick=e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;KO.page+=b.dataset.pg==='next'?1:-1;drawTable();};
+  $k('koFoot').onchange=e=>{if(e.target.matches('[data-pgsize]')){KO.ps=Number(e.target.value)||50;KO.page=1;drawTable();}};
+}
+
+function addOrder(kept,woChk){
+  if(isViewOnly()){voDeny();return;}
+  const g=id=>{const e=$k(id);return e?e.value:'';};
+  const bad=(m,id)=>{toast(m,'err');const e=$k(id);if(e)e.focus();};
+  const cust=canonCust(g('koCust')),wo=clean(g('koWo')).toUpperCase(),color=clean(g('koColor')),qs=String(g('koQty')).trim();
+  if(!cust)return bad('Enter the Customer first.','koCust');
+  if(!wo)return bad('Enter the Work Order.','koWo');
+  const ex=KO.map.get(key(wo));
+  if(ex)return bad('Work Order '+wo+' is already in the list ('+ex.cust+', qty '+ex.qty+'). Duplicates are not allowed.','koWo');
+  if(qs===''||!isFinite(Number(qs))||Number(qs)<0)return bad('Enter Total Qty as a number.','koQty');
+  const d={};[['posted','koPosted'],['req','koReq'],['closed','koClosed'],['ship','koShip'],['disp','koDisp']].forEach(x=>{const v=g(x[1]);d[x[0]]=isoOK(v)?v:'';});
+  KO.rows.push({id:'k'+uid(),n:nextN(),at:Date.now(),by:who(),cust:cust,wo:wo,color:color,qty:Number(qs),posted:d.posted,req:d.req,closed:d.closed,ship:d.ship,disp:d.disp,remarks:clean(g('koRem'))});
+  reindex();save();
+  KO.keep=$k('koKeep').checked;
+  ['koWo','koColor','koQty','koClosed','koDisp','koRem'].forEach(i=>{$k(i).value='';});
+  if(KO.keep){$k('koCust').value=cust;kept(true);}
+  else{['koCust','koReq','koShip'].forEach(i=>{$k(i).value='';});$k('koPosted').value=today();kept(false);}
+  woChk();fillLists();KO.page=1;drawTable();
+  toast('Added '+wo,'ok');
+  $k(KO.keep?'koWo':'koCust').focus();
+}
+
+function onCellChange(e){
+  const inp=e.target;if(!inp.classList||!inp.classList.contains('ko-c'))return;
+  const tr=inp.closest('tr'),r=byId(tr.dataset.id),f=inp.dataset.f;if(!r)return;
+  const old=r[f]==null?'':r[f];
+  if(isViewOnly()){voDeny();inp.value=old;return;}
+  let v=inp.value,redo=false;
+  if(f==='wo'){
+    v=clean(v).toUpperCase();
+    if(!v){toast('Work Order cannot be empty.','err');inp.value=old;return;}
+    const o=KO.map.get(key(v));
+    if(o&&o!==r){toast('Work Order '+v+' is already in the list — duplicates are not allowed.','err');inp.value=old;return;}
+    r.wo=v;inp.value=v;reindex();
+  }else if(f==='cust'){
+    v=canonCust(v);if(!v){toast('Customer cannot be empty.','err');inp.value=old;return;}
+    r.cust=v;inp.value=v;reindex();redo=true;
+  }else if(f==='qty'){
+    if(v===''||!isFinite(Number(v))||Number(v)<0){toast('Total Qty must be a number.','err');inp.value=old;return;}
+    r.qty=Number(v);
+  }else if(f==='color'||f==='remarks'){r[f]=clean(v);inp.value=r[f];}
+  else r[f]=isoOK(v)?v:'';
+  save();refreshRow(tr,r);
+  if(redo)fillLists();
+  if(f==='qty'||f==='cust'||f==='wo')drawFootOnly();
+}
+function drawFootOnly(){drawFoot(filtered(asOfNow()));}
+
+/* ---------- 7. Excel / CSV upload ---------- */
+const LBL={posted:'Posted Date',req:'KNITS REQUIRED DATE',closed:'CLOSED DATE',ship:'SHIP DATE',disp:'DISPATCHED DATE'};
+function hdrField(cell){
+  const s=String(cell==null?'':cell).toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!s)return '';
+  if(/^(customer|customername|buyer|client)$/.test(s))return 'cust';
+  if(/^(workorder|workorderno|workordernumber|workorderid|wo|wono)$/.test(s))return 'wo';
+  if(/^(color|colour)$/.test(s))return 'color';
+  if(/^(totalqty|qty|quantity|totalquantity|orderqty)$/.test(s))return 'qty';
+  if(/^(posteddate|postdate|posted|postedon)$/.test(s))return 'posted';
+  if(/^(knitsrequired|knitrequired|ppcdate)/.test(s))return 'req';
+  if(/^closed(on)?$/.test(s)||/^closeddate/.test(s))return 'closed';
+  if(/^(shipdate|customershipdate|shippingdate)/.test(s))return 'ship';
+  if(/^(dispatcheddate|dispatchdate|fgsdate|fgsdispatch)/.test(s))return 'disp';
+  if(/^(remarks?|reasons?|notes?|comments?)$/.test(s))return 'remarks';
+  return '';
+}
+function findHeader(rows){
+  let best=null;
+  for(let i=0;i<Math.min(rows.length,30);i++){
+    const r=rows[i]||[],map={};let score=0;
+    r.forEach((cell,ci)=>{const f=hdrField(cell);if(f&&map[f]===undefined){map[f]=ci;score++;}});
+    if(map.wo!==undefined&&score>=2&&(!best||score>best.score))best={row:i,map:map,score:score};
+  }
+  return best;
+}
+async function readWorkbook(buf){
+  const u8=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('This is not an .xlsx file (an old .xls must be saved as .xlsx first)');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};
+  for(let i=0;i<n&&dv.getUint32(p,true)===0x02014b50;i++){
+    const nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),c:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};
+    p+=46+nl+el+cl;
+  }
+  const get=async nm=>{
+    const f=files[nm];if(!f)return null;
+    const st=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),raw=u8.subarray(st,st+f.c);
+    if(f.m===0)return td.decode(raw);
+    if(typeof DecompressionStream==='undefined')throw new Error('This browser cannot open .xlsx — use the latest Chrome / Edge, or save the sheet as CSV');
+    const ds=new DecompressionStream('deflate-raw'),w=ds.writable.getWriter();w.write(raw);w.close();
+    return new Response(ds.readable).text();
+  };
+  const wb=await get('xl/workbook.xml');if(wb==null)throw new Error('This is not a valid .xlsx file');
+  const relMap={};((await get('xl/_rels/workbook.xml.rels'))||'').match(/<Relationship\b[^>]*>/g)?.forEach(t=>{const id=/\bId="([^"]*)"/.exec(t),tg=/\bTarget="([^"]*)"/.exec(t);if(id&&tg)relMap[id[1]]=tg[1];});
+  const sheets=(wb.match(/<sheet\b[^>]*>/g)||[]).map(t=>{const nm=/\bname="([^"]*)"/.exec(t),id=/\br:id="([^"]*)"/.exec(t);return {name:nm?xmlDec(nm[1]):'',path:id&&relMap[id[1]]};});
+  if(!sheets.length)throw new Error('No sheet found in this file');
+  const ssx=await get('xl/sharedStrings.xml'),ss=[];
+  if(ssx)(ssx.match(/<si\b[^>]*>[\s\S]*?<\/si>|<si\b[^>]*\/>/g)||[]).forEach(si=>ss.push(xlText(si)));
+  const out=[];
+  for(const sh of sheets.slice(0,12)){
+    const path=(sh.path||'worksheets/sheet1.xml').replace(/^\/?(xl\/)?/,'xl/'),sx=await get(path);if(sx==null)continue;
+    const rows=[],rowRe=/<row\b[^>]*?(?:\/>|>[\s\S]*?<\/row>)/g;let m;
+    while((m=rowRe.exec(sx))!==null){
+      const rw=m[0],rn=/\br="(\d+)"/.exec(/^<row\b[^>]*/.exec(rw)[0]),ri=rn?+rn[1]-1:rows.length,arr=[];
+      (rw.match(/<c\b[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g)||[]).forEach((c,k)=>{
+        const head=/^<c\b[^>]*/.exec(c)[0],ref=/\br="([^"]*)"/.exec(head),t=(/\bt="([^"]*)"/.exec(head)||[])[1],v=/<v>([\s\S]*?)<\/v>/.exec(c);
+        let val='';
+        if(t==='inlineStr')val=xlText(c);
+        else if(v){const raw=v[1];if(t==='s')val=ss[+raw]!==undefined?ss[+raw]:'';else if(t==='str'||t==='e')val=xmlDec(raw);else if(t==='b')val=raw==='1'?'TRUE':'FALSE';else{const x=Number(raw);val=(raw===''||isNaN(x))?xmlDec(raw):x;}}
+        arr[ref?xlColIdx(ref[1]):k]=val;
+      });
+      rows[ri]=arr;
+    }
+    out.push({name:sh.name,rows:Array.from(rows,r=>r||[])});
+  }
+  return out;
+}
+function planImport(rows,h){
+  const P={read:0,add:[],fill:[],dup:[],bad:[]},seen=new Set(),map=h.map;
+  for(let i=h.row+1;i<rows.length;i++){
+    const r=rows[i]||[],g=f=>map[f]===undefined?'':r[map[f]];
+    const wo=clean(g('wo')),cu=clean(g('cust'));
+    if(!wo&&!cu)continue;
+    P.read++;
+    if(!wo){P.bad.push({row:i+1,wo:'',why:'Work Order is blank'});continue;}
+    const o={cust:cu,wo:wo.toUpperCase(),color:clean(g('color')),remarks:clean(g('remarks')),qty:0};
+    let q=g('qty');
+    if(q!==''&&q!=null){q=typeof q==='number'?q:Number(String(q).replace(/,/g,'').trim());if(!isFinite(q)||q<0){P.bad.push({row:i+1,wo:o.wo,why:'Total Qty is not a number'});continue;}o.qty=q;}
+    let why='';
+    ['posted','req','closed','ship','disp'].forEach(f=>{const d=invDate(g(f));if(d===null||(d&&!isoOK(d))){why=why||('Date in '+LBL[f]+' is not valid');o[f]='';}else o[f]=d||'';});
+    if(why){P.bad.push({row:i+1,wo:o.wo,why:why});continue;}
+    const k=key(o.wo);
+    if(seen.has(k)){P.dup.push({wo:o.wo,why:'repeated inside this file'});continue;}
+    seen.add(k);
+    const ex=KO.map.get(k);
+    if(ex){
+      const fields=['color','posted','req','closed','ship','disp','remarks'].filter(f=>!ex[f]&&o[f]);
+      if(!(Number(ex.qty)>0)&&o.qty>0)fields.push('qty');
+      if(fields.length)P.fill.push({ex:ex,vals:o,fields:fields});
+      P.dup.push({wo:o.wo,why:'already in the list'});continue;
+    }
+    if(!o.cust){P.bad.push({row:i+1,wo:o.wo,why:'Customer is blank'});continue;}
+    P.add.push(o);
+  }
+  return P;
+}
+async function importFile(file){
+  if(isViewOnly()){voDeny();return;}
+  try{
+    toast('Reading '+file.name+'…');
+    const sheets=/\.(csv|txt)$/i.test(file.name)?[{name:'CSV',rows:csvRows(await file.text())}]:await readWorkbook(await file.arrayBuffer());
+    let best=null;sheets.forEach(sh=>{const h=findHeader(sh.rows);if(h&&(!best||h.score>best.h.score))best={sh:sh,h:h};});
+    if(!best){modal('Upload Excel','<p>This file does not have a <b>Work Order</b> column, so nothing was added.</p><p class="sub">Use <b>⬇ Template</b> for the exact columns: Customer, Work Order, Color, Total Qty, Posted Date, KNITS REQUIRED DATE (PPC), CLOSED DATE (Knitting), SHIP DATE (Customer).</p>','<button class="btn primary" data-close2>OK</button>');const b=document.querySelector('#modalRoot [data-close2]');if(b)b.onclick=closeModal;return;}
+    showPlan(planImport(best.sh.rows,best.h),file.name,best.sh.name);
+  }catch(e){toast('Upload failed: '+e.message,'err');}
+}
+function showPlan(P,fname,sheet){
+  const nN=P.add.length,nF=P.fill.length,nD=P.dup.length,nB=P.bad.length;
+  let h='<p class="sub" style="margin:0 0 12px">File <b>'+esc(fname)+'</b> · sheet <b>'+esc(sheet)+'</b> · '+nf(P.read,0)+' rows read</p>'+
+    '<div class="ko-kpis" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="kpi ok"><span>New orders</span><b>'+nf(nN,0)+'</b><small>will be added</small></div>'+
+    '<div class="kpi warn"><span>Already in the list</span><b>'+nf(nD,0)+'</b><small>not added again</small></div>'+
+    '<div class="kpi'+(nB?' bad':'')+'"><span>Problem rows</span><b>'+nf(nB,0)+'</b><small>skipped</small></div></div>';
+  if(nF)h+='<p class="sub" style="margin:0 0 8px"><b>'+nf(nF,0)+'</b> work order'+(nF===1?'':'s')+' already in the list had blank dates / details that this file fills in (nothing already entered is changed).</p>';
+  if(nD)h+='<p class="sub" style="margin:0 0 8px"><b>Not added again:</b> '+esc(P.dup.slice(0,14).map(x=>x.wo).join(', '))+(nD>14?' … and '+(nD-14)+' more':'')+'</p>';
+  if(nB)h+='<p class="sub" style="margin:0 0 4px"><b>Problem rows</b> (Excel row · work order · reason):</p><div class="tbl-scroll" style="max-height:170px"><table class="tbl"><tbody>'+P.bad.slice(0,12).map(x=>'<tr><td>Row '+x.row+'</td><td>'+esc(x.wo||'—')+'</td><td>'+esc(x.why)+'</td></tr>').join('')+'</tbody></table></div>'+(nB>12?'<p class="sub">… and '+(nB-12)+' more.</p>':'');
+  if(!nN&&!nF)h+='<p style="margin-top:12px"><b>Nothing new to add from this file.</b></p>';
+  modal('Upload Excel — check before adding',h,'<button class="btn" id="koUpNo">Cancel</button><button class="btn primary" id="koUpYes"'+(nN||nF?'':' disabled')+'>Add '+nN+' new order'+(nN===1?'':'s')+(nF?' &amp; fill '+nF:'')+'</button>');
+  $k('koUpNo').onclick=closeModal;
+  $k('koUpYes').onclick=()=>commitPlan(P);
+}
+function commitPlan(P){
+  if(isViewOnly()){voDeny();return;}
+  const at=Date.now(),local=new Map(KO.cust);let n=nextN();
+  P.fill.forEach(x=>x.fields.forEach(f=>{x.ex[f]=x.vals[f];}));
+  P.add.forEach(o=>{
+    const k=String(o.cust).toUpperCase();let cn=local.get(k);if(!cn){cn=k;local.set(k,cn);}
+    KO.rows.push({id:'k'+uid(),n:n++,at:at,by:who(),cust:cn,wo:o.wo,color:o.color,qty:o.qty,posted:o.posted,req:o.req,closed:o.closed,ship:o.ship,disp:o.disp,remarks:o.remarks});
+  });
+  reindex();save();closeModal();KO.page=1;KO.sort={k:'seq',d:-1};render();
+  toast('Added '+P.add.length+' new order'+(P.add.length===1?'':'s')+(P.fill.length?' · filled '+P.fill.length+' existing':'')+(P.dup.length?' · '+P.dup.length+' already existed (not repeated)':''),'ok');
+}
+
+/* ---------- 8. Excel download + template (real .xlsx, built here; opens in Excel with dates, colours and filters) ---------- */
+const XS={hg:1,hn:2,hr:3,ha:4,ho:5,date:6,int:7,txt:8,ctr:9,late:10,ok:11,warn:12,wrap:13,tl:14,dec:15,pct:16,title:17,ti:18,td:19,sub:20,tp:21};
+const HGS={g:1,n:2,r:3,a:4,o:5};
+const stCell=s=>({v:s,s:/LATE|OVERDUE/.test(s)?XS.late:/ON TIME/.test(s)?XS.ok:/PENDING|NOT DUE/.test(s)?XS.warn:XS.ctr});
+function xlsxBuild(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/';
+  const colL=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  const clr=t=>String(t).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+  const cellXml=(c,ri,ci)=>{
+    if(c==null)return '';if(typeof c!=='object')c={v:c,s:0};
+    const ref=colL(ci)+(ri+1),st=c.s?' s="'+c.s+'"':'';
+    if(c.v===null||c.v===undefined||c.v==='')return c.s?'<c r="'+ref+'"'+st+'/>':'';
+    if(typeof c.v==='number'&&isFinite(c.v))return '<c r="'+ref+'"'+st+'><v>'+c.v+'</v></c>';
+    return '<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+esc(clr(c.v))+'</t></is></c>';
+  };
+  const sheetXml=sh=>{
+    const nCols=Math.max.apply(null,sh.rows.map(r=>r.cells.length).concat([sh.cols.length]));
+    let x=X+'<worksheet xmlns="'+NS+'"><sheetViews><sheetView workbookViewId="0"'+(sh.grid===false?' showGridLines="0"':'')+'>'+
+      (sh.freeze?'<pane'+(sh.freeze.x?' xSplit="'+sh.freeze.x+'"':'')+' ySplit="'+sh.freeze.y+'" topLeftCell="'+colL(sh.freeze.x||0)+(sh.freeze.y+1)+'" activePane="'+(sh.freeze.x?'bottomRight':'bottomLeft')+'" state="frozen"/>':'')+
+      '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+sh.cols.map((c,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+c.w+'" customWidth="1"'+(c.s?' style="'+c.s+'"':'')+'/>').join('')+'</cols><sheetData>';
+    sh.rows.forEach((r,ri)=>{x+='<row r="'+(ri+1)+'"'+(r.h?' ht="'+r.h+'" customHeight="1"':'')+'>'+r.cells.map((c,ci)=>cellXml(c,ri,ci)).join('')+'</row>';});
+    x+='</sheetData>'+(sh.filter?'<autoFilter ref="A'+sh.filter.row+':'+colL(nCols-1)+(sh.rows.length)+'"/>':'')+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToHeight="0"/></worksheet>';
+    return x;
+  };
+  const fonts=['<font><sz val="10"/><name val="Arial"/></font>','<font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font>','<font><b/><sz val="10"/><name val="Arial"/></font>','<font><b/><sz val="10"/><color rgb="FF9C0006"/><name val="Arial"/></font>','<font><b/><sz val="10"/><color rgb="FF006100"/><name val="Arial"/></font>','<font><b/><sz val="10"/><color rgb="FF9C5700"/><name val="Arial"/></font>','<font><b/><sz val="14"/><color rgb="FF1F3864"/><name val="Arial"/></font>','<font><i/><sz val="9"/><color rgb="FF595959"/><name val="Arial"/></font>'];
+  const fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'].concat(['FF404040','FF1F3864','FFC00000','FF44546A','FF375623','FFFFC7CE','FFC6EFCE','FFFFEB9C','FFF2F2F2'].map(c=>'<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/><bgColor indexed="64"/></patternFill></fill>'));
+  const bd='<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom><diagonal/></border>';
+  const xf=(num,font,fill,border,al)=>'<xf numFmtId="'+num+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"'+(al?' applyAlignment="1"><alignment '+al+'/></xf>':'/>');
+  const CEN='horizontal="center" vertical="center"',HDR='horizontal="center" vertical="center" wrapText="1"';
+  const xfs=[xf(0,0,0,0),xf(0,1,2,1,HDR),xf(0,1,3,1,HDR),xf(0,1,4,1,HDR),xf(0,1,5,1,HDR),xf(0,1,6,1,HDR),
+    xf(164,0,0,1,CEN),xf(3,0,0,1,CEN),xf(0,0,0,1,'vertical="center"'),xf(0,0,0,1,CEN),xf(0,3,7,1,CEN),xf(0,4,8,1,CEN),xf(0,5,9,1,CEN),xf(0,0,0,1,'vertical="center" wrapText="1"'),
+    xf(0,2,10,1,'vertical="center"'),xf(165,0,0,1,CEN),xf(9,0,0,1,CEN),xf(0,6,0,0),xf(3,2,10,1,CEN),xf(165,2,10,1,CEN),xf(0,7,0,0),xf(9,2,10,1,CEN)];
+  const styles=X+'<styleSheet xmlns="'+NS+'"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd\\-mmm\\-yy"/><numFmt numFmtId="165" formatCode="0.0"/></numFmts><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>'+bd+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const used=new Set(),nm=(n,i)=>{let b=String(n||'Sheet'+(i+1)).replace(/[\[\]:*?\/\\]/g,' ').trim().slice(0,31)||'Sheet'+(i+1),x=b,c=2;while(used.has(x.toUpperCase()))x=b.slice(0,28)+' '+(c++);used.add(x.toUpperCase());return x;};
+  const names=sheets.map((s,i)=>nm(s.name,i));
+  const files=[
+    ['[Content_Types].xml',X+'<Types xmlns="'+PK+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>'],
+    ['_rels/.rels',X+'<Relationships xmlns="'+PK+'relationships"><Relationship Id="rId1" Type="'+RN+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',X+'<workbook xmlns="'+NS+'" xmlns:r="'+RN+'"><sheets>'+names.map((n,i)=>'<sheet name="'+esc(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',X+'<Relationships xmlns="'+PK+'relationships">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+RN+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rId99" Type="'+RN+'/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',styles]
+  ].concat(sheets.map((s,i)=>['xl/worksheets/sheet'+(i+1)+'.xml',sheetXml(s)]));
+  return zipStore(files);
+}
+const xDate=v=>({v:v?serial(v):null,s:XS.date});
+function detailSheet(items){
+  const H=[['S.No','g',7],['Customer','g',20],['Work Order','g',17],['Color','g',17],['Total Qty','g',10],['Posted Date','g',12],['KNITS REQUIRED DATE\n(PPC)','n',15],['CLOSED DATE\n(Knitting)','n',14],['SHIP DATE\n(Customer)','r',13],['DISPATCHED DATE\n(FGS)','o',15],
+    ['KNITTING DELAY\n(Days)','a',12],['KNITTING STATUS','a',22],['DISPATCH DELAY\n(Days)','a',12],['DELIVERY STATUS','a',27],['FGS GAP\nClosed to Dispatch\n(Days)','a',14],['PPC BUFFER\nShip minus Knits Req.\n(Days)','a',15],['REMARKS','o',44]];
+  const rows=[{h:48,cells:H.map(h=>({v:h[0],s:HGS[h[1]]}))}];
+  items.forEach((it,ix)=>{
+    const r=it.r,c=it.c,num=v=>({v:v==null?null:v,s:XS.ctr});
+    rows.push({cells:[{v:ix+1,s:XS.ctr},{v:r.cust,s:XS.txt},{v:r.wo,s:XS.txt},{v:r.color,s:XS.txt},{v:Number(r.qty)||0,s:XS.int},xDate(r.posted),xDate(r.req),xDate(r.closed),xDate(r.ship),xDate(r.disp),
+      num(c.kd),stCell(c.ks),num(c.dd),stCell(c.ds),num(c.gap),num(c.buf),{v:r.remarks,s:XS.wrap}]});
+  });
+  return {name:'Order Details',cols:H.map(h=>({w:h[2]})),rows:rows,freeze:{x:3,y:1},filter:{row:1}};
+}
+function summarySheet(items,asOf){
+  const S=stats(items),R=[],t=(v,s)=>({v:v,s:s||0});
+  R.push({cells:[t('KNITTED ORDERS  -  DELAY ANALYSIS REPORT',XS.title)]});
+  R.push({cells:[t('Report date (as-of): '+fmtL(asOf)+'   |   work orders included: '+S.n+'   |   same rows as sheet "Order Details"',XS.sub)]});
+  R.push({cells:[]});
+  R.push({cells:[t('HEADLINE',XS.hn),t('Value',XS.hn),t('Note',XS.hn),t('',XS.hn)]});
+  const hl=[['Total work orders',S.n,'Total qty: '+nf(S.qty,0)],
+    ['Knitting closed late',S.closedLate+' / '+S.closed,(S.closed?pct(S.closedLate/S.closed):'0%')+' of closed orders missed the PPC date'],
+    ['Average knitting delay (days)',S.closed?avg1(S.kdSum/S.closed):'-','Worst: '+S.kdMax+' days late'],
+    ['Dispatched late',S.dispLate+' / '+S.disp,'On-time delivery: '+(S.disp?pct(S.dispOn/S.disp):'0%')],
+    ['Average dispatch delay (days)',S.disp?avg1(S.ddSum/S.disp):'-','Worst: '+S.ddMax+' days late'],
+    ['Not yet dispatched',S.notDisp,'Qty '+nf(S.notDispQty,0)+'  |  '+S.notDispOver+' overdue']];
+  hl.forEach(x=>R.push({cells:[t(x[0],XS.txt),t(x[1],XS.ctr),t(x[2],XS.txt)]}));
+  R.push({cells:[]});
+  R.push({cells:[t('CUSTOMER-WISE PERFORMANCE',XS.sub)]});
+  R.push({h:34,cells:['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Dispatched','Dispatched Late','Avg Delay (days)','Max Delay (days)','On-Time Delivery %'].map((h,i)=>t(h,i<3?XS.hg:i<7?XS.hn:XS.hr))});
+  const custRow=(b,tot)=>[t(tot?'TOTAL':b.cust,tot?XS.tl:XS.txt),t(b.n,tot?XS.ti:XS.ctr),t(b.qty,tot?XS.ti:XS.int),t(b.closed,tot?XS.ti:XS.ctr),t(b.closedLate,tot?XS.ti:XS.ctr),
+    t(b.closed?avg1(b.kdSum/b.closed):'-',tot?XS.td:XS.dec),t(b.closed?b.kdMax:'-',tot?XS.ti:XS.ctr),t(b.disp,tot?XS.ti:XS.ctr),t(b.dispLate,tot?XS.ti:XS.ctr),
+    t(b.disp?avg1(b.ddSum/b.disp):'-',tot?XS.td:XS.dec),t(b.disp?b.ddMax:'-',tot?XS.ti:XS.ctr),t(b.disp?b.dispOn/b.disp:'-',tot?XS.tp:XS.pct)];
+  Array.from(S.by.values()).sort((a,b)=>a.cust.localeCompare(b.cust)).forEach(b=>R.push({cells:custRow(b,false)}));
+  R.push({cells:custRow({n:S.n,qty:S.qty,closed:S.closed,closedLate:S.closedLate,kdSum:S.kdSum,kdMax:S.kdMax,disp:S.disp,dispLate:S.dispLate,dispOn:S.dispOn,ddSum:S.ddSum,ddMax:S.ddMax},true)});
+  R.push({cells:[t('Average and max delays use closed / dispatched work orders only. Pending orders are counted in the status tables below.',XS.sub)]});
+  R.push({cells:[]});
+  const stTable=(title,obj,list)=>{
+    R.push({cells:[t(title,XS.hn),t('Work Orders',XS.hn),t('Total Qty',XS.hn),t('% of Orders',XS.hn)]});
+    list.concat(Object.keys(obj).filter(k=>list.indexOf(k)<0)).forEach(k=>{const v=obj[k]||{n:0,qty:0};if(!v.n&&/^NO /.test(k))return;R.push({cells:[stCell(k),t(v.n,XS.ctr),t(v.qty,XS.int),t(S.n?v.n/S.n:0,XS.pct)]});});
+    R.push({cells:[]});
+  };
+  stTable('KNITTING STATUS (vs PPC date)',S.ks,KS_LIST);
+  stTable('DELIVERY STATUS (vs Ship Date)',S.ds,DS_LIST);
+  const bk=bands(items,'k'),bdd=bands(items,'d');
+  R.push({cells:[t('DELAY BAND (days late)',XS.hr),t('Knitting Work Orders',XS.hr),t('Knitting Qty',XS.hr),t('Dispatch Work Orders',XS.hr),t('Dispatch Qty',XS.hr)]});
+  bk.forEach((b,i)=>{if(i===6&&!b.n&&!bdd[i].n)return;R.push({cells:[t(b.l,XS.txt),t(b.n,XS.ctr),t(b.qty,XS.int),t(bdd[i].n,XS.ctr),t(bdd[i].qty,XS.int)]});});
+  return {name:'Delay Summary',cols:[{w:34},{w:16},{w:16},{w:16},{w:16},{w:16},{w:16},{w:14},{w:15},{w:16},{w:16},{w:18}],rows:R,grid:false};
+}
+function excelDownload(all){
+  const asOf=asOfNow();
+  let items=all?KO.rows.map(r=>({r:r,c:calc(r,asOf)})):filtered(asOf);
+  if(!items.length){toast('There is nothing to download yet.','err');return;}
+  items=items.slice().sort((a,b)=>a.r.n-b.r.n);
+  const blob=xlsxBuild([detailSheet(items),summarySheet(items,asOf)]);
+  download('Knitted_Orders_'+today()+'.xlsx',blob,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  toast('Excel downloaded ('+items.length+' work order'+(items.length===1?'':'s')+')','ok');
+}
+function templateDownload(){
+  const H=[['Customer','g',22],['Work Order','g',18],['Color','g',18],['Total Qty','g',11],['Posted Date','g',13],['KNITS REQUIRED DATE\n(PPC)','n',17],['CLOSED DATE\n(Knitting)','n',15],['SHIP DATE\n(Customer)','r',14],['DISPATCHED DATE\n(FGS)','o',16],['REMARKS','o',40]];
+  const dateCols=[4,5,6,7,8];
+  const sheet1={name:'Knitted Orders',cols:H.map((h,i)=>({w:h[2],s:dateCols.indexOf(i)>=0?XS.date:0})),rows:[{h:40,cells:H.map(h=>({v:h[0],s:HGS[h[1]]}))}],freeze:{y:1}};
+  const L=['HOW TO FILL THIS FILE','',
+    '1.  One work order per row, on the sheet "Knitted Orders". Keep the columns in this order.',
+    '2.  Customer, Work Order and Total Qty are needed. All dates are optional and can be added later.',
+    '3.  CLOSED DATE (Knitting) is filled when knitting closes; DISPATCHED DATE (FGS) when FGS dispatches.',
+    '4.  Type dates as real Excel dates, for example 05-Nov-2026.',
+    '5.  A Work Order that is already in the app is never added twice. If this file has a date that is blank in the app, the app fills it.',
+    '6.  The delay days and statuses are NOT in this file — the app works them out by itself.',
+    '7.  In the app: Knitted Orders > Order Entry > Upload Excel.'];
+  const sheet2={name:'How to fill',cols:[{w:120}],rows:L.map((x,i)=>({cells:[{v:x,s:i===0?XS.title:0}]})),grid:false};
+  download('Knitted_Orders_Template.xlsx',xlsxBuild([sheet1,sheet2]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+/* ---------- 9. Delay Report (all numbers come from the same automatic rules) ---------- */
+function stats(items){
+  const S={n:items.length,qty:0,closed:0,closedLate:0,kdSum:0,kdMax:0,disp:0,dispLate:0,dispOn:0,ddSum:0,ddMax:0,notDisp:0,notDispQty:0,notDispOver:0,by:new Map(),ks:{},ds:{}};
+  items.forEach(it=>{
+    const r=it.r,c=it.c,q=Number(r.qty)||0;
+    S.qty+=q;
+    let b=S.by.get(r.cust);
+    if(!b){b={cust:r.cust,n:0,qty:0,closed:0,closedLate:0,kdSum:0,kdMax:0,disp:0,dispLate:0,dispOn:0,ddSum:0,ddMax:0};S.by.set(r.cust,b);}
+    b.n++;b.qty+=q;
+    (S.ks[c.ks]=S.ks[c.ks]||{n:0,qty:0}).n++;S.ks[c.ks].qty+=q;
+    (S.ds[c.ds]=S.ds[c.ds]||{n:0,qty:0}).n++;S.ds[c.ds].qty+=q;
+    if(r.closed&&r.req){S.closed++;b.closed++;S.kdSum+=c.kd;b.kdSum+=c.kd;if(c.kd>S.kdMax)S.kdMax=c.kd;if(c.kd>b.kdMax)b.kdMax=c.kd;if(c.ks==='CLOSED LATE'){S.closedLate++;b.closedLate++;}}
+    if(r.disp&&r.ship){S.disp++;b.disp++;S.ddSum+=c.dd;b.ddSum+=c.dd;if(c.dd>S.ddMax)S.ddMax=c.dd;if(c.dd>b.ddMax)b.ddMax=c.dd;if(c.ds==='DISPATCHED LATE'){S.dispLate++;b.dispLate++;}else{S.dispOn++;b.dispOn++;}}
+    if(!r.disp){S.notDisp++;S.notDispQty+=q;if(c.ds==='NOT DISPATCHED - OVERDUE')S.notDispOver++;}
+  });
+  return S;
+}
+const bandIx=v=>v<=0?0:v<=7?1:v<=14?2:v<=21?3:4;
+function bands(items,kind){
+  const B=['On time / early (0 or less)','1 - 7 days','8 - 14 days','15 - 21 days','22 days or more','Not yet due (pending, in time)','No date entered'].map(l=>({l:l,n:0,qty:0}));
+  items.forEach(it=>{
+    const r=it.r,c=it.c,q=Number(r.qty)||0;let i;
+    if(kind==='k')i=!r.req?6:(!r.closed&&c.ks==='PENDING - IN TIME')?5:bandIx(c.kd);
+    else i=!r.ship?6:(!r.disp&&c.ds==='NOT DISPATCHED - NOT DUE')?5:bandIx(c.dd);
+    B[i].n++;B[i].qty+=q;
+  });
+  return B;
+}
+function reportView(root){
+  const asOf=asOfNow(),items=KO.rows.map(r=>({r:r,c:calc(r,asOf)})),S=stats(items);
+  const kpi=(cls,lab,val,sub)=>'<div class="kpi '+cls+'"><span>'+lab+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
+  let h='<div class="page-head"><div><h1>Delay Report</h1><p class="sub">Knitting close vs PPC date · customer dispatch vs committed Ship Date — worked out automatically from the Order Entry list.</p></div>'+
+    '<div class="head-actions"><button class="btn primary" id="koDown2" title="Order Details + Delay Summary, all work orders">⬇ Download Excel</button></div></div>'+
+    '<div class="ko-asof"><div class="field"><label for="koAsOf">Report date (as-of)</label><input id="koAsOf" type="date" data-vo-ok value="'+esc(asOf)+'"/><div class="hint">Pending orders are aged up to this date</div></div><button class="btn ghost sm" id="koToday" data-vo-ok>Use today</button></div>';
+  if(!S.n){root.innerHTML=h+'<div class="card"><div class="empty-note">No knitted orders yet. Add them in <b>Order Entry</b> (or upload an Excel) and this report fills itself in.</div></div>';wireReport();return;}
+  h+='<div class="ko-kpis">'+
+    kpi('acc','Total work orders',nf(S.n,0),'Total qty: '+nf(S.qty,0))+
+    kpi(S.closedLate?'bad':'ok','Knitting closed late',S.closedLate+' / '+S.closed,(S.closed?pct(S.closedLate/S.closed):'0%')+' of closed orders missed the PPC date')+
+    kpi('warn','Avg knitting delay',S.closed?avg1(S.kdSum/S.closed)+' d':'—','Worst: '+S.kdMax+' days late')+
+    kpi(S.dispLate?'bad':'ok','Dispatched late',S.dispLate+' / '+S.disp,'On-time delivery: '+(S.disp?pct(S.dispOn/S.disp):'0%'))+
+    kpi('warn','Avg dispatch delay',S.disp?avg1(S.ddSum/S.disp)+' d':'—','Worst: '+S.ddMax+' days late')+
+    kpi(S.notDispOver?'bad':'acc','Not yet dispatched',nf(S.notDisp,0),'Qty '+nf(S.notDispQty,0)+' · '+S.notDispOver+' overdue')+'</div>';
+  const tc=(v,d)=>v==null||v===''?'—':nf(v,d==null?0:d);
+  h+='<div class="card"><h2>Customer-wise performance</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th class="ko-h ko-g" colspan="3">ORDERS</th><th class="ko-h ko-n" colspan="4">KNITTING (Closed vs KNITS REQUIRED DATE)</th><th class="ko-h ko-r" colspan="5">DISPATCH (Dispatched vs SHIP DATE)</th></tr>'+
+    '<tr>'+['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Dispatched','Dispatched Late','Avg Delay (days)','Max Delay (days)','On-Time Delivery %'].map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    Array.from(S.by.values()).sort((a,b)=>a.cust.localeCompare(b.cust)).map(b=>'<tr><td><b>'+esc(b.cust)+'</b></td><td class="n">'+b.n+'</td><td class="n">'+nf(b.qty,0)+'</td><td class="n">'+b.closed+'</td><td class="n">'+(b.closedLate?'<span class="ko-late">'+b.closedLate+'</span>':b.closedLate)+'</td><td class="n">'+(b.closed?avg1(b.kdSum/b.closed):'—')+'</td><td class="n">'+(b.closed?b.kdMax:'—')+'</td><td class="n">'+b.disp+'</td><td class="n">'+(b.dispLate?'<span class="ko-late">'+b.dispLate+'</span>':b.dispLate)+'</td><td class="n">'+(b.disp?avg1(b.ddSum/b.disp):'—')+'</td><td class="n">'+(b.disp?b.ddMax:'—')+'</td><td class="n">'+(b.disp?pct(b.dispOn/b.disp):'—')+'</td></tr>').join('')+
+    '<tr class="tot"><td>TOTAL</td><td class="n">'+S.n+'</td><td class="n">'+nf(S.qty,0)+'</td><td class="n">'+S.closed+'</td><td class="n">'+S.closedLate+'</td><td class="n">'+(S.closed?avg1(S.kdSum/S.closed):'—')+'</td><td class="n">'+(S.closed?S.kdMax:'—')+'</td><td class="n">'+S.disp+'</td><td class="n">'+S.dispLate+'</td><td class="n">'+(S.disp?avg1(S.ddSum/S.disp):'—')+'</td><td class="n">'+(S.disp?S.ddMax:'—')+'</td><td class="n">'+(S.disp?pct(S.dispOn/S.disp):'—')+'</td></tr></tbody></table></div>'+
+    '<p class="ko-note">Average and max delays use closed / dispatched work orders only. Pending orders are counted in the status tables below.</p></div>';
+  const stT=(title,obj,list)=>'<div class="card"><h2>'+title+'</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th>Status</th><th class="n">Work Orders</th><th class="n">Total Qty</th><th class="n">% of Orders</th></tr></thead><tbody>'+
+    list.concat(Object.keys(obj).filter(k=>list.indexOf(k)<0)).filter(k=>obj[k]||!/^NO /.test(k)).map(k=>{const v=obj[k]||{n:0,qty:0};if(!v.n&&/^NO /.test(k))return '';return '<tr><td>'+bdg(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+nf(v.qty,0)+'</td><td class="n">'+pct(S.n?v.n/S.n:0)+'</td></tr>';}).join('')+
+    '<tr class="tot"><td>TOTAL</td><td class="n">'+S.n+'</td><td class="n">'+nf(S.qty,0)+'</td><td class="n">100%</td></tr></tbody></table></div></div>';
+  h+='<div class="ko-two">'+stT('Knitting status (vs PPC date)',S.ks,KS_LIST)+stT('Delivery status (vs Ship Date)',S.ds,DS_LIST)+'</div>';
+  const bk=bands(items,'k'),bd=bands(items,'d');
+  h+='<div class="card"><h2>Delay bands (days late)</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th>Delay band</th><th class="n">Knitting Work Orders</th><th class="n">Knitting Qty</th><th class="n">Dispatch Work Orders</th><th class="n">Dispatch Qty</th></tr></thead><tbody>'+
+    bk.map((b,i)=>(i===6&&!b.n&&!bd[i].n)?'':'<tr><td>'+esc(b.l)+'</td><td class="n">'+b.n+'</td><td class="n">'+nf(b.qty,0)+'</td><td class="n">'+bd[i].n+'</td><td class="n">'+nf(bd[i].qty,0)+'</td></tr>').join('')+
+    '<tr class="tot"><td>TOTAL</td><td class="n">'+bk.reduce((s,b)=>s+b.n,0)+'</td><td class="n">'+nf(bk.reduce((s,b)=>s+b.qty,0),0)+'</td><td class="n">'+bd.reduce((s,b)=>s+b.n,0)+'</td><td class="n">'+nf(bd.reduce((s,b)=>s+b.qty,0),0)+'</td></tr></tbody></table></div>'+
+    '<p class="ko-note">Delay = days after the PPC date (knitting) or after the customer Ship Date (dispatch). Pending orders are aged to the report date above.</p></div>';
+  root.innerHTML=h;wireReport();
+}
+function wireReport(){
+  const d=$k('koDown2');if(d)d.onclick=()=>excelDownload(true);
+  $k('koAsOf').onchange=e=>{KO.asOf=isoOK(e.target.value)?e.target.value:'';render();};
+  $k('koToday').onclick=()=>{KO.asOf='';render();};
+}
+})();
 </script>
 
 <script>
