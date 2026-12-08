@@ -1236,6 +1236,32 @@ h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="TexConsume"/>
+<script>
+/* ===== TexConsume Pro - page guard =====
+   1) Ctrl+S / Cmd+S can never open the browser's "Save page as..." (no index.html download).
+      We only call preventDefault - we do NOT stop propagation - so the ERP's own Ctrl+S entry-save keeps working.
+   2) F12, Ctrl+U (view source), Ctrl+Shift+I/J/C/K and right-click menu are blocked (deterrent only).
+   Registered first, in the capture phase, so it runs before every other handler. */
+(function(){
+  'use strict';
+  var typing=function(t){return !!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'));};
+  window.addEventListener('keydown',function(e){
+    var k=String(e.key||'').toLowerCase(),c=e.code||'',mod=e.ctrlKey||e.metaKey;
+    if(mod&&k==='s'){e.preventDefault();return;}                                   /* Save page as... */
+    if(e.key==='F12'||e.keyCode===123){e.preventDefault();return;}                 /* DevTools */
+    if(mod&&(k==='u'||c==='KeyU')){e.preventDefault();return;}                     /* View source */
+    if(mod&&e.shiftKey&&/^(KeyI|KeyJ|KeyC|KeyK)$/.test(c)){e.preventDefault();return;}   /* DevTools (Win/Linux/Mac) */
+    if(e.metaKey&&e.altKey&&/^(KeyI|KeyJ|KeyC|KeyU)$/.test(c)){e.preventDefault();return;} /* DevTools / source (Mac) */
+  },true);
+  window.addEventListener('contextmenu',function(e){
+    if(typing(e.target))return;                                                    /* keep right-click paste inside entry fields */
+    e.preventDefault();
+  },true);
+  window.addEventListener('dragstart',function(e){
+    if(e.target&&e.target.tagName==='IMG')e.preventDefault();                      /* no dragging images out */
+  },true);
+})();
+</script>
 </head>
 <body>
 <div id="intro" aria-hidden="true">
@@ -1724,11 +1750,12 @@ async function dbBulk(store,list,op,onProgress){
    CLOUD SYNC  (users + inventory)
    Every PC / browser keeps a local copy (works offline) and syncs it with ONE shared Google Sheet through the
    Apps Script web app. Fill CLOUD_URL (the Web app URL). While CLOUD_URL is empty the app works exactly as before.
+   There is NO secret in this file: every device signs in with Google, the Apps Script checks the email against the
+   users list and hands back a short-lived signed session. Cloud sync therefore also needs GOOGLE_CLIENT_ID (below).
    ===================================================================== */
 const CLOUD_URL='https://script.google.com/macros/s/AKfycbyerx_pmMmwhedhXA6hY74avACOoeLNJNrSb6p6vGUv419-1JcCAvfMA-IrEud2FpU-/exec';
-const CLOUD_KEY='tc-0a536b30217cbfecdbc014e7';   /* must match SECRET in the Apps Script */
 const CLOUD_STORES=['users','inv'];
-const CLOUD={on:!!(String(CLOUD_URL).trim()&&String(CLOUD_KEY).trim()),q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
+const CLOUD={get on(){try{return !!String(CLOUD_URL).trim()&&googleOn();}catch(e){return false;}},q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
 const cloudKey=(c,id)=>c+'|'+id;
 const _dbPut0=dbPut,_dbDel0=dbDel,_dbPutMany0=dbPutMany,_dbClear0=dbClear,_dbDelFast0=dbDelFast,_dbBulk0=dbBulk,_dbAll0=dbAll;
 let _cloudPT=null,_cloudFT=null;
@@ -1857,16 +1884,51 @@ window.addEventListener('click',e=>{
   const b=t.closest('button,[role=button],.icon-btn');
   if(b&&voBtnBlocked(b)){e.preventDefault();e.stopImmediatePropagation();voDeny();}
 },true);
+/* the cloud session (signed by the Apps Script, valid for days, renewed while in use). Kept in this browser only. */
+const CSESS_KEY='tcCloudSess';let _csMem=null;
+function cloudSessGet(){
+  let s=_csMem;
+  try{const r=localStorage.getItem(CSESS_KEY);if(r)s=JSON.parse(r);}catch(e){}
+  return (s&&s.t&&Number(s.x)>Date.now()+60000)?s:null;
+}
+function cloudSessSet(t,x,em){_csMem={t:t,x:Number(x),em:String(em||'').toLowerCase()};try{localStorage.setItem(CSESS_KEY,JSON.stringify(_csMem));}catch(e){}}
+function cloudSessClear(){_csMem=null;try{localStorage.removeItem(CSESS_KEY);}catch(e){}}
 async function cloudCall(body){
+  const isLogin=!!body&&body.op==='login';
+  const sess=isLogin?null:cloudSessGet();
+  if(!isLogin&&!sess){const er=new Error('Sign in with Google to sync with the cloud.');er.code='nosession';throw er;}
   const ac=typeof AbortController!=='undefined'?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),25000):0;
   try{
-    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:CLOUD_KEY},body)),signal:ac?ac.signal:undefined});
+    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(isLogin?body:Object.assign({session:sess.t},body)),signal:ac?ac.signal:undefined});
     const tx=await r.text();let j;
     try{j=JSON.parse(tx);}catch(e){throw new Error('Cloud gave an unexpected reply — in Apps Script deploy the web app with "Who has access: Anyone".');}
-    if(!j||!j.ok)throw new Error((j&&j.error)||'Cloud error');
+    if(!j||!j.ok){
+      const er=new Error((j&&j.error)||'Cloud error');er.code=(j&&j.code)||'';
+      if(er.code==='auth'||er.code==='denied')cloudSessClear();
+      throw er;
+    }
+    if(j.session&&!isLogin)cloudSessSet(j.session,j.exp,sess.em);   /* the server renews a session that is half used up */
     return j;
-  }catch(e){throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
+  }catch(e){if(e&&e.code)throw e;throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
   finally{if(t)clearTimeout(t);}
+}
+/* Google sign-in -> cloud session. 'denied' = the Admin has not given this email access (stop); anything else = cloud not reachable (carry on locally). */
+async function cloudSignIn(idToken,email){
+  let j;
+  try{j=await cloudCall({op:'login',idToken:idToken});}
+  catch(e){if(e&&e.code==='denied')throw e;CLOUD.err=String((e&&e.message)||e);return false;}
+  cloudSessSet(j.session,j.exp,j.email||email);CLOUD.err='';
+  await cloudBind();   /* new PC: fetch the users (and inventory) now, so this person can be found in the list */
+  try{
+    const us=await dbAll('users');
+    if(us&&us.length){const old=new Map(state.users.map(u=>[u.id,u]));state.users=us.map(u=>{const o=old.get(u.id);if(o){cloudAssign(o,u);return o;}return u;});}
+  }catch(e){}
+  return true;
+}
+/* a session belongs to one person: if somebody else signs in on this PC without Google, the old session is dropped */
+function cloudOwnSession(u){
+  try{const s=cloudSessGet();if(s&&u&&s.em&&s.em!==String(userEmail(u)).toLowerCase())cloudSessClear();}catch(e){}
+  try{if(CLOUD.on&&cloudSessGet())setTimeout(()=>{try{cloudSyncNow();}catch(e){}},50);}catch(e){}
 }
 /* send queued changes (300 per call) */
 async function cloudFlush(){
@@ -1977,7 +2039,8 @@ async function cloudInit(skipBind){   /* before the app loads its data, so a new
 function cloudChip(m){
   const c=document.getElementById('cloudChip');if(!c)return;
   const n=CLOUD.q.size;let t,col='';
-  if(CLOUD.err){t='☁ Offline'+(n?' · '+n+' pending':'');col='#c0392b';}
+  if(!cloudSessGet()){t='☁ Sign in to sync'+(n?' · '+n+' pending':'');col='#b9770e';}
+  else if(CLOUD.err){t='☁ Offline'+(n?' · '+n+' pending':'');col='#c0392b';}
   else if(m==='sync'){t='☁ Syncing…';}
   else if(n){t='☁ Saving '+n+'…';col='#b9770e';}
   else{t='☁ Synced';col='#1e8e3e';}
@@ -1986,6 +2049,7 @@ function cloudChip(m){
 }
 async function cloudSyncNow(){
   if(!CLOUD.on)return;
+  if(!cloudSessGet()){CLOUD.err='Sign in with Google to sync with the cloud.';cloudChip();return;}
   cloudChip('sync');
   try{
     if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
@@ -2101,7 +2165,7 @@ async function bootHeavy(){
       if(!state.currentUser){
         const lu=document.getElementById('lUser'),lp=document.getElementById('lPass'),typing=(lu&&lu.value)||(lp&&lp.value);
         if(!wasBound&&!typing&&!loginPending)renderLogin();   /* new PC: show the users that just arrived (never wipes what is being typed) */
-        if(!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
+        if(!CLOUD.bound)showLoginMsg(cloudSessGet()?'Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.':'Sign in with Google to load your team from the cloud.',cloudSessGet()?'err':'info');
       }
     }
     await loadInv();
@@ -2407,6 +2471,7 @@ async function finishGoogle(g,pending){
 }
 function enterApp(u,note){
   state.currentUser=u;
+  cloudOwnSession(u);
   const host=$('#loginScreen');host.style.display='none';host.innerHTML='';
   loginPending=null;
   updateUserBadge();
@@ -2428,6 +2493,7 @@ async function onGoogleCred(resp){
   loginBusy(true,'Checking with Google…');
   try{
     const g=await verifyGoogleToken(resp&&resp.credential);
+    if(CLOUD.on){loginBusy(true,'Connecting to the cloud…');await cloudSignIn(resp.credential,g.email);}   /* throws if the Admin has not given this email access */
     const r=await finishGoogle(g,loginPending);
     loginBusy(false);
     enterApp(r.user,r.removedDefault?'Verified. The old default password was removed — set a new one in Users & Access if you want password login.':'');
@@ -6740,7 +6806,7 @@ VIEWS.inventory=function(root){
    ===================================================================== */
 
 function cloudCardHTML(){
-  if(!CLOUD.on)return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" style="margin:0">Not set up. Paste the Apps Script web-app link into <b>CLOUD_URL</b> in this file to share users and inventory between PCs.</p></div>';
+  if(!CLOUD.on)return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" style="margin:0">Not active. To share users and inventory between PCs, fill <b>CLOUD_URL</b> (Apps Script link) and <b>GOOGLE_CLIENT_ID</b> in this file, and open the app from its https address.</p></div>';
   return '<div class="card" style="margin-bottom:14px"><h2>☁ Cloud Sync</h2><p class="sub" id="cSt" style="margin:0 0 10px"></p>'+
     '<div class="row"><button class="btn primary" id="cNow">Sync now</button><button class="btn" id="cAll">Upload everything from this PC again</button></div>'+
     '<p class="sub" style="margin:8px 0 0">Users and inventory entries are saved to the cloud automatically and appear on every PC within about 15 seconds. Orders and the rest stay on each PC.</p></div>';
@@ -7915,7 +7981,7 @@ async function init(){
   /* every time the app is opened (or reloaded) the person must sign in again: no login is ever remembered */
   try{localStorage.removeItem('tcSession');}catch(e){}
   renderLogin();           /* login box is on screen now — cloud sync and the big inventory load continue behind it */
-  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Connecting to the cloud… users are loading.','info');
+  if(CLOUD.on&&!CLOUD.bound)showLoginMsg(cloudSessGet()?'Connecting to the cloud… users are loading.':'Sign in with Google to load your team from the cloud.','info');
   bootHeavy();
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
@@ -7933,6 +7999,7 @@ async function init(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck();});
   $('#logoutBtn').onclick=()=>{
     if(!confirm('Sign out?'))return;
+    cloudSessClear();
     state.currentUser=null;
     try{localStorage.removeItem('tcSession');}catch(e){}
     updateUserBadge();
