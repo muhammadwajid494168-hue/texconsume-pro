@@ -1733,15 +1733,14 @@ async function dbBulk(store,list,op,onProgress){
    Apps Script web app. Fill CLOUD_URL (the Web app URL). While CLOUD_URL is empty the app works exactly as before.
    ===================================================================== */
 const CLOUD_URL='https://script.google.com/macros/s/AKfycbyerx_pmMmwhedhXA6hY74avACOoeLNJNrSb6p6vGUv419-1JcCAvfMA-IrEud2FpU-/exec';
-const CLOUD_KEY='tc-0a536b30217cbfecdbc014e7';   /* must match SECRET in the Apps Script */
 const CLOUD_STORES=['users','inv'];
-const CLOUD={on:!!(String(CLOUD_URL).trim()&&String(CLOUD_KEY).trim()),q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
+const CLOUD={on:!!String(CLOUD_URL).trim(),token:'',started:false,q:new Map(),echo:new Map(),cur:{users:0,inv:0},bound:false,live:false,pulling:false,flushing:false,last:0,err:''};
 const cloudKey=(c,id)=>c+'|'+id;
 const _dbPut0=dbPut,_dbDel0=dbDel,_dbPutMany0=dbPutMany,_dbClear0=dbClear,_dbDelFast0=dbDelFast,_dbBulk0=dbBulk,_dbAll0=dbAll;
 let _cloudPT=null,_cloudFT=null;
-function cloudEnq(c,id,val){
+function cloudEnq(c,id,val,mode){
   if(!CLOUD.on||CLOUD_STORES.indexOf(c)<0||id==null)return;
-  CLOUD.q.set(cloudKey(c,id),{c:c,id:String(id),d:val?0:1,j:val?JSON.stringify(val):''});
+  CLOUD.q.set(cloudKey(c,id),{c:c,id:String(id),d:val?0:1,j:val?JSON.stringify(val):'',mode:mode||(val?'put':'row')});
   clearTimeout(_cloudPT);_cloudPT=setTimeout(cloudPersist,400);
   clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,1500);
   cloudChip();
@@ -1749,16 +1748,16 @@ function cloudEnq(c,id,val){
 function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
 /* every local write to a synced store is also queued for the cloud */
 dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);return _dbPut0(store,val);};
-dbDel=function(store,key){if(store==='inv')invBump();if(CLOUD.on)cloudEnq(store,key,null);return _dbDel0(store,key);};
+dbDel=function(store,key){if(store==='inv')invBump();if(CLOUD.on)cloudEnq(store,key,null,'row');return _dbDel0(store,key);};
 dbPutMany=function(store,list){if(store==='inv')invBump();if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
-dbBulk=function(store,list,op,prog){
+dbBulk=function(store,list,op,prog,mode){
   if(store==='inv')invBump();
-  if(CLOUD.on&&list)list.forEach(v=>{if(op==='put'){if(v&&v.id!=null)cloudEnq(store,v.id,v);}else if(typeof v==='string')cloudEnq(store,v,null);});
+  if(CLOUD.on&&list)list.forEach(v=>{if(op==='put'){if(v&&v.id!=null)cloudEnq(store,v.id,v,mode||(store==='inv'&&list.length>1?'import':'put'));}else if(typeof v==='string')cloudEnq(store,v,null,list.length>1?'bulkDelete':'row');});
   return _dbBulk0(store,list,op,prog);
 };
-dbDelFast=function(store,ids,prog){if(store==='inv')invBump();if(CLOUD.on&&ids)ids.forEach(id=>{if(typeof id==='string')cloudEnq(store,id,null);});return _dbDelFast0(store,ids,prog);};
+dbDelFast=function(store,ids,prog){if(store==='inv')invBump();if(CLOUD.on&&ids)ids.forEach(id=>{if(typeof id==='string')cloudEnq(store,id,null,ids.length>1?'bulkDelete':'row');});return _dbDelFast0(store,ids,prog);};
 dbClear=async function(store){
-  if(CLOUD.on&&CLOUD_STORES.indexOf(store)>=0){const rows=await _dbAll0(store);rows.forEach(r=>cloudEnq(store,r.id,null));}
+  if(CLOUD.on&&CLOUD_STORES.indexOf(store)>=0){const rows=await _dbAll0(store);rows.forEach(r=>cloudEnq(store,r.id,null,'clear'));}
   return _dbClear0(store);
 };
 /* =====================================================================
@@ -1865,19 +1864,26 @@ window.addEventListener('click',e=>{
   if(b&&voBtnBlocked(b)){e.preventDefault();e.stopImmediatePropagation();voDeny();}
 },true);
 async function cloudCall(body){
+  if(!CLOUD.on)throw new Error('Secure cloud is not configured.');
+  const op=String(body&&body.op||'');
+  const payload=Object.assign({},body);
+  if(!['login','googleLogin','bootstrap'].includes(op)){
+    if(!CLOUD.token)throw new Error('Please sign in to connect to the cloud.');
+    payload.token=CLOUD.token;
+  }
   const ac=typeof AbortController!=='undefined'?new AbortController():null,t=ac?setTimeout(()=>ac.abort(),25000):0;
   try{
-    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:CLOUD_KEY},body)),signal:ac?ac.signal:undefined});
+    const r=await fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload),signal:ac?ac.signal:undefined});
     const tx=await r.text();let j;
-    try{j=JSON.parse(tx);}catch(e){throw new Error('Cloud gave an unexpected reply — in Apps Script deploy the web app with "Who has access: Anyone".');}
-    if(!j||!j.ok)throw new Error((j&&j.error)||'Cloud error');
+    try{j=JSON.parse(tx);}catch(e){throw new Error('Cloud gave an unexpected reply. Check the Apps Script deployment.');}
+    if(!j||!j.ok){const er=new Error((j&&j.error)||'Cloud error');er.code=j&&j.code||'';if(er.code==='SESSION_INVALID')CLOUD.token='';throw er;}
     return j;
-  }catch(e){throw new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');}
+  }catch(e){const er=new Error(e&&e.name==='AbortError'?'Cloud did not answer in time':(e&&e.message)||'No connection');er.code=e&&e.code||'';throw er;}
   finally{if(t)clearTimeout(t);}
 }
 /* send queued changes (300 per call) */
 async function cloudFlush(){
-  if(!CLOUD.on||CLOUD.flushing||!CLOUD.q.size)return;
+  if(!CLOUD.on||!CLOUD.token||CLOUD.flushing||!CLOUD.q.size)return;
   CLOUD.flushing=true;
   try{
     while(CLOUD.q.size){
@@ -1887,7 +1893,11 @@ async function cloudFlush(){
       cloudPersist();cloudChip();
     }
     CLOUD.err='';
-  }catch(e){CLOUD.err=String(e.message||e);clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,15000);}
+  }catch(e){
+    CLOUD.err=String(e.message||e);
+    if(e.code==='SESSION_INVALID')cloudForceSignOut(e.message);
+    else{clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,15000);}
+  }
   finally{CLOUD.flushing=false;cloudChip();}
 }
 function cloudAssign(t,s){Object.keys(t).forEach(k=>{if(!(k in s))delete t[k];});Object.assign(t,s);}
@@ -1932,7 +1942,15 @@ async function cloudPull(seen){
   CLOUD.pulling=true;const changed=new Set();
   try{
     for(let guard=0;guard<1000;guard++){
-      const r=await cloudCall({op:'pull',since:CLOUD.cur,cols:CLOUD_STORES,limit:2000});
+      const cols=state.currentUser&&state.currentUser.role==='admin'?CLOUD_STORES:['inv'];
+      const r=await cloudCall({op:'pull',since:CLOUD.cur,cols:cols,limit:2000});
+      if(r.me&&state.currentUser&&r.me.id===state.currentUser.id){
+        const old=state.currentUser,before=JSON.stringify(old),wasAdmin=old.role==='admin';cloudAssign(old,r.me);state.currentUser=old;
+        if(!wasAdmin&&old.role==='admin')CLOUD.cur.users=0;
+        if(wasAdmin&&old.role!=='admin'){state.users=[old];await _dbClear0('users');await _dbPut0('users',old);}
+        const ui=state.users.findIndex(x=>x.id===old.id);if(ui>=0)cloudAssign(state.users[ui],r.me);else state.users.push(old);
+        if(before!==JSON.stringify(old)){updateUserBadge();buildNav();if(!canAccess(state.view)){state.view=homeView();render();}}
+      }
       const P={},D={};
       for(const x of r.recs){
         CLOUD.cur[x.c]=Math.max(CLOUD.cur[x.c]||0,x.u);
@@ -1956,18 +1974,12 @@ async function cloudPull(seen){
 }
 /* first connection of this browser: take the cloud's data, then upload whatever only exists on this PC */
 async function cloudBind(){
+  if(!CLOUD.token)return false;
   try{
-    const first=!CLOUD.bound,seen=first?new Set():null;
-    if(first)CLOUD.cur={users:0,inv:0};
-    await cloudPull(seen);
-    if(first){
-      for(const c of CLOUD_STORES){
-        const rows=await _dbAll0(c);
-        rows.forEach(r=>{const k=cloudKey(c,r.id);if(!seen.has(k)&&!CLOUD.q.has(k))CLOUD.q.set(k,{c:c,id:String(r.id),d:0,j:JSON.stringify(r)});});
-      }
-      CLOUD.bound=true;await _dbPut0('meta',{id:'cloudBound',value:true});cloudPersist();
-      clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,300);
-    }
+    // Never upload every local row on first connection: local browser data may be stale or untrusted.
+    await cloudPull();
+    CLOUD.bound=true;await _dbPut0('meta',{id:'cloudBound',value:true});
+    cloudPersist();clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,300);
     CLOUD.err='';return true;
   }catch(e){CLOUD.err=String(e.message||e);return false;}
 }
@@ -1991,13 +2003,17 @@ function cloudChip(m){
   c.textContent=t;c.style.color=col;
   c.title=(CLOUD.err||'Everything is saved to the cloud')+' · last check: '+(CLOUD.last?new Date(CLOUD.last).toLocaleTimeString():'—')+' · click to sync now';
 }
+function cloudForceSignOut(message){
+  CLOUD.token='';state.currentUser=null;state.users=[];closeModal();updateUserBadge();renderLogin();
+  showLoginMsg(message||'Your secure session expired. Please sign in again.','note');
+}
 async function cloudSyncNow(){
-  if(!CLOUD.on)return;
+  if(!CLOUD.on||!CLOUD.token)return;
   cloudChip('sync');
   try{
     if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
     else await cloudPull();
-  }catch(e){CLOUD.err=String(e.message||e);}
+  }catch(e){CLOUD.err=String(e.message||e);if(e.code==='SESSION_INVALID')cloudForceSignOut(e.message);}
   await cloudFlush();cloudChip();
 }
 /* upload every user and inventory row of THIS pc again (repair button) */
@@ -2007,8 +2023,8 @@ async function cloudPushAll(){
   cloudPersist();await cloudFlush();return n;
 }
 function cloudStart(){
-  if(!CLOUD.on)return;
-  CLOUD.live=true;
+  if(!CLOUD.on||!CLOUD.token||CLOUD.started)return;
+  CLOUD.started=true;CLOUD.live=true;
   const pill=document.getElementById('dbState');
   if(pill&&!document.getElementById('cloudChip')){const c=document.createElement('span');c.id='cloudChip';c.className='pill';c.style.cursor='pointer';c.onclick=()=>cloudSyncNow();pill.insertAdjacentElement('afterend',c);}
   const tick=()=>{if(!document.hidden)cloudSyncNow();};
@@ -2044,8 +2060,8 @@ async function loadAll(){
   state.customFactors=state.customFactors||[];
   if(us&&us.length){
     state.users=us;
-  }else if(CLOUD.on&&!CLOUD.bound){
-    state.users=[];   /* cloud mode, cloud not reached yet: never invent default users that could overwrite the real ones */
+  }else if(CLOUD.on){
+    state.users=[];   /* cloud mode: accounts are authenticated by the server; never seed local default users */
   }else if(googleOn()){
     state.users=[];   /* Google mode: the first Google-verified sign-in becomes the Admin (no default passwords) */
   }else{
@@ -2094,28 +2110,11 @@ async function loadInv(){
 const INV_VIEWS=['inventory','data','ai'];   /* the only screens that read the inventory rows */
 async function bootHeavy(){
   try{
-    if(CLOUD.on){
-      const wasBound=CLOUD.bound;
-      await cloudBind();   /* network: never blocks the login box any more */
-      try{
-        const us=await dbAll('users');
-        if(us&&us.length){
-          const old=new Map(state.users.map(u=>[u.id,u]));
-          state.users=us.map(u=>{const o=old.get(u.id);if(o){cloudAssign(o,u);return o;}return u;});
-          if(state.currentUser&&!state.users.includes(state.currentUser))cloudFixSession();
-        }
-      }catch(e){}
-      if(!state.currentUser){
-        const lu=document.getElementById('lUser'),lp=document.getElementById('lPass'),typing=(lu&&lu.value)||(lp&&lp.value);
-        if(!wasBound&&!typing&&!loginPending)renderLogin();   /* new PC: show the users that just arrived (never wipes what is being typed) */
-        if(!CLOUD.bound)showLoginMsg('Cannot reach the cloud yet — check the internet. Users are loaded from the cloud; this page keeps retrying.','err');
-      }
-    }
+    // Cloud data is not fetched until the server has authenticated this person.
     await loadInv();
   }catch(e){console.error(e);}
   INV_READY=true;
   setTimeout(lowCheck,300);
-  cloudStart();
   if(state.currentUser&&INV_VIEWS.indexOf(state.view)>=0)render();
 }
 function defaultMachines(){
@@ -2417,6 +2416,27 @@ async function finishGoogle(g,pending){
   const i=state.users.findIndex(x=>x.id===u.id);if(i>=0)state.users[i]=u;else state.users.push(u);
   return {user:u,removedDefault};
 }
+async function activateCloudSession(auth){
+  if(!auth||!auth.token||!auth.user)throw new Error('The server returned an invalid login session.');
+  CLOUD.token=auth.token;CLOUD.bound=true;CLOUD.live=true;
+  state.currentUser=auth.user;state.users=[auth.user];
+  // Clear cached user records without generating cloud tombstones; the server is authoritative.
+  await _dbClear0('users');await _dbPut0('users',auth.user);
+  if(auth.user.role==='admin')CLOUD.cur.users=0;
+  Array.from(CLOUD.q.entries()).forEach(([k,v])=>{
+    // User accounts are always reloaded from the server; discard pre-auth local user writes.
+    if(v.c==='users'||(v.c==='inv'&&(auth.user.role==='viewer'||(auth.user.role!=='admin'&&auth.user.perms&&auth.user.perms.inventory===false))))CLOUD.q.delete(k);
+  });
+  cloudPersist();
+  if(auth.user.role!=='admin'&&auth.user.role!=='viewer'&&auth.user.perms&&auth.user.perms.inventory===false){
+    await _dbClear0('inv');state.inv={opening:[],receiving:[],issue:[],return:[],fusing:[],log:[],msl:[]};
+  }
+  const connected=await cloudBind();
+  if(!connected){CLOUD.token='';state.currentUser=null;state.users=[];throw new Error(CLOUD.err||'Secure cloud connection failed. Please try again.');}
+  await loadInv();
+  cloudStart();
+  enterApp(state.currentUser);
+}
 function enterApp(u,note){
   state.currentUser=u;
   const host=$('#loginScreen');host.style.display='none';host.innerHTML='';
@@ -2437,16 +2457,11 @@ function loginBusy(on,text){
   if(on)showLoginMsg(text||'Please wait…','info');
 }
 async function onGoogleCred(resp){
-  loginBusy(true,'Checking with Google…');
+  loginBusy(true,'Verifying with Google…');
   try{
-    const g=await verifyGoogleToken(resp&&resp.credential);
-    const r=await finishGoogle(g,loginPending);
-    loginBusy(false);
-    enterApp(r.user,r.removedDefault?'Verified. The old default password was removed — set a new one in Users & Access if you want password login.':'');
-  }catch(e){
-    loginBusy(false);
-    showLoginMsg(e&&e.message?e.message:'Google sign-in failed. Please try again.','err');
-  }
+    const auth=await cloudCall({op:'googleLogin',credential:resp&&resp.credential});
+    await activateCloudSession(auth);loginBusy(false);
+  }catch(e){loginBusy(false);showLoginMsg(e&&e.message?e.message:'Google sign-in failed. Please try again.','err');}
 }
 function mountGoogle(){
   const slot=$('#gBtn');if(!slot)return;
@@ -2494,12 +2509,9 @@ function lgBrand(){
     '<ul class="lg-feats">'+f.map(x=>'<li><span class="fi">'+LG_IC[x[0]]+'</span><div><b>'+x[1]+'</b><span>'+x[2]+'</span></div></li>').join('')+'</ul>'+
     '<div class="lg-dev">Developed by Wajid · 0325-0043448</div></section>';
 }
-/* "Remember username" also remembers the password locally (obfuscated, not encrypted) so the
-   person does not have to retype it on this device next time — opt-in via the checkbox only. */
-function lgEncodePw(pw){try{return btoa(unescape(encodeURIComponent(pw)));}catch(e){return '';}}
-function lgDecodePw(p){try{return decodeURIComponent(escape(atob(p)));}catch(e){return '';}}
-function lgGetRemember(){try{const r=JSON.parse(localStorage.getItem('tcRemember')||'null');if(r&&typeof r.u==='string')return r;}catch(e){}return null;}
-function lgSetRemember(u,pw){try{localStorage.setItem('tcRemember',JSON.stringify({u:u,p:lgEncodePw(pw)}));}catch(e){}}
+/* Remember username only. Legacy locally stored Base64 passwords are discarded on read. */
+function lgGetRemember(){try{const r=JSON.parse(localStorage.getItem('tcRemember')||'null');if(r&&typeof r.u==='string'){localStorage.setItem('tcRemember',JSON.stringify({u:r.u}));return {u:r.u};}}catch(e){}return null;}
+function lgSetRemember(u){try{localStorage.setItem('tcRemember',JSON.stringify({u:u}));}catch(e){}}
 function lgClearRemember(){try{localStorage.removeItem('tcRemember');}catch(e){}}
 function renderLogin(err,pending){
   loginPending=pending||null;
@@ -2546,18 +2558,18 @@ function renderLogin(err,pending){
   const back=$('#lBack');if(back)back.onclick=()=>renderLogin();
   const form=$('#loginForm');
   if(form){
-    const go=()=>{
+    const go=async()=>{
       const uN=$('#lUser').value.trim(),pw=$('#lPass').value;
-      if(!uN){showLoginMsg('Enter your email or username.','err');$('#lUser').focus();return;}
+      if(!uN){showLoginMsg('Enter your username.','err');$('#lUser').focus();return;}
       if(!pw){showLoginMsg('Enter your password.','err');$('#lPass').focus();return;}
-      const found=state.users.find(x=>sameLogin(x,uN));
-      if(!found||found.pass!==simpleHash(pw)){$('#lPass').focus();$('#lPass').select();showLoginMsg('Email or password is wrong. Check both and try again.','err');return;}
-      if(!mayEnter(found)){renderLogin('',found);return;}   /* right password, but the email is not Google-verified yet */
-      const rc=$('#lRemember');
-      if(rc&&rc.checked)lgSetRemember(uN,pw);else lgClearRemember();
-      enterApp(found);
+      loginBusy(true,'Verifying your account securely…');
+      try{
+        const auth=await cloudCall({op:'login',username:uN,password:pw});
+        const rc=$('#lRemember');if(rc&&rc.checked)lgSetRemember(uN);else lgClearRemember();
+        await activateCloudSession(auth);
+        loginBusy(false);
+      }catch(e){loginBusy(false);$('#lPass').focus();$('#lPass').select();showLoginMsg(e&&e.message?e.message:'Sign-in failed. Please try again.','err');}
     };
-    /* a normal form submit (button or Enter) lets Edge / Chrome offer "Save password" and autofill it next time */
     form.onsubmit=e=>{e.preventDefault();go();};
     $('#lUser').onkeydown=e=>{if(e.key==='Enter'&&!$('#lPass').value){e.preventDefault();$('#lPass').focus();}};
     $('#lEye').onclick=()=>{
@@ -2570,14 +2582,8 @@ function renderLogin(err,pending){
     $('#lPass').addEventListener('blur',()=>{const c=$('#lCaps');if(c)c.classList.remove('on');});
     form.addEventListener('input',()=>{const m=$('#lErr');if(m&&(m.classList.contains('err')||m.classList.contains('note')))showLoginMsg('');});   /* typing again clears the old error */
     const rem=lgGetRemember();
-    let remembered=false;
-    if(rem){
-      $('#lUser').value=rem.u;
-      const pw=lgDecodePw(rem.p);
-      if(pw){$('#lPass').value=pw;remembered=true;}
-      $('#lRemember').checked=true;
-    }
-    if(window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(()=>{const f=remembered?$('#lGo'):$('#lUser');if(f)f.focus();},30);   /* no auto-keyboard on phones */
+    if(rem){$('#lUser').value=rem.u;$('#lRemember').checked=true;}
+    if(window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(()=>{const f=$('#lUser');if(f)f.focus();},30);   /* no auto-keyboard on phones */
   }
 }
 function render(){
@@ -5463,11 +5469,11 @@ function invProgress(txt){
   if(!el){el=document.createElement('div');el.id='invProg';el.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:99999;background:var(--panel);color:var(--txt);border:1px solid var(--acc);border-radius:999px;padding:8px 16px;font-size:12.5px;box-shadow:0 8px 24px rgba(0,0,0,.25)';document.body.appendChild(el);}
   el.textContent=txt;
 }
-async function invBulkSave(list,op,label){
+async function invBulkSave(list,op,label,mode){
   window._invBusy=(window._invBusy||0)+1;
   try{
     const prog=(d,t)=>invProgress(label+' '+(op==='del'?Math.round(d*100/t)+'%':nf(d,0)+' / '+nf(t,0))+'…');
-    const ok=op==='del'?await dbDelFast('inv',list,prog):await dbBulk('inv',list,'put',list.length>1500?prog:null);
+    const ok=op==='del'?await dbDelFast('inv',list,prog):await dbBulk('inv',list,'put',list.length>1500?prog:null,mode);
     if(!ok)toast('Some rows could not be written to the browser storage (is the disk full?). Export a backup now.','err');
     return ok;
   }finally{window._invBusy--;if(!window._invBusy)invProgress(null);}
@@ -5490,10 +5496,10 @@ function invMakeSync(kind){
       invTimers.set(r.id,{r,t:setTimeout(()=>{invTimers.delete(r.id);dbPut('inv',r);},200)});
     },
     /* rows just added: one typed entry, or a whole Excel sheet */
-    added:list=>{
+    added:(list,source)=>{
       invNumber(list,kind);invLog('add',kind,list);
-      if(list.length===1){dbPut('inv',list[0]);return Promise.resolve(true);}
-      return invBulkSave(list,'put','Saving');
+      if(list.length===1&&source!=='import'){dbPut('inv',list[0]);return Promise.resolve(true);}
+      return invBulkSave(list,'put','Saving',source==='import'?'import':'');
     },
     /* rows just removed: one row, or the whole tab (Delete all) */
     removed:list=>{
@@ -6008,7 +6014,7 @@ function invImportBind(host,kind,cols,sync,draw){
       for(let i=R.recs.length-1;i>=0;i--)R.recs[i].id=invNextId();   /* first Excel row gets the newest id, so it stays on top after a reload too */
       state.inv[kind]=R.recs.concat(state.inv[kind]);
       draw();toast(nf(R.recs.length,0)+' row(s) imported','ok');
-      sync.added(R.recs);if(kind==='issue')invRefreshPerList();
+      sync.added(R.recs,'import');if(kind==='issue')invRefreshPerList();
     }catch(err){invProgress(null);toast(err&&err.message?err.message:'Could not read this file','err');}
   };
 }
@@ -7124,6 +7130,7 @@ function openUserModal(u){
     const newPerms={};
     $$('[data-perm]',mRoot).forEach(c=>{if(!c.checked)newPerms[c.dataset.perm]=false;});
     const rec=u?Object.assign({},u):{id:uid()};
+    delete rec.pass;
     rec.username=email;rec.email=email;rec.name=name;rec.role=role;rec.perms=newPerms;
     rec.invDelAll=!!($('#uInvDel')&&$('#uInvDel').checked);
     rec.invImport=!!($('#uInvImp')&&$('#uInvImp').checked);
@@ -7134,9 +7141,9 @@ function openUserModal(u){
     rec.koEdit=!($('#uKoEdit')&&!$('#uKoEdit').checked);
     if(role==='viewer'){rec.perms={};rec.invDelAll=false;rec.invImport=false;rec.invDelRow=false;rec.invLogDel=false;rec.subEntry=false;rec.koEdit=false;}   /* View Only never carries any entry right */
     if(!editing||String(userEmail(u)).toLowerCase()!==email){rec.verified=false;delete rec.gsub;delete rec.verifiedAt;}   /* a new or changed email must be verified by Google again */
-    if(passRaw)rec.pass=simpleHash(passRaw);
     await dbPut('users',rec);
-    if(editing){const i=state.users.findIndex(x=>x.id===u.id);state.users[i]=rec;}
+    if(passRaw){await cloudFlush();if(CLOUD.err)throw new Error('User profile could not be synced: '+CLOUD.err);await cloudCall({op:'setPassword',userId:rec.id,password:passRaw});}
+    if(editing){const i=state.users.findIndex(x=>x.id===u.id);if(i>=0)state.users[i]=rec;else state.users.push(rec);}
     else state.users.push(rec);
     if(state.currentUser&&state.currentUser.id===rec.id){state.currentUser=rec;updateUserBadge();}
     closeModal();drawUserList();drawMatrix();buildNav();toast('User saved','ok');
@@ -7990,7 +7997,7 @@ async function init(){
   /* every time the app is opened (or reloaded) the person must sign in again: no login is ever remembered */
   try{localStorage.removeItem('tcSession');}catch(e){}
   renderLogin();           /* login box is on screen now — cloud sync and the big inventory load continue behind it */
-  if(CLOUD.on&&!CLOUD.bound)showLoginMsg('Connecting to the cloud… users are loading.','info');
+  if(CLOUD.on)showLoginMsg('Sign in to securely connect to shared cloud data.','info');
   bootHeavy();
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
@@ -7998,20 +8005,20 @@ async function init(){
   let lastActive=Date.now();
   const markActive=()=>{lastActive=Date.now();};
   ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,markActive,{capture:true,passive:true}));
-  const idleCheck=()=>{
+  const idleCheck=async()=>{
     if(!state.currentUser||!AUTO_LOCK_MIN||document.getElementById('ownerRoot'))return;
     if(Date.now()-lastActive<AUTO_LOCK_MIN*60000)return;
-    closeModal();state.currentUser=null;updateUserBadge();
+    closeModal();try{if(CLOUD.token)await cloudCall({op:'logout'});}catch(e){}CLOUD.token='';state.currentUser=null;updateUserBadge();
     renderLogin();showLoginMsg('You were signed out after '+AUTO_LOCK_MIN+' minutes without activity. Sign in again to continue.','note');
   };
   setInterval(idleCheck,Math.max(500,Math.min(15000,AUTO_LOCK_MIN*30000)));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)idleCheck();});
-  $('#logoutBtn').onclick=()=>{
+  $('#logoutBtn').onclick=async()=>{
     if(!confirm('Sign out?'))return;
-    state.currentUser=null;
+    try{if(CLOUD.token)await cloudCall({op:'logout'});}catch(e){}
+    CLOUD.token='';state.currentUser=null;state.users=[];
     try{localStorage.removeItem('tcSession');}catch(e){}
-    updateUserBadge();
-    renderLogin();
+    updateUserBadge();renderLogin();
   };
   $('#themeBtn').onclick=async()=>{
     state.theme=state.theme==='dark'?'light':'dark';
