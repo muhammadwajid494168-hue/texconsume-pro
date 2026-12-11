@@ -806,6 +806,25 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .ow-bar2{display:grid;grid-template-columns:minmax(120px,32%) 1fr auto;gap:18px;align-items:center;font-size:clamp(15px,2vw,24px)}
 .ow-bar2>div{height:18px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.ow-bar2 u{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#f2b84b);animation:owW 1.2s .2s cubic-bezier(.2,.8,.2,1) forwards}.ow-bar2.w u{background:linear-gradient(90deg,#f59e0b,#ef4444)}.ow-bar2 b{font-variant-numeric:tabular-nums}
 .ow-big{font-size:clamp(90px,16vw,220px);color:#34d399;line-height:1}
+.pb-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}.pb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap}
+.pb-pill{padding:6px 14px;border-radius:99px;background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.45);color:#f2b84b;font-weight:700;letter-spacing:2px;font-size:clamp(11px,1.2vw,15px)}
+.pb-gr{font-size:clamp(20px,3vw,40px);font-weight:800;color:#fff}.pb-dt{color:#b9c2e8;font-size:clamp(12px,1.4vw,18px)}
+.pb-hero{width:100%;padding:14px 20px 12px;border-radius:26px;background:linear-gradient(180deg,rgba(242,184,75,.10),rgba(255,255,255,.03));border:1px solid rgba(242,184,75,.35);box-shadow:0 0 60px rgba(242,184,75,.08) inset}
+.pb-salam{color:#b9c2e8;letter-spacing:3px;text-transform:uppercase;font-size:clamp(10px,1.2vw,15px)}
+.pb-sub{color:#b9c2e8;font-size:clamp(12px,1.5vw,19px);margin-top:-6px}
+.pb-n{position:absolute;top:-12px;left:16px;width:26px;height:26px;border-radius:50%;background:#f2b84b;color:#0a0d1c;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.pb-box{position:relative}
+.pb-ag{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:2px}.pb-agl{color:#8ea0d8;font-size:clamp(11px,1.2vw,15px);margin-right:4px;text-transform:uppercase;letter-spacing:2px}
+.pb-chip{padding:5px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#dfe6ff;font-size:clamp(12px,1.35vw,17px)}
+.pb-ar{direction:rtl;font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic','Segoe UI',serif;font-size:clamp(36px,6vw,84px);line-height:1.5;color:#f2b84b;text-shadow:0 0 34px rgba(242,184,75,.45);animation:pbG 4s ease-in-out infinite}
+.pb-tr{font-size:clamp(13px,1.6vw,20px);color:#b9c2e8;font-style:italic;margin-top:-6px}
+.pb-orn{color:#f2b84b;letter-spacing:14px;font-size:clamp(14px,1.8vw,22px);opacity:.8}
+.pb-title{font-size:clamp(28px,4.8vw,62px);font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#f2b84b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pb-by{font-size:clamp(15px,2vw,26px);color:#dfe6ff}.pb-by b{color:#f2b84b;font-size:1.25em}
+.pb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;width:100%;margin-top:6px;text-align:left}
+.pb-box{padding:16px 20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.pb-box h3{margin:0 0 6px;font-size:clamp(14px,1.7vw,21px);color:#f2b84b}.pb-box p{margin:0;font-size:clamp(12px,1.35vw,17px);line-height:1.5;color:#dfe6ff}
+@keyframes pbG{0%,100%{text-shadow:0 0 22px rgba(242,184,75,.3)}50%{text-shadow:0 0 44px rgba(242,184,75,.7)}}
 .ow-dots{display:flex;gap:10px;justify-content:center;margin:10px 0}.ow-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.ow-dots i.on{background:#f2b84b;width:28px;border-radius:6px}
 .ow-prog{height:3px;background:rgba(255,255,255,.1)}.ow-prog u{display:block;height:100%;width:0;background:#f2b84b}.ow-by{text-align:center;color:#6f7cb0;font-size:12px;margin-top:8px}
 @keyframes owIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes owW{to{width:var(--w)}}@keyframes owP{to{width:100%}}
@@ -1747,7 +1766,7 @@ function cloudEnq(c,id,val,mode){
 }
 function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
 /* every local write to a synced store is also queued for the cloud */
-dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);return _dbPut0(store,val);};
+dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);if(store==='meta'&&val&&TCS_KEYS[val.id])tcsOnMeta(val);return _dbPut0(store,val);};
 dbDel=function(store,key){if(store==='inv')invBump();if(CLOUD.on)cloudEnq(store,key,null,'row');return _dbDel0(store,key);};
 dbPutMany=function(store,list){if(store==='inv')invBump();if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
 dbBulk=function(store,list,op,prog,mode){
@@ -1760,6 +1779,97 @@ dbClear=async function(store){
   if(CLOUD.on&&CLOUD_STORES.indexOf(store)>=0){const rows=await _dbAll0(store);rows.forEach(r=>cloudEnq(store,r.id,null,'clear'));}
   return _dbClear0(store);
 };
+/* =====================================================================
+   SHARED ENTRIES SYNC  (Knitted Orders > Order Entry  +  Sublimation > Actual Usage / Current Stock entries)
+   These three local records (meta: knitOrders, subUsageLog, subStock) used to stay only in the browser of the person who typed them.
+   Now every single entry is also sent to the cloud as its own small record (stored inside the already-synced 'inv' collection,
+   kind 'tcsync') and every login on every PC / email receives them. Nothing existing is changed: the screens still read and write
+   their local record exactly as before; this layer only copies the differences (added / edited / deleted entries) both ways.
+   ===================================================================== */
+const TCS_KEYS={knitOrders:1,subUsageLog:1,subStock:1};
+const TCS={snap:null};
+let _tcsP=Promise.resolve();
+async function tcsLoadSnap(){
+  if(TCS.snap)return;
+  try{const m=(await _dbAll0('meta')).find(x=>x.id==='tcsSnap');TCS.snap=(m&&m.value&&typeof m.value==='object')?m.value:{};}catch(e){TCS.snap={};}
+}
+function tcsUnits(key,value){   /* one unit per entry: id -> {p:part, i:entry id, v:entry, h:fingerprint} */
+  const m=new Map(),add=(id,p,i,v)=>m.set(id,{p:p,i:String(i),v:v,h:simpleHash(JSON.stringify(v))});
+  try{
+    if(key==='knitOrders'){if(value&&Array.isArray(value.rows))value.rows.forEach(r=>{if(r&&r.id!=null)add('tcs_knit_'+r.id,'knit',r.id,r);});}
+    else if(key==='subStock'){if(value)['rcv','use'].forEach(p=>(Array.isArray(value[p])?value[p]:[]).forEach(r=>{if(r&&r.id!=null)add('tcs_'+p+'_'+r.id,p,r.id,r);}));}
+    else if(key==='subUsageLog'){if(value&&typeof value==='object'&&!Array.isArray(value))Object.keys(value).forEach(k=>add('tcs_log_'+k,'log',k,value[k]));}
+  }catch(e){}
+  return m;
+}
+function tcsOnMeta(val){
+  if(!CLOUD.on||!val||!TCS_KEYS[val.id])return;
+  const key=val.id,cur=tcsUnits(key,val.value);   /* fingerprint NOW, compare in order */
+  _tcsP=_tcsP.then(()=>tcsDiff(key,cur)).catch(()=>{});
+}
+async function tcsDiff(key,cur){
+  await tcsLoadSnap();
+  const old=TCS.snap[key]||{},ns={};let n=0;
+  cur.forEach((u,id)=>{ns[id]=u.h;if(old[id]!==u.h){cloudEnq('inv',id,{id:id,kind:'tcsync',p:u.p,i:u.i,v:u.v},'put');n++;}});
+  Object.keys(old).forEach(id=>{if(!cur.has(id)){cloudEnq('inv',id,null,'row');n++;}});   /* deleted on this PC -> deleted for everyone */
+  TCS.snap[key]=ns;
+  if(n||!Object.keys(old).length)_dbPut0('meta',{id:'tcsSnap',value:TCS.snap});
+}
+/* on sign-in: send whatever this PC already holds (union only — nothing is ever removed by this step) */
+async function tcsSeed(force){
+  if(!CLOUD.on)return;
+  try{
+    try{if(window.koPresLoad)await window.koPresLoad();}catch(e){}   /* opens Knitted Orders data once so the old FGS dates get wiped right after sign-in */
+    await tcsLoadSnap();if(force)TCS.snap={};
+    const meta=await _dbAll0('meta');
+    for(const k of Object.keys(TCS_KEYS)){const m=meta.find(x=>x.id===k);if(m)await tcsDiff(k,tcsUnits(k,m.value));}
+  }catch(e){}
+}
+/* split the shared-entry records out of a pull so they never touch the real inventory */
+function tcsTake(P,D){
+  const T={put:[],del:[]};
+  if(P.inv){const keep=[];P.inv.forEach(o=>{if(o&&o.kind==='tcsync')T.put.push(o);else keep.push(o);});if(keep.length)P.inv=keep;else delete P.inv;}
+  if(D.inv){const keep=[];D.inv.forEach(id=>{if(String(id).indexOf('tcs_')===0)T.del.push(String(id));else keep.push(id);});if(keep.length)D.inv=keep;else delete D.inv;}
+  return T;
+}
+async function tcsApply(T){
+  await tcsLoadSnap();
+  const meta=await _dbAll0('meta'),get=id=>{const m=meta.find(x=>x.id===id);return m?m.value:undefined;};
+  const kv=get('knitOrders'),ko={v:1,rows:(kv&&Array.isArray(kv.rows))?kv.rows.slice():[]};
+  const lv=get('subUsageLog'),sl=(lv&&typeof lv==='object'&&!Array.isArray(lv))?Object.assign({},lv):{};
+  const sv=get('subStock'),sk={rcv:(sv&&Array.isArray(sv.rcv))?sv.rcv.slice():[],use:(sv&&Array.isArray(sv.use))?sv.use.slice():[]};
+  const dirty={},idx=(a,id)=>a.findIndex(x=>x&&String(x.id)===String(id));
+  const snapSet=(k,id,h)=>{(TCS.snap[k]=TCS.snap[k]||{})[id]=h;};
+  const snapDel=(k,id)=>{if(TCS.snap[k])delete TCS.snap[k][id];};
+  T.put.forEach(o=>{
+    if(!o||o.v===undefined||o.i===undefined)return;const id=o.id,h=simpleHash(JSON.stringify(o.v));
+    if(o.p==='knit'){const j=idx(ko.rows,o.i);if(j<0)ko.rows.push(o.v);else ko.rows[j]=o.v;dirty.knitOrders=1;snapSet('knitOrders',id,h);}
+    else if(o.p==='rcv'||o.p==='use'){const a=sk[o.p],j=idx(a,o.i);if(j<0)a.push(o.v);else a[j]=o.v;dirty.subStock=1;snapSet('subStock',id,h);}
+    else if(o.p==='log'){sl[o.i]=o.v;dirty.subUsageLog=1;snapSet('subUsageLog',id,h);}
+  });
+  T.del.forEach(id=>{
+    const m=/^tcs_(knit|rcv|use|log)_(.*)$/.exec(id);if(!m)return;
+    if(m[1]==='knit'){const j=idx(ko.rows,m[2]);if(j>=0){ko.rows.splice(j,1);dirty.knitOrders=1;}snapDel('knitOrders',id);}
+    else if(m[1]==='log'){if(m[2] in sl){delete sl[m[2]];dirty.subUsageLog=1;}snapDel('subUsageLog',id);}
+    else{const a=sk[m[1]],j=idx(a,m[2]);if(j>=0){a.splice(j,1);dirty.subStock=1;}snapDel('subStock',id);}
+  });
+  /* written with the ORIGINAL db functions, so a received entry is never sent back to the cloud as if it were new */
+  if(dirty.knitOrders)await _dbPut0('meta',{id:'knitOrders',value:ko});
+  if(dirty.subUsageLog){await _dbPut0('meta',{id:'subUsageLog',value:sl});try{SUB_LOG=sl;}catch(e){}}
+  if(dirty.subStock){await _dbPut0('meta',{id:'subStock',value:sk});try{SUB_STK=sk;}catch(e){}}
+  await _dbPut0('meta',{id:'tcsSnap',value:TCS.snap});
+  tcsRefresh(dirty);
+}
+function tcsRefresh(d){
+  try{
+    if(d.knitOrders&&window.__koReload)window.__koReload();
+    if((d.subStock||d.subUsageLog)&&state.view==='sublimation'){
+      const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
+      const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;
+      render();
+    }
+  }catch(e){}
+}
 /* =====================================================================
    VIEW-ONLY ROLE
    The Admin gives it from Users & Access > Add / Edit User > Role > "View Only".
@@ -1961,6 +2071,8 @@ async function cloudPull(seen){
         if(x.d)(D[x.c]=D[x.c]||[]).push(x.id);
         else{let o;try{o=JSON.parse(x.j);}catch(er){continue;}(P[x.c]=P[x.c]||[]).push(o);}
       }
+      const T=tcsTake(P,D);
+      if(T.put.length||T.del.length){try{await tcsApply(T);}catch(er){}changed.add('tcs');}
       for(const c of Object.keys(P)){await _dbPutMany0(c,P[c]);changed.add(c);}
       for(const c of Object.keys(D)){for(const id of D[c])await _dbDel0(c,id);changed.add(c);}
       if(CLOUD.live)cloudMerge(P,D);
@@ -2020,6 +2132,7 @@ async function cloudSyncNow(){
 async function cloudPushAll(){
   if(!CLOUD.on)return 0;let n=0;
   for(const c of CLOUD_STORES){const rows=await _dbAll0(c);rows.forEach(r=>{CLOUD.q.set(cloudKey(c,r.id),{c:c,id:String(r.id),d:0,j:JSON.stringify(r)});n++;});}
+  await tcsSeed(true);
   cloudPersist();await cloudFlush();return n;
 }
 function cloudStart(){
@@ -2038,6 +2151,7 @@ function cloudStart(){
     const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;
     try{render();}catch(e){}
   });
+  tcsSeed();
   cloudChip();if(CLOUD.q.size)cloudFlush();
 }
 const state={view:'dashboard',decimals:3,orders:[],standards:[],formulas:[],history:[],stock:[],machines:[],customFactors:[],theme:'light',users:[],currentUser:null,
@@ -4906,6 +5020,21 @@ function ownerMode(){
       vals.map((v,i)=>{const d='animation-delay:'+(.6+i*.15).toFixed(2)+'s';return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="5.5" fill="'+c+'" class="pr-pt" style="'+d+'"></circle><text x="'+X(i).toFixed(1)+'" y="'+(Y(v)-12).toFixed(1)+'" text-anchor="middle" class="pr-tv" style="'+d+'">'+nf(v,dec)+'</text><text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" class="pr-tl">'+esc(lb[i])+'</text>';}).join('')+'</svg>';};
   let S=[];
   const buildSlides=()=>{FB=presData();SB=presSub();mon=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});S=[];
+  {const hr=new Date().getHours(),gt=hr<5?['Good Night','🌙']:hr<12?['Good Morning','☀️']:hr<17?['Good Afternoon','🌤️']:hr<21?['Good Evening','🌇']:['Good Night','🌙'];
+   const kOn=!!(window.koPres&&window.koPres());
+   const ag=[['🧵','Fabric'],['🎨','Ink'],['📜','Paper'],['📦','Inventory']].concat(kOn?[['🧶','Knitted Orders']]:[]);
+   S.push('<div class="pb-wrap">'+
+    '<div class="pb-top"><span class="pb-pill">📽 LIVE PRESENTATION</span><span class="pb-gr">'+gt[1]+' '+gt[0]+'</span><span class="pb-dt">'+esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div>'+
+    '<div class="pb-hero"><div class="pb-salam">Assalamu Alaikum — '+gt[0]+'</div><div class="pb-ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="pb-tr">In the name of Allah, the Most Gracious, the Most Merciful</div></div>'+
+    '<div class="pb-orn">✦ ✦ ✦</div>'+
+    '<div class="pb-title">TexConsume Pro</div><div class="pb-sub">Raw Material ERP · Fabric · Ink · Paper · Inventory</div>'+
+    '<div class="pb-by">Presented by <b>Muhammad Wajid</b></div>'+
+    '<div class="pb-grid">'+
+    '<div class="pb-box"><i class="pb-n">1</i><h3>👋 Introduction</h3><p>TexConsume Pro is our factory’s own ERP. It brings fabric, ink, paper, trims and orders together on one screen, shared live with every authorised user.</p></div>'+
+    '<div class="pb-box"><i class="pb-n">2</i><h3>📊 Summary</h3><p>Garment, fabric and sublimation consumption · Inventory with stock ledger and MSL alerts · Material requirement plan · Knitted orders delay report · Excel reports and this live presentation.</p></div>'+
+    '<div class="pb-box"><i class="pb-n">3</i><h3>🎯 Purpose</h3><p>Count every kilogram, litre and metre, cut wastage and shortfall, never run out of stock, and take decisions on real numbers instead of guesses.</p></div>'+
+    '</div>'+
+    '<div class="pb-ag"><span class="pb-agl">In this presentation</span>'+ag.map(x=>'<span class="pb-chip">'+x[0]+' '+x[1]+'</span>').join('')+'</div></div>');}
   S.push('<h2>\ud83c\udf08 Fabric \u00b7 Ink \u00b7 Paper</h2><p>Live store snapshot \u00b7 '+esc(mon)+'</p><div class="ow-row">'+
     pk(FB.stock,0,'Fabric in stock','kg','\ud83e\uddf5','pr-fb')+pk(SB.ok?SB.tot:0,1,'Ink used'+(SB.ok?' \u00b7 '+SB.label:''),'litres','\ud83c\udfa8','pr-ink')+pk(SB.ok?SB.pmk+SB.pms:0,0,'Printing paper'+(SB.ok?' \u00b7 '+SB.label:''),'metres','\ud83d\udcdc','pr-pp')+'</div>');
   S.push(FB.has?'<h2>\ud83e\uddf5 Fabric this month</h2><p>'+esc(mon)+' \u00b7 kilograms</p><div class="ow-row">'+pk(FB.rec,0,'Received','kg','\ud83d\udce6','pr-fb')+pk(FB.iss,0,'Issued','kg','\ud83d\ude9a','pr-pp')+pk(FB.ret,0,'Returned unused','kg','\u21a9\ufe0f','pr-gr')+pk(FB.used,0,'Actually used','kg','\u2702\ufe0f','pr-ink')+'</div>':none('Fabric','\ud83e\uddf5'));
@@ -4973,7 +5102,7 @@ function ownerMode(){
   try{const K=window.koPres&&window.koPres();if(K){
     const T='🧶 ',SUB='Knitted Orders · Cuff &amp; Collar',pcs=v=>nf(v,0)+' pcs',cap=s=>s.charAt(0)+s.slice(1).toLowerCase();
     const KC={'CLOSED ON TIME':'#4ade80','CLOSED LATE':'#f87171','PENDING - OVERDUE':'#fb923c','PENDING - IN TIME':'#60a5fa','NO PPC DATE':'#94a3b8'};
-    const DC={'DISPATCHED ON TIME':'#4ade80','DISPATCHED LATE':'#f87171','NOT DISPATCHED - OVERDUE':'#fb923c','NOT DISPATCHED - NOT DUE':'#60a5fa','NO SHIP DATE':'#94a3b8'};
+    const DC={'CLOSED BEFORE SHIP DATE':'#4ade80','CLOSED AFTER SHIP DATE':'#f87171','OPEN - SHIP DATE PASSED':'#fb923c','OPEN - SHIP DATE AHEAD':'#60a5fa','NO SHIP DATE':'#94a3b8'};
     const gauge=(p,sub)=>'<div class="pr-gauge"><svg viewBox="0 0 200 112"><path class="gb" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"></path><path class="gf" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="--d:'+p.toFixed(2)+' 100;stroke:'+(p>=80?'#4ade80':p>=50?'#facc15':'#f87171')+'"></path></svg><div class="pr-gc"><b data-n="'+p+'" data-d="0">0</b><b>%</b><small>'+sub+'</small></div></div>';
     const stk=(lb,A,B,ca,cb,na,nb)=>{const mx=Math.max.apply(null,A.map((a,i)=>a+B[i]).concat([1e-9]));return '<div class="pr-cols pr-stk">'+lb.map((l,i)=>'<div><b>'+(A[i]+B[i])+'</b><div class="pr-sg" style="--h:'+Math.max(8,(A[i]+B[i])/mx*150).toFixed(0)+'px"><u style="flex:'+B[i]+';background:'+cb+'"></u><u style="flex:'+A[i]+';background:'+ca+'"></u></div><small>'+esc(l)+'</small></div>').join('')+'</div><div class="pr-leg"><span><i style="background:'+ca+'"></i>'+na+'</span><span><i style="background:'+cb+'"></i>'+nb+'</span></div>';};
     const stDonut=(obj,list,CM,title,cen)=>{const its=list.filter(k=>obj[k]&&obj[k].n>0).map(k=>({l:cap(k),v:obj[k].n,c:CM[k],t:obj[k].n+' · '+nf(obj[k].qty,0)+' pcs'}));return its.length?'<h2>'+T+title+'</h2><p>'+SUB+' · work orders (pieces beside each)</p>'+donut(its,'<b data-n="'+K.n+'" data-d="0">0</b><small>'+cen+'</small>'):'';};
@@ -4981,29 +5110,29 @@ function ownerMode(){
     /* 1 overview */
     S.push('<h2>'+T+'Knitted Orders</h2><p>Cuff &amp; collar · live from Knitted Orders · all work orders</p><div class="ow-row">'+pk(K.n,0,'Work orders','orders','📋','pr-fb')+pk(K.qty,0,'Total quantity','pcs','🧵','pr-ink')+pk(K.cust.length,0,'Customers','customers','🤝','pr-pp')+(K.colors.length?pk(K.colors.length,0,'Colours','colours','🎨','pr-gr'):'')+'</div>');
     /* 2 pipeline funnel */
-    S.push('<h2>'+T+'Order pipeline</h2><p>'+SUB+' · from posting to the customer</p>'+pbar('Posted',K.n,K.n,K.n+' orders · '+pcs(K.qty),'pr-ink')+pbar('Knitting closed',K.fc,K.n,K.fc+' orders · '+pcs(K.fcq),'pr-pp')+pbar('Dispatched (FGS)',K.fd,K.n,K.fd+' orders · '+pcs(K.fdq),'pr-fb')+'<p class="pr-note">Still in knitting: '+(K.n-K.fc)+' orders · still to dispatch: '+(K.n-K.fd)+' orders.</p>');
+    S.push('<h2>'+T+'Order pipeline</h2><p>'+SUB+' · from posting to knitting closed</p>'+pbar('Posted',K.n,K.n,K.n+' orders · '+pcs(K.qty),'pr-ink')+pbar('Knitting closed',K.fc,K.n,K.fc+' orders · '+pcs(K.fcq),'pr-pp')+'<p class="pr-note">Still in knitting: '+(K.n-K.fc)+' orders.</p>');
     /* 3-4 status donuts */
     {const a=stDonut(S0.ks,['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'],KC,'Knitting status','work orders');if(a)S.push(a);
-     const b=stDonut(S0.ds,['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'],DC,'Delivery status','work orders');if(b)S.push(b);}
+     const b=stDonut(S0.ds,['CLOSED BEFORE SHIP DATE','CLOSED AFTER SHIP DATE','OPEN - SHIP DATE PASSED','OPEN - SHIP DATE AHEAD','NO SHIP DATE'],DC,'Ship date status','work orders');if(b)S.push(b);}
     /* 5 on-time gauges */
     if(S0.closed>0||S0.disp>0){const g1=S0.closed?(S0.closed-S0.closedLate)/S0.closed*100:null,g2=S0.disp?S0.dispOn/S0.disp*100:null;
-      S.push('<h2>'+T+'On-time performance</h2><p>'+SUB+' · closed on time vs PPC date · dispatched on time vs Ship Date</p><div class="pr-two">'+
+      S.push('<h2>'+T+'On-time performance</h2><p>'+SUB+' · closed on time vs PPC date · closed by the Ship Date</p><div class="pr-two">'+
         '<div><h3 class="pr-h3">🧶 Knitting on time</h3>'+(g1==null?'<p class="pr-note">No closed orders yet</p>':gauge(g1,(S0.closed-S0.closedLate)+' of '+S0.closed+' closed'))+'</div>'+
-        '<div><h3 class="pr-h3">🚚 Delivery on time</h3>'+(g2==null?'<p class="pr-note">Nothing dispatched yet</p>':gauge(g2,S0.dispOn+' of '+S0.disp+' dispatched'))+'</div></div>');}
+        '<div><h3 class="pr-h3">📅 Ready by Ship Date</h3>'+(g2==null?'<p class="pr-note">No closed orders with a Ship Date yet</p>':gauge(g2,S0.dispOn+' of '+S0.disp+' closed by Ship Date'))+'</div></div>');}
     /* 6 delay KPIs */
-    if(S0.closed>0||S0.disp>0)S.push('<h2>'+T+'Delay in days</h2><p>'+SUB+' · closed and dispatched orders only</p><div class="ow-row">'+(S0.closed?pk(S0.kdSum/S0.closed,1,'Average knitting delay','days','🧶','pr-ink')+pk(S0.kdMax,0,'Worst knitting delay','days','🐢','pr-gr'):'')+(S0.disp?pk(S0.ddSum/S0.disp,1,'Average dispatch delay','days','🚚','pr-pp')+pk(S0.ddMax,0,'Worst dispatch delay','days','⏰','pr-fun'):'')+'</div>'+(K.gap!=null||K.buf!=null?'<p class="pr-note">'+(K.gap!=null?'Average gap from knitting closed to dispatch: '+nf(K.gap,1)+' days. ':'')+(K.buf!=null?'Average PPC buffer (Ship date − Knits required): '+nf(K.buf,1)+' days.':'')+'</p>':''));
+    if(S0.closed>0||S0.disp>0)S.push('<h2>'+T+'Delay in days</h2><p>'+SUB+' · closed orders only</p><div class="ow-row">'+(S0.closed?pk(S0.kdSum/S0.closed,1,'Average knitting delay','days','🧶','pr-ink')+pk(S0.kdMax,0,'Worst knitting delay','days','🐢','pr-gr'):'')+(S0.disp?pk(S0.ddSum/S0.disp,1,'Average ship delay','days','📅','pr-pp')+pk(S0.ddMax,0,'Worst ship delay','days','⏰','pr-fun'):'')+'</div>'+(K.buf!=null?'<p class="pr-note">Average PPC buffer (Ship date − Knits required): '+nf(K.buf,1)+' days.</p>':''));
     /* 7-8 customer bars + share donut */
     if(cu.length){const t8=cu.slice(0,8);S.push('<h2>'+T+'Orders by customer</h2><p>'+SUB+' · top '+t8.length+' by quantity</p>'+t8.map((b,k)=>pbar(b.cust,b.qty,t8[0].qty,pcs(b.qty)+' · '+b.n+' WO','pr-ink',PAL[k%6])).join(''));
       if(cu.length>1){const t6=cu.slice(0,6),its=t6.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:pcs(b.qty)+' · '+nf(b.qty/K.qty*100,0)+'%'})),rest=K.qty-t6.reduce((a,b)=>a+b.qty,0);if(rest>0.5)its.push({l:'Others',v:rest,c:PAL[6],t:pcs(rest)});
         S.push('<h2>'+T+'Customer share</h2><p>'+SUB+' · who the quantity belongs to</p>'+donut(its,'<b data-n="'+K.qty+'" data-d="0">0</b><small>pieces</small>'));}}
     /* 9 delivery % per customer */
     {const d=cu.filter(b=>b.disp>0).map(b=>({l:b.cust,p:b.dispOn/b.disp*100,n:b.disp})).sort((a,b)=>b.p-a.p).slice(0,8);
-     if(d.length)S.push('<h2>'+T+'On-time delivery by customer</h2><p>'+SUB+' · % of dispatched orders sent on or before the Ship Date</p>'+d.map(x=>pbar(x.l,x.p,100,nf(x.p,0)+'% · '+x.n+' sent','pr-fb',x.p>=80?'#4ade80':x.p>=50?'#facc15':'#f87171')).join(''));
+     if(d.length)S.push('<h2>'+T+'Closed by Ship Date, by customer</h2><p>'+SUB+' · % of closed orders finished on or before the Ship Date</p>'+d.map(x=>pbar(x.l,x.p,100,nf(x.p,0)+'% · '+x.n+' closed','pr-fb',x.p>=80?'#4ade80':x.p>=50?'#facc15':'#f87171')).join(''));
      const k=cu.filter(b=>b.closed>0).map(b=>({l:b.cust,v:b.kdSum/b.closed,n:b.closed})).sort((a,b)=>b.v-a.v).slice(0,8);
      if(k.length)S.push('<h2>'+T+'Average knitting delay by customer</h2><p>'+SUB+' · days after the PPC date (negative = early)</p>'+k.map(x=>pbar(x.l,Math.max(0,x.v),Math.max(1,k[0].v),nf(x.v,1)+' d · '+x.n+' closed','pr-ink',x.v>7?'#f87171':x.v>0?'#facc15':'#4ade80')).join(''));}
     /* 10 delay bands */
     {const bl=['On time','1–7 d','8–14 d','15–21 d','22+ d','Not due'],kb=K.bk.slice(0,6),db=K.bd.slice(0,6);
-     if(kb.some(x=>x.n)||db.some(x=>x.n))S.push('<h2>'+T+'How late? Delay bands</h2><p>'+SUB+' · number of work orders in each delay band</p><div class="pr-two"><div><h3 class="pr-h3">🧶 Knitting</h3>'+cols(bl,kb.map(x=>x.n),'#a78bfa',0)+'</div><div><h3 class="pr-h3">🚚 Dispatch</h3>'+cols(bl,db.map(x=>x.n),'#22d3ee',0)+'</div></div>');}
+     if(kb.some(x=>x.n)||db.some(x=>x.n))S.push('<h2>'+T+'How late? Delay bands</h2><p>'+SUB+' · number of work orders in each delay band</p><div class="pr-two"><div><h3 class="pr-h3">🧶 Knitting</h3>'+cols(bl,kb.map(x=>x.n),'#a78bfa',0)+'</div><div><h3 class="pr-h3">📅 Ship Date</h3>'+cols(bl,db.map(x=>x.n),'#22d3ee',0)+'</div></div>');}
     /* 11-12 monthly */
     if(K.posted.length>1)S.push('<h2>'+T+'Orders month by month</h2><p>'+SUB+' · by posted date</p><div class="pr-two"><div><h3 class="pr-h3">📋 Work orders</h3>'+line(K.posted.map(x=>x.l),K.posted.map(x=>x.n),'#f0a500',0)+'</div><div><h3 class="pr-h3">🧵 Quantity (pcs)</h3>'+cols(K.posted.map(x=>x.l),K.posted.map(x=>x.qty),'#60a5fa',0)+'</div></div>');
     if(K.closedM.length>1)S.push('<h2>'+T+'Knitting closed — on time vs late</h2><p>'+SUB+' · work orders closed each month</p>'+stk(K.closedM.map(x=>x.l),K.closedM.map(x=>x.on),K.closedM.map(x=>x.late),'#4ade80','#f87171','Closed on time','Closed late'));
@@ -5013,13 +5142,13 @@ function ownerMode(){
     /* 14 biggest orders */
     if(K.top.length>1&&K.top[0].v>0)S.push('<h2>'+T+'Biggest orders</h2><p>'+SUB+' · top '+K.top.length+' work orders by quantity</p>'+K.top.map(x=>pbar(x.l,x.v,K.top[0].v,pcs(x.v),'pr-pp')).join(''));
     /* 15 overdue */
-    if(K.odN>0||K.koN>0)S.push('<h2 class="ow-w">'+T+'Needs attention</h2><p>'+SUB+' · past the date and still open</p><div class="ow-row">'+pk(K.koN,0,'Knitting overdue','orders','🧶','pr-ink')+pk(K.koQty,0,'Quantity in overdue knitting','pcs','🧵','pr-pp')+pk(K.odN,0,'Dispatch overdue','orders','🚚','pr-fun')+pk(K.odQty,0,'Quantity not yet sent','pcs','📦','pr-gr')+'</div>'+(K.odTop.length?'<h3 class="pr-h3" style="margin-top:14px">Longest waiting for dispatch (days past Ship Date)</h3>'+K.odTop.map(x=>pbar(x.l,x.v,K.odTop[0].v,x.v+' d · '+pcs(x.q),'pr-pp','#fb923c')).join(''):''));
+    if(K.odN>0||K.koN>0)S.push('<h2 class="ow-w">'+T+'Needs attention</h2><p>'+SUB+' · past the date and still open</p><div class="ow-row">'+pk(K.koN,0,'Knitting overdue','orders','🧶','pr-ink')+pk(K.koQty,0,'Quantity in overdue knitting','pcs','🧵','pr-pp')+pk(K.odN,0,'Open past Ship Date','orders','📅','pr-fun')+pk(K.odQty,0,'Quantity still open','pcs','📦','pr-gr')+'</div>'+(K.odTop.length?'<h3 class="pr-h3" style="margin-top:14px">Open longest past Ship Date (days)</h3>'+K.odTop.map(x=>pbar(x.l,x.v,K.odTop[0].v,x.v+' d · '+pcs(x.q),'pr-pp','#fb923c')).join(''):''));
     /* 16 coming ship dates */
-    if(K.up.some(x=>x.qty>0))S.push('<h2>'+T+'Coming up to ship</h2><p>'+SUB+' · pieces still to dispatch, by Ship Date (customer)</p>'+cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#34d399',0)+'<p class="pr-note">Number of work orders in brackets.</p>');
+    if(K.up.some(x=>x.qty>0))S.push('<h2>'+T+'Coming up to ship</h2><p>'+SUB+' · pieces still open, by Ship Date (customer)</p>'+cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#34d399',0)+'<p class="pr-note">Number of work orders in brackets.</p>');
     /* 17 highlights */
     {const c=[];if(cu.length)c.push('<div class="ow-k pr-k pr-ink"><em>🏆</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(cu[0].cust)+'</b><i>'+pcs(cu[0].qty)+' · '+nf(cu[0].qty/K.qty*100,0)+'% of all pieces</i><span>Biggest customer</span></div>');
      const bd=cu.filter(b=>b.disp>0).sort((a,b)=>b.dispOn/b.disp-a.dispOn/a.disp||b.disp-a.disp)[0];
-     if(bd)c.push('<div class="ow-k pr-k pr-gr"><em>⭐</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(bd.cust)+'</b><i>'+nf(bd.dispOn/bd.disp*100,0)+'% on-time · '+bd.disp+' dispatched</i><span>Best on-time delivery</span></div>');
+     if(bd)c.push('<div class="ow-k pr-k pr-gr"><em>⭐</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(bd.cust)+'</b><i>'+nf(bd.dispOn/bd.disp*100,0)+'% by Ship Date · '+bd.disp+' closed</i><span>Best at closing by Ship Date</span></div>');
      const wk=cu.filter(b=>b.closed>0&&b.closedLate>0).sort((a,b)=>b.closedLate/b.closed-a.closedLate/a.closed)[0];
      if(wk)c.push('<div class="ow-k pr-k pr-pp"><em>🐢</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(wk.cust)+'</b><i>'+wk.closedLate+' of '+wk.closed+' closed late</i><span>Most late knitting</span></div>');
      if(K.odTop.length)c.push('<div class="ow-k pr-k pr-fun"><em>⏰</em><b style="font-size:clamp(22px,3.4vw,46px)">'+esc(K.odTop[0].l.split(' · ')[0])+'</b><i>'+K.odTop[0].v+' days past Ship Date</i><span>Longest waiting</span></div>');
@@ -5975,24 +6104,25 @@ function xlsxSave(fname,sheets){
   download(fname,zipStore(files),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 /* ---- detail window: title + sections [{name,heads,rows,note}] , search box and its own Excel download ---- */
-function invDetail(title,sub,sections,fname){
-  let q='';const MAX=500;
+function invDetail(title,sub,sections,fname,sumSecs){
+  let q='';const MAX=500;const ALL=sections;let view='e';const cur=()=>(view==='s'&&sumSecs)?sumSecs:ALL;
   const fv=v=>typeof v==='number'?nf(round(v,2),Math.abs(v%1)>1e-9?2:0):esc(v==null?'':v);
   const draw=()=>{
     const Q=q.trim().toUpperCase();
-    $('#dtBody').innerHTML=sections.map(sc=>{
+    $('#dtBody').innerHTML=cur().map(sc=>{
       const rows=Q?sc.rows.filter(r=>r.join(' ').toUpperCase().includes(Q)):sc.rows;
       return '<div class="dt-sec"><h3>'+esc(sc.name)+' <small style="font-weight:400;color:var(--txt3)">('+nf(rows.length,0)+(Q?' of '+nf(sc.rows.length,0):'')+')</small></h3>'+(sc.note?'<p class="sub" style="margin:0 0 6px">'+esc(sc.note)+'</p>':'')+
         (rows.length?'<div class="tbl-scroll" style="max-height:46vh"><table class="tbl"><thead><tr>'+sc.heads.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
         rows.slice(0,MAX).map(r=>'<tr>'+r.map(v=>'<td'+(typeof v==='number'?' class="ro num"':'')+'>'+fv(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length>MAX?'<p class="sub">Showing the first '+MAX+' rows — the Excel download has all '+nf(rows.length,0)+'.</p>':''):'<div class="empty-note">Nothing here for this range.</div>')+'</div>';
     }).join('');
   };
-  modal(title,'<div style="min-width:min(1150px,88vw)">'+(sub?'<p class="sub" style="margin:0 0 8px">'+esc(sub)+'</p>':'')+'<div class="dt-bar"><input type="search" id="dtQ" placeholder="Search in this detail…" style="max-width:280px"/></div><div id="dtBody"></div></div>',
+  modal(title,'<div style="min-width:min(1150px,88vw)">'+(sub?'<p class="sub" style="margin:0 0 8px">'+esc(sub)+'</p>':'')+'<div class="dt-bar"><input type="search" id="dtQ" placeholder="Search in this detail…" style="max-width:280px"/>'+(sumSecs?'<span style="display:inline-flex;gap:6px;margin-left:12px;vertical-align:middle"><button class="btn sm primary" id="dtTe" title="Every entry">☰ All entries</button><button class="btn sm ghost" id="dtTs" title="Fabric-wise summary (pivot)">Σ Summary</button></span>':'')+'</div><div id="dtBody"></div></div>',
     '<button class="btn" id="dtX">⬇ Download Excel</button><button class="btn ghost" id="dtC">Close</button>');
   const m=$('#modalRoot .modal');if(m){m.style.maxWidth='96vw';m.style.width='1220px';}
   $('#dtQ').oninput=e=>{q=e.target.value;draw();};
+  if(sumSecs){const te=$('#dtTe'),ts=$('#dtTs'),sw=v=>{view=v;te.className='btn sm '+(v==='e'?'primary':'ghost');ts.className='btn sm '+(v==='s'?'primary':'ghost');draw();};te.onclick=()=>sw('e');ts.onclick=()=>sw('s');}
   $('#dtC').onclick=closeModal;
-  $('#dtX').onclick=()=>{const big=Math.max.apply(null,sections.map(sc=>sc.rows.length).concat([0]));if(big>200000&&!confirm('This Excel has '+nf(big,0)+' rows — preparing it can take a minute and the browser may look busy. Continue?'))return;xlsxSave((fname||title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+today()+'.xlsx',sections.map(sc=>({name:sc.name,heads:sc.heads,rows:sc.rows})));};
+  $('#dtX').onclick=()=>{const SC=cur(),big=Math.max.apply(null,SC.map(sc=>sc.rows.length).concat([0]));if(big>200000&&!confirm('This Excel has '+nf(big,0)+' rows — preparing it can take a minute and the browser may look busy. Continue?'))return;xlsxSave((fname||title).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+(view==='s'?'_FabricSummary':'')+'_'+today()+'.xlsx',SC.map(sc=>({name:sc.name,heads:sc.heads,rows:sc.rows})));};
   draw();
 }
 function invImportBind(host,kind,cols,sync,draw){
@@ -6510,28 +6640,60 @@ VIEWS.inventory=function(root){
         o.kind==='issue'?'':o.qty,o.kind==='issue'?o.is:'',o.kind==='issue'?o.rt:'',o.kind==='issue'?o.au:'',round(o.eff,4),r.token||'',r.reason||'',r.person||'',r.remarks||'',r.by||'',r._ent||''].map(x=>typeof x==='number'?round(x,4):x);};
       const sortE=a=>a.slice().sort((x,y)=>(x.d||'').localeCompare(y.d||'')||String(x.r.no||'').localeCompare(String(y.r.no||'')));
       const rangeTxt=(ow.from||'start')+' → '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg');
-      const sec=(name,arr,note)=>({name,heads:EH,rows:sortE(arr).map(ER),note});
+      const SRC=[];
+      const sec=(name,arr,note)=>{SRC.push(arr);return {name,heads:EH,rows:sortE(arr).map(ER),note};};
       const fabSum=(L,name)=>({name:name||'By fabric (stock as of "To" date)',heads:['Fabric','Colour','GSM','Opening','Received (up to To)','Issued (up to To)','Returned from transfer','Returned to WH','Current stock'],
         rows:L.slice().sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.open,o.recUp,o.issUp,o.retUp,o.whUp,o.stock].map(x=>typeof x==='number'?round(x,4):x))});
       const fabLbl=k=>{const o=fm.get(k);return o?o.fabric+(o.color!=='—'?' · '+o.color:'')+(o.gsm?' · '+o.gsm:''):k;};
+      const fabPivot=(arr,withR)=>{   /* fabric-wise summary (pivot) of a set of issue entries */
+        const m=new Map(),rs=new Map(),R4=x=>round(x,4);
+        arr.forEach(o=>{let z=m.get(o.k);if(!z){z={f:o.fabric,c:o.color,g:o.gsm,n:0,i:0,r:0,u:0,rr:new Map()};m.set(o.k,z);}
+          z.n++;z.i+=o.is;z.r+=o.rt;if(o.filled)z.u+=o.au;const net=o.is-o.rt;z.rr.set(o.rsn,(z.rr.get(o.rsn)||0)+net);rs.set(o.rsn,(rs.get(o.rsn)||0)+net);});
+        const L=Array.from(m.values()).sort((a,b)=>_invColl.compare(a.f,b.f)||_invColl.compare(String(a.c),String(b.c)));
+        const T={n:0,i:0,r:0,u:0};L.forEach(z=>{T.n+=z.n;T.i+=z.i;T.r+=z.r;T.u+=z.u;});
+        const out=[{name:'Fabric-wise summary',note:L.length+' fabrics · '+(U==='m'?'metres':'kg')+' · Actual used counts only entries where it is filled',heads:['Fabric','Colour','GSM','Entries','Issued','Returned','Issued − Returned','Actual used'],
+          rows:L.map(z=>[z.f,z.c,z.g,z.n,R4(z.i),R4(z.r),R4(z.i-z.r),R4(z.u)]).concat([['TOTAL','','',T.n,R4(T.i),R4(T.r),R4(T.i-T.r),R4(T.u)]])}];
+        const RK=Array.from(rs.entries()).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+        if(withR&&RK.length>1)out.push({name:'Fabric × Reason (Issued − Returned)',note:'Pivot: every fabric against each reason',heads:['Fabric','Colour','GSM'].concat(RK,['Total']),
+          rows:L.map(z=>[z.f,z.c,z.g].concat(RK.map(k=>R4(z.rr.get(k)||0)),[R4(z.i-z.r)])).concat([['TOTAL','',''].concat(RK.map(k=>R4(rs.get(k)||0)),[R4(T.i-T.r)])])});
+        return out;
+      };
+      const fabPivotAny=(arr)=>{   /* fabric-wise summary of any mix of entries (opening / received / issued / returned) */
+        const m=new Map(),R4=x=>round(x,4),kinds=new Set();
+        arr.forEach(o=>{let z=m.get(o.k);if(!z){z={f:o.fabric,c:o.color,g:o.gsm,n:0,op:0,rc:0,is:0,rt:0,wh:0,au:0,ef:0};m.set(o.k,z);}
+          z.n++;kinds.add(o.kind);z.ef+=o.eff;
+          if(o.kind==='opening')z.op+=o.qty;else if(o.kind==='receiving')z.rc+=o.qty;else if(o.kind==='return')z.wh+=o.qty;
+          else if(o.kind==='issue'){z.is+=o.is;z.rt+=o.rt;if(o.filled)z.au+=o.au;}});
+        const L=Array.from(m.values()).sort((a,b)=>_invColl.compare(a.f,b.f)||_invColl.compare(String(a.c),String(b.c)));
+        const cols=[['Entries','n']];
+        if(kinds.has('opening'))cols.push(['Opening','op']);
+        if(kinds.has('receiving'))cols.push(['Received','rc']);
+        if(kinds.has('issue'))cols.push(['Issued','is'],['Returned unused','rt'],['Actual used','au']);
+        if(kinds.has('return'))cols.push(['Returned to WH','wh']);
+        if(kinds.size>1)cols.push(['Stock effect','ef']);
+        const tot={};cols.forEach(c=>{tot[c[1]]=L.reduce((a,z)=>a+z[c[1]],0);});
+        return [{name:'Fabric-wise summary',note:L.length+' fabrics · '+(U==='m'?'metres':'kg'),heads:['Fabric','Colour','GSM'].concat(cols.map(c=>c[0])),
+          rows:L.map(z=>[z.f,z.c,z.g].concat(cols.map(c=>c[1]==='n'?z.n:R4(z[c[1]])))).concat([['TOTAL','',''].concat(cols.map(c=>c[1]==='n'?tot.n:R4(tot[c[1]])))])}];
+      };
       const DT=(spec)=>{
         if(!ENT)buildENT();
+        SRC.length=0;let sumS=null;
         const i=spec.indexOf(':'),t=i<0?spec:spec.slice(0,i),a=i<0?'':spec.slice(i+1);
         const iss=ENT.filter(o=>o.kind==='issue'&&o.inR);
         let title='',sub=rangeTxt,secs=[];
         if(t==='stock'){title='Current stock — full detail';sub='Stock as of '+(ow.to||'today')+' · '+(U==='m'?'metres':'kg')+'. Opening + Received − Issued + Returned from transfer − Returned to WH.';
           secs=[fabSum(list),sec('All entries behind the stock (Opening + everything up to the “To” date)',ENT.filter(o=>o.up))];}
         else if(t==='rec'){title='Received — all entries';secs=[sec('Receiving entries',ENT.filter(o=>o.kind==='receiving'&&o.inR))];}
-        else if(t==='iss'){title='Issued — all entries';secs=[sec('Issue entries',iss)];}
+        else if(t==='iss'){title='Issued — all entries';secs=[sec('Issue entries',iss)];sumS=fabPivot(iss,true);}
         else if(t==='ret'){title='Returned from transfer — entries';secs=[sec('Issue entries with fabric returned unused',iss.filter(o=>o.rt>0))];}
         else if(t==='used'){title='Actual used — entries';secs=[sec('Issue entries where Actual Used is filled',iss.filter(o=>o.filled))];}
         else if(t==='short'){title='Shortfall (unaccounted) — full history';sub+=' · Shortfall = Issued − Returned − Actual Used';
           secs=[{name:'Shortfall by fabric',heads:['Fabric','Colour','GSM','Issued','Returned','Actual used','Shortfall'],rows:list.filter(o=>o.short>0).sort((a,b)=>b.short-a.short).map(o=>[o.fabric,o.color,o.gsm,o.iss,o.ret,o.used,o.short].map(x=>typeof x==='number'?round(x,4):x))},sec('Entries with a shortfall',iss.filter(o=>o.sh>0))];}
-        else if(t==='tp'){title='Test print — entries';secs=[sec('Test print issue entries',iss.filter(o=>o.tp))];}
+        else if(t==='tp'){title='Test print — entries';const te=iss.filter(o=>o.tp);secs=[sec('Test print issue entries',te)];sumS=fabPivot(te,false);}
         else if(t==='neg'){title='Negative stock — items';const ng=list.filter(o=>o.stock<-1e-9);secs=[fabSum(ng,'Items with negative stock'),sec('Entries of these items (up to the “To” date)',ENT.filter(o=>o.up&&ng.some(x=>x.k===o.k)))];}
         else if(t==='msl'){title='Stock vs Minimum Stock Level (MSL)';sub+=' \u00b7 stock as of '+(ow.to||'today')+' \u00b7 lowest cover first';
           secs=[{name:'Below MSL \u2014 needs stock',heads:mslHeads,rows:mslRows.filter(x=>x.s.c==='low'||x.s.c==='out').map(mslArr)},{name:'Every item that has an MSL',heads:mslHeads,rows:mslRows.map(mslArr)}];}
-        else if(t==='r'){title='Reason: '+a;secs=[sec('Issue entries with this reason',iss.filter(o=>o.rsn===a))];}
+        else if(t==='r'){title='Reason: '+a;const re=iss.filter(o=>o.rsn===a);secs=[sec('Issue entries with this reason',re)];sumS=fabPivot(re,false);}
         else if(t==='pp'){title='Requested person: '+a;secs=[sec('Issue entries of this person',iss.filter(o=>String(o.r.person||'').trim().toUpperCase()===a))];}
         else if(t==='rf'){const j=a.indexOf('::'),rk=a.slice(0,j),lb=a.slice(j+2);title=tcs(rk)+' \u00b7 '+lb;secs=[sec('Issue entries of this fabric',iss.filter(o=>o.rsn===rk&&fabLbl(o.k)===lb))];}
         else if(t==='f'){title='Fabric: '+fabLbl(a);sub='Stock as of '+(ow.to||'today');secs=[sec('All entries of this fabric (up to the “To” date)',ENT.filter(o=>o.up&&o.k===a))];}
@@ -6539,7 +6701,7 @@ VIEWS.inventory=function(root){
         else if(t==='g'){title=a==='sub'?'Sublimation only — all entries':'All other reasons (everything except Sublimation) — all entries';
           const ge=iss.filter(o=>o.grp===a),rb=new Map();ge.forEach(o=>{if(!rb.has(o.rsn))rb.set(o.rsn,{n:0,i:0,r:0});const z=rb.get(o.rsn);z.n++;z.i+=o.is;z.r+=o.rt;});
           secs=[];if(a==='oth')secs.push({name:'By reason',heads:['Reason','Entries','Issued','Returned','Issued − Returned'],rows:Array.from(rb.entries()).sort((x,y)=>y[1].i-x[1].i).map(e=>[e[0],e[1].n,round(e[1].i,4),round(e[1].r,4),round(e[1].i-e[1].r,4)])});
-          secs.push(sec('Issue entries (by date)',ge));}
+          secs.push(sec('Issue entries (by date)',ge));sumS=fabPivot(ge,a==='oth');}
         else if(t==='pe'){title='Requested person — all entries';sub+=' · every issue entry in this range with the person who requested it';
           const pe=iss.filter(o=>String(o.r.person||'').trim()),pb=new Map();
           pe.forEach(o=>{const n=String(o.r.person).trim().toUpperCase();if(!pb.has(n))pb.set(n,{n:0,i:0,r:0,rs:new Set()});const z=pb.get(n);z.n++;z.i+=o.is;z.r+=o.rt;z.rs.add(o.rsn);});
@@ -6548,11 +6710,13 @@ VIEWS.inventory=function(root){
             {name:'All entries (by person, then date)',heads:EH,rows:sortE(pe).sort((x,y)=>_invColl.compare(pn(x),pn(y))).map(ER)}];
           const np=iss.filter(o=>!String(o.r.person||'').trim());if(np.length)secs.push(sec('Entries with no requested person',np));}
         else if(t==='gf'){const j=a.indexOf(':'),g=a.slice(0,j),lb=a.slice(j+1);title=(g==='sub'?'Sublimation':'Other reasons')+' · '+lb;secs=[sec('Issue entries of this fabric',iss.filter(o=>o.grp===g&&fabLbl(o.k)===lb))];}
-        else if(t==='gr'){title='Other reasons · '+a;secs=[sec('Issue entries',iss.filter(o=>o.grp==='oth'&&o.rsn===a))];}
+        else if(t==='gr'){title='Other reasons · '+a;const ge2=iss.filter(o=>o.grp==='oth'&&o.rsn===a);secs=[sec('Issue entries',ge2)];sumS=fabPivot(ge2,false);}
         else if(t==='gp'){const j=a.indexOf(':'),g=a.slice(0,j),pk=a.slice(j+1);title=(g==='sub'?'Sublimation':'Other reasons')+' · '+pk;secs=[sec('Issue entries in this period',iss.filter(o=>o.grp===g&&String(bk(o.d))===pk))];}
         else if(t==='p'){title='Period: '+a;secs=[sec('Receiving and issue entries in this period',ENT.filter(o=>o.inR&&(o.kind==='receiving'||o.kind==='issue')&&String(bk(o.d))===a))];}
         else return;
-        invDetail(title,sub,secs,'Summary_'+title);
+        if(!sumS&&t==='pe'){const pe2=iss.filter(o=>String(o.r.person||'').trim());if(pe2.length)sumS=fabPivotAny(pe2);}
+        if(!sumS&&SRC.length){const big=SRC.reduce((a,b)=>b.length>a.length?b:a,SRC[0]);if(big.length)sumS=fabPivotAny(big);}
+        invDetail(title,sub,secs,'Summary_'+title,sumS);
       };
       detailFn=DT;
       allXlsx=()=>{
@@ -8118,23 +8282,23 @@ const byId=id=>KO.rows.find(r=>r.id===id);
 
 /* ---------- 3. the automatic part (same rules as the Delay Report Excel) ---------- */
 function calc(r,asOf){
-  const o={kd:null,ks:'',dd:null,ds:'',gap:null,buf:null};
+  const o={kd:null,ks:'',dd:null,ds:'',buf:null};
   if(r.req){
     if(r.closed){o.kd=days(r.req,r.closed);o.ks=r.closed>r.req?'CLOSED LATE':'CLOSED ON TIME';}
     else{o.kd=days(r.req,asOf);o.ks=asOf>r.req?'PENDING - OVERDUE':'PENDING - IN TIME';}
   }else o.ks='NO PPC DATE';
+  /* Ship Date analysis (no FGS / dispatch date any more): knitting closed date vs the customer Ship Date; still-open orders are aged to the report date */
   if(r.ship){
-    if(r.disp){o.dd=days(r.ship,r.disp);o.ds=r.disp>r.ship?'DISPATCHED LATE':'DISPATCHED ON TIME';}
-    else if(asOf>r.ship){o.dd=days(r.ship,asOf);o.ds='NOT DISPATCHED - OVERDUE';}
-    else o.ds='NOT DISPATCHED - NOT DUE';
-  }else o.ds=r.disp?'DISPATCHED - NO SHIP DATE':'NO SHIP DATE';
-  if(r.closed&&r.disp)o.gap=days(r.closed,r.disp);
+    if(r.closed){o.dd=days(r.ship,r.closed);o.ds=r.closed>r.ship?'CLOSED AFTER SHIP DATE':'CLOSED BEFORE SHIP DATE';}
+    else if(asOf>r.ship){o.dd=days(r.ship,asOf);o.ds='OPEN - SHIP DATE PASSED';}
+    else o.ds='OPEN - SHIP DATE AHEAD';
+  }else o.ds='NO SHIP DATE';
   if(r.req&&r.ship)o.buf=days(r.req,r.ship);
   return o;
 }
-const BADGE={'CLOSED LATE':'err','CLOSED ON TIME':'ok','PENDING - OVERDUE':'err','PENDING - IN TIME':'warn','DISPATCHED LATE':'err','DISPATCHED ON TIME':'ok','NOT DISPATCHED - OVERDUE':'err','NOT DISPATCHED - NOT DUE':'warn'};
+const BADGE={'CLOSED LATE':'err','CLOSED ON TIME':'ok','PENDING - OVERDUE':'err','PENDING - IN TIME':'warn','CLOSED AFTER SHIP DATE':'err','CLOSED BEFORE SHIP DATE':'ok','OPEN - SHIP DATE PASSED':'err','OPEN - SHIP DATE AHEAD':'warn'};
 const KS_LIST=['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'];
-const DS_LIST=['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'];
+const DS_LIST=['CLOSED BEFORE SHIP DATE','CLOSED AFTER SHIP DATE','OPEN - SHIP DATE PASSED','OPEN - SHIP DATE AHEAD','NO SHIP DATE'];
 const bdg=s=>s?'<span class="badge '+(BADGE[s]||'')+'">'+esc(s)+'</span>':'<span class="ko-dim">—</span>';
 const dly=v=>v==null?'<span class="ko-dim">—</span>':'<b class="'+(v>0?'ko-late':'ko-ok')+'">'+(v>0?'+':'')+v+'</b>';
 const plain=v=>v==null?'<span class="ko-dim">—</span>':String(v);
@@ -8147,7 +8311,11 @@ function load(){
   KO.loading=new Promise(res=>{
     const done=rec=>{
       const arr=rec&&rec.value&&Array.isArray(rec.value.rows)?rec.value.rows:[];
-      KO.rows=arr.filter(r=>r&&r.id&&r.wo);reindex();KO.loaded=true;KO.loading=null;res();
+      KO.rows=arr.filter(r=>r&&r.id&&r.wo);
+      /* FGS / dispatched date was removed from the app: wipe the old saved value from every order (one-time, happens by itself) */
+      let had=false;KO.rows.forEach(r=>{if('disp' in r){delete r.disp;had=true;}});
+      if(had&&typeof dbOK!=='undefined'&&dbOK)try{dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}catch(e){}
+      reindex();KO.loaded=true;KO.loading=null;res();
     };
     try{
       if(typeof dbOK==='undefined'||!dbOK)return done(null);
@@ -8158,6 +8326,8 @@ function load(){
   return KO.loading;
 }
 function save(){if(koRO())return Promise.resolve();return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
+/* cloud sync hook: re-read the rows after another PC's entries arrived */
+window.__koReload=function(){KO.loaded=false;KO.loading=null;return load().then(()=>{if(state.view!==ID)return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;render();});};
 
 /* ---------- 4b. a Data & Backup restore calls loadAll() — forget the cached rows so this screen re-reads the freshly restored ones ---------- */
 (function(){
@@ -8198,9 +8368,9 @@ VIEWS[ID]=function(root){
 
 const TC=[
   {k:'seq',l:'#',g:'g'},{k:'cust',l:'Customer',g:'g'},{k:'wo',l:'Work Order',g:'g'},{k:'color',l:'Color',g:'g'},{k:'qty',l:'Total Qty',g:'g'},{k:'posted',l:'Posted Date',g:'g'},
-  {k:'req',l:'KNITS REQUIRED DATE<br>(PPC)',g:'n'},{k:'closed',l:'CLOSED DATE<br>(Knitting)',g:'n'},{k:'ship',l:'SHIP DATE<br>(Customer)',g:'r'},{k:'disp',l:'DISPATCHED DATE<br>(FGS)',g:'o'},
-  {k:'kd',l:'KNITTING DELAY<br>(Days)',g:'a'},{k:'ks',l:'KNITTING<br>STATUS',g:'a'},{k:'dd',l:'DISPATCH DELAY<br>(Days)',g:'a'},{k:'ds',l:'DELIVERY<br>STATUS',g:'a'},
-  {k:'gap',l:'FGS GAP<br>Closed to Dispatch<br>(Days)',g:'a'},{k:'buf',l:'PPC BUFFER<br>Ship − Knits Req.<br>(Days)',g:'a'},{k:'remarks',l:'REMARKS',g:'o'},{k:'',l:'',g:'g'}
+  {k:'req',l:'KNITS REQUIRED DATE<br>(PPC)',g:'n'},{k:'closed',l:'CLOSED DATE<br>(Knitting)',g:'n'},{k:'ship',l:'SHIP DATE<br>(Customer)',g:'r'},
+  {k:'kd',l:'KNITTING DELAY<br>(Days)',g:'a'},{k:'ks',l:'KNITTING<br>STATUS',g:'a'},{k:'dd',l:'SHIP DELAY<br>Closed vs Ship<br>(Days)',g:'a'},{k:'ds',l:'SHIP DATE<br>STATUS',g:'a'},
+  {k:'buf',l:'PPC BUFFER<br>Ship − Knits Req.<br>(Days)',g:'a'},{k:'remarks',l:'REMARKS',g:'o'},{k:'',l:'',g:'g'}
 ];
 const fld=(id,label,cls,inner,hint)=>'<div class="field '+cls+'" id="'+id+'F"><label for="'+id+'"><i></i>'+label+'</label>'+inner+'<div class="hint"'+(hint?'':' id="'+id+'H"')+'>'+(hint||'')+'</div></div>';
 
@@ -8227,7 +8397,6 @@ function ordersView(root){
       fld('koReq','KNITS REQUIRED DATE (PPC)','ko-n','<input id="koReq" type="date"/>')+
       fld('koClosed','CLOSED DATE (Knitting)','ko-n','<input id="koClosed" type="date"/>','Leave blank until knitting closes')+
       fld('koShip','SHIP DATE (Customer)','ko-r','<input id="koShip" type="date"/>')+
-      fld('koDisp','DISPATCHED DATE (FGS)','ko-o','<input id="koDisp" type="date"/>','Optional — add when FGS dispatches')+
       fld('koRem','Remarks','ko-o','<input id="koRem" autocomplete="off" placeholder="Optional — reason for delay etc."/>')+
     '</div>'+
     '<div class="ko-addrow"><button class="btn primary" id="koAdd">+ Add order</button><span class="sub">Press Enter in any box to add. Dates can be filled later — just edit the table below.</span></div>'+
@@ -8237,8 +8406,8 @@ function ordersView(root){
       '<div class="field grow"><label for="koQ">Search</label><input id="koQ" type="search" data-vo-ok placeholder="Customer, work order, color, remarks…" value="'+esc(KO.f.q)+'"/></div>'+
       '<div class="field"><label for="koFCust">Customer</label><select id="koFCust" data-vo-ok></select></div>'+
       '<div class="field"><label for="koFKs">Knitting status</label><select id="koFKs" data-vo-ok><option value="">All</option>'+KS_LIST.map(s=>'<option'+(KO.f.ks===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
-      '<div class="field"><label for="koFDs">Delivery status</label><select id="koFDs" data-vo-ok><option value="">All</option>'+DS_LIST.map(s=>'<option'+(KO.f.ds===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
-      '<div class="field"><label for="koFDf">Date column</label><select id="koFDf" data-vo-ok>'+[['posted','Posted Date'],['req','KNITS REQUIRED'],['closed','CLOSED'],['ship','SHIP DATE'],['disp','DISPATCHED (FGS)']].map(x=>'<option value="'+x[0]+'"'+(KO.f.df===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label for="koFDs">Ship date status</label><select id="koFDs" data-vo-ok><option value="">All</option>'+DS_LIST.map(s=>'<option'+(KO.f.ds===s?' selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
+      '<div class="field"><label for="koFDf">Date column</label><select id="koFDf" data-vo-ok>'+[['posted','Posted Date'],['req','KNITS REQUIRED'],['closed','CLOSED'],['ship','SHIP DATE']].map(x=>'<option value="'+x[0]+'"'+(KO.f.df===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'+
       '<div class="field"><label for="koFFrom">From</label><input id="koFFrom" type="date" data-vo-ok value="'+esc(KO.f.from)+'"/></div>'+
       '<div class="field"><label for="koFTo">To</label><input id="koFTo" type="date" data-vo-ok value="'+esc(KO.f.to)+'"/></div>'+
       '<button class="btn ghost sm" id="koFClr" data-vo-ok>Clear filters</button>'+
@@ -8263,13 +8432,13 @@ function rowHTML(r,c,no){
   const di=f=>'<td><input class="ko-c" type="date" data-f="'+f+'" value="'+esc(r[f])+'"'+ro+'/></td>';
   return '<tr data-id="'+esc(r.id)+'"><td class="ko-no">'+no+'</td>'+ti('cust','ko-cu')+ti('wo','ko-wo')+ti('color','ko-co')+
     '<td><input class="ko-c ko-num" type="number" min="0" step="any" data-f="qty" value="'+esc(r.qty)+'"'+ro+'/></td>'+
-    di('posted')+di('req')+di('closed')+di('ship')+di('disp')+autoCells(c)+ti('remarks','ko-rem')+
+    di('posted')+di('req')+di('closed')+di('ship')+autoCells(c)+ti('remarks','ko-rem')+
     '<td class="ko-act">'+(ro?'':'<button class="icon-btn" data-del title="Delete this order">✕</button>')+'</td></tr>';
 }
-const autoCells=c=>'<td class="ko-auto" data-a="kd">'+dly(c.kd)+'</td><td class="ko-auto" data-a="ks">'+bdg(c.ks)+'</td><td class="ko-auto" data-a="dd">'+dly(c.dd)+'</td><td class="ko-auto" data-a="ds">'+bdg(c.ds)+'</td><td class="ko-auto" data-a="gap">'+plain(c.gap)+'</td><td class="ko-auto" data-a="buf">'+bufH(c.buf)+'</td>';
+const autoCells=c=>'<td class="ko-auto" data-a="kd">'+dly(c.kd)+'</td><td class="ko-auto" data-a="ks">'+bdg(c.ks)+'</td><td class="ko-auto" data-a="dd">'+dly(c.dd)+'</td><td class="ko-auto" data-a="ds">'+bdg(c.ds)+'</td><td class="ko-auto" data-a="buf">'+bufH(c.buf)+'</td>';
 function refreshRow(tr,r){
   const c=calc(r,asOfNow());
-  const set={kd:dly(c.kd),ks:bdg(c.ks),dd:dly(c.dd),ds:bdg(c.ds),gap:plain(c.gap),buf:bufH(c.buf)};
+  const set={kd:dly(c.kd),ks:bdg(c.ks),dd:dly(c.dd),ds:bdg(c.ds),buf:bufH(c.buf)};
   tr.querySelectorAll('td[data-a]').forEach(td=>{td.innerHTML=set[td.dataset.a];});
 }
 
@@ -8287,7 +8456,7 @@ function filtered(asOf){
   return out;
 }
 function sortVal(it,k){
-  if(k==='kd'||k==='ks'||k==='dd'||k==='ds'||k==='gap'||k==='buf')return it.c[k];
+  if(k==='kd'||k==='ks'||k==='dd'||k==='ds'||k==='buf')return it.c[k];
   const v=it.r[k];return k==='qty'?Number(v):String(v==null?'':v).toUpperCase();
 }
 function cmp(a,b){
@@ -8379,11 +8548,11 @@ function addOrder(kept,woChk){
   const ex=KO.map.get(key(wo));
   if(ex)return bad('Work Order '+wo+' is already in the list ('+ex.cust+', qty '+ex.qty+'). Duplicates are not allowed.','koWo');
   if(qs===''||!isFinite(Number(qs))||Number(qs)<0)return bad('Enter Total Qty as a number.','koQty');
-  const d={};[['posted','koPosted'],['req','koReq'],['closed','koClosed'],['ship','koShip'],['disp','koDisp']].forEach(x=>{const v=g(x[1]);d[x[0]]=isoOK(v)?v:'';});
-  KO.rows.push({id:'k'+uid(),n:nextN(),at:Date.now(),by:who(),cust:cust,wo:wo,color:color,qty:Number(qs),posted:d.posted,req:d.req,closed:d.closed,ship:d.ship,disp:d.disp,remarks:clean(g('koRem'))});
+  const d={};[['posted','koPosted'],['req','koReq'],['closed','koClosed'],['ship','koShip']].forEach(x=>{const v=g(x[1]);d[x[0]]=isoOK(v)?v:'';});
+  KO.rows.push({id:'k'+uid(),n:nextN(),at:Date.now(),by:who(),cust:cust,wo:wo,color:color,qty:Number(qs),posted:d.posted,req:d.req,closed:d.closed,ship:d.ship,remarks:clean(g('koRem'))});
   reindex();save();
   KO.keep=$k('koKeep').checked;
-  ['koWo','koColor','koQty','koClosed','koDisp','koRem'].forEach(i=>{$k(i).value='';});
+  ['koWo','koColor','koQty','koClosed','koRem'].forEach(i=>{$k(i).value='';});
   if(KO.keep){$k('koCust').value=cust;kept(true);}
   else{['koCust','koReq','koShip'].forEach(i=>{$k(i).value='';});$k('koPosted').value=today();kept(false);}
   woChk();fillLists();KO.page=1;drawTable();
@@ -8418,7 +8587,7 @@ function onCellChange(e){
 function drawFootOnly(){drawFoot(filtered(asOfNow()));}
 
 /* ---------- 7. Excel / CSV upload ---------- */
-const LBL={posted:'Posted Date',req:'KNITS REQUIRED DATE',closed:'CLOSED DATE',ship:'SHIP DATE',disp:'DISPATCHED DATE'};
+const LBL={posted:'Posted Date',req:'KNITS REQUIRED DATE',closed:'CLOSED DATE',ship:'SHIP DATE'};
 function hdrField(cell){
   const s=String(cell==null?'':cell).toLowerCase().replace(/[^a-z0-9]/g,'');
   if(!s)return '';
@@ -8430,7 +8599,6 @@ function hdrField(cell){
   if(/^(knitsrequired|knitrequired|ppcdate)/.test(s))return 'req';
   if(/^closed(on)?$/.test(s)||/^closeddate/.test(s))return 'closed';
   if(/^(shipdate|customershipdate|shippingdate)/.test(s))return 'ship';
-  if(/^(dispatcheddate|dispatchdate|fgsdate|fgsdispatch)/.test(s))return 'disp';
   if(/^(remarks?|reasons?|notes?|comments?)$/.test(s))return 'remarks';
   return '';
 }
@@ -8498,14 +8666,14 @@ function planImport(rows,h){
     let q=g('qty');
     if(q!==''&&q!=null){q=typeof q==='number'?q:Number(String(q).replace(/,/g,'').trim());if(!isFinite(q)||q<0){P.bad.push({row:i+1,wo:o.wo,why:'Total Qty is not a number'});continue;}o.qty=q;}
     let why='';
-    ['posted','req','closed','ship','disp'].forEach(f=>{const d=invDate(g(f));if(d===null||(d&&!isoOK(d))){why=why||('Date in '+LBL[f]+' is not valid');o[f]='';}else o[f]=d||'';});
+    ['posted','req','closed','ship'].forEach(f=>{const d=invDate(g(f));if(d===null||(d&&!isoOK(d))){why=why||('Date in '+LBL[f]+' is not valid');o[f]='';}else o[f]=d||'';});
     if(why){P.bad.push({row:i+1,wo:o.wo,why:why});continue;}
     const k=key(o.wo);
     if(seen.has(k)){P.dup.push({wo:o.wo,why:'repeated inside this file'});continue;}
     seen.add(k);
     const ex=KO.map.get(k);
     if(ex){
-      const fields=['color','posted','req','closed','ship','disp','remarks'].filter(f=>!ex[f]&&o[f]);
+      const fields=['color','posted','req','closed','ship','remarks'].filter(f=>!ex[f]&&o[f]);
       if(!(Number(ex.qty)>0)&&o.qty>0)fields.push('qty');
       if(fields.length)P.fill.push({ex:ex,vals:o,fields:fields});
       P.dup.push({wo:o.wo,why:'already in the list'});continue;
@@ -8545,7 +8713,7 @@ function commitPlan(P){
   P.fill.forEach(x=>x.fields.forEach(f=>{x.ex[f]=x.vals[f];}));
   P.add.forEach(o=>{
     const k=String(o.cust).toUpperCase();let cn=local.get(k);if(!cn){cn=k;local.set(k,cn);}
-    KO.rows.push({id:'k'+uid(),n:n++,at:at,by:who(),cust:cn,wo:o.wo,color:o.color,qty:o.qty,posted:o.posted,req:o.req,closed:o.closed,ship:o.ship,disp:o.disp,remarks:o.remarks});
+    KO.rows.push({id:'k'+uid(),n:n++,at:at,by:who(),cust:cn,wo:o.wo,color:o.color,qty:o.qty,posted:o.posted,req:o.req,closed:o.closed,ship:o.ship,remarks:o.remarks});
   });
   reindex();save();closeModal();KO.page=1;KO.sort={k:'seq',d:-1};render();
   toast('Added '+P.add.length+' new order'+(P.add.length===1?'':'s')+(P.fill.length?' · filled '+P.fill.length+' existing':'')+(P.dup.length?' · '+P.dup.length+' already existed (not repeated)':''),'ok');
@@ -8598,13 +8766,13 @@ function xlsxBuild(sheets){
 }
 const xDate=v=>({v:v?serial(v):null,s:XS.date});
 function detailSheet(items){
-  const H=[['S.No','g',7],['Customer','g',20],['Work Order','g',17],['Color','g',17],['Total Qty','g',10],['Posted Date','g',12],['KNITS REQUIRED DATE\n(PPC)','n',15],['CLOSED DATE\n(Knitting)','n',14],['SHIP DATE\n(Customer)','r',13],['DISPATCHED DATE\n(FGS)','o',15],
-    ['KNITTING DELAY\n(Days)','a',12],['KNITTING STATUS','a',22],['DISPATCH DELAY\n(Days)','a',12],['DELIVERY STATUS','a',27],['FGS GAP\nClosed to Dispatch\n(Days)','a',14],['PPC BUFFER\nShip minus Knits Req.\n(Days)','a',15],['REMARKS','o',44]];
+  const H=[['S.No','g',7],['Customer','g',20],['Work Order','g',17],['Color','g',17],['Total Qty','g',10],['Posted Date','g',12],['KNITS REQUIRED DATE\n(PPC)','n',15],['CLOSED DATE\n(Knitting)','n',14],['SHIP DATE\n(Customer)','r',13],
+    ['KNITTING DELAY\n(Days)','a',12],['KNITTING STATUS','a',22],['SHIP DELAY\nClosed vs Ship\n(Days)','a',14],['SHIP DATE STATUS','a',27],['PPC BUFFER\nShip minus Knits Req.\n(Days)','a',15],['REMARKS','o',44]];
   const rows=[{h:48,cells:H.map(h=>({v:h[0],s:HGS[h[1]]}))}];
   items.forEach((it,ix)=>{
     const r=it.r,c=it.c,num=v=>({v:v==null?null:v,s:XS.ctr});
-    rows.push({cells:[{v:ix+1,s:XS.ctr},{v:r.cust,s:XS.txt},{v:r.wo,s:XS.txt},{v:r.color,s:XS.txt},{v:Number(r.qty)||0,s:XS.int},xDate(r.posted),xDate(r.req),xDate(r.closed),xDate(r.ship),xDate(r.disp),
-      num(c.kd),stCell(c.ks),num(c.dd),stCell(c.ds),num(c.gap),num(c.buf),{v:r.remarks,s:XS.wrap}]});
+    rows.push({cells:[{v:ix+1,s:XS.ctr},{v:r.cust,s:XS.txt},{v:r.wo,s:XS.txt},{v:r.color,s:XS.txt},{v:Number(r.qty)||0,s:XS.int},xDate(r.posted),xDate(r.req),xDate(r.closed),xDate(r.ship),
+      num(c.kd),stCell(c.ks),num(c.dd),stCell(c.ds),num(c.buf),{v:r.remarks,s:XS.wrap}]});
   });
   return {name:'Order Details',cols:H.map(h=>({w:h[2]})),rows:rows,freeze:{x:3,y:1},filter:{row:1}};
 }
@@ -8617,19 +8785,19 @@ function summarySheet(items,asOf){
   const hl=[['Total work orders',S.n,'Total qty: '+nf(S.qty,0)],
     ['Knitting closed late',S.closedLate+' / '+S.closed,(S.closed?pct(S.closedLate/S.closed):'0%')+' of closed orders missed the PPC date'],
     ['Average knitting delay (days)',S.closed?avg1(S.kdSum/S.closed):'-','Worst: '+S.kdMax+' days late'],
-    ['Dispatched late',S.dispLate+' / '+S.disp,'On-time delivery: '+(S.disp?pct(S.dispOn/S.disp):'0%')],
-    ['Average dispatch delay (days)',S.disp?avg1(S.ddSum/S.disp):'-','Worst: '+S.ddMax+' days late'],
-    ['Not yet dispatched',S.notDisp,'Qty '+nf(S.notDispQty,0)+'  |  '+S.notDispOver+' overdue']];
+    ['Closed after Ship Date',S.dispLate+' / '+S.disp,'Closed on or before Ship Date: '+(S.disp?pct(S.dispOn/S.disp):'0%')],
+    ['Average ship delay (days)',S.disp?avg1(S.ddSum/S.disp):'-','Worst: '+S.ddMax+' days after Ship Date'],
+    ['Still open (knitting not closed)',S.notDisp,'Qty '+nf(S.notDispQty,0)+'  |  '+S.notDispOver+' already past Ship Date']];
   hl.forEach(x=>R.push({cells:[t(x[0],XS.txt),t(x[1],XS.ctr),t(x[2],XS.txt)]}));
   R.push({cells:[]});
   R.push({cells:[t('CUSTOMER-WISE PERFORMANCE',XS.sub)]});
-  R.push({h:34,cells:['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Dispatched','Dispatched Late','Avg Delay (days)','Max Delay (days)','On-Time Delivery %'].map((h,i)=>t(h,i<3?XS.hg:i<7?XS.hn:XS.hr))});
+  R.push({h:34,cells:['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Closed (with Ship Date)','Closed After Ship Date','Avg Ship Delay (days)','Max Ship Delay (days)','Closed By Ship Date %'].map((h,i)=>t(h,i<3?XS.hg:i<7?XS.hn:XS.hr))});
   const custRow=(b,tot)=>[t(tot?'TOTAL':b.cust,tot?XS.tl:XS.txt),t(b.n,tot?XS.ti:XS.ctr),t(b.qty,tot?XS.ti:XS.int),t(b.closed,tot?XS.ti:XS.ctr),t(b.closedLate,tot?XS.ti:XS.ctr),
     t(b.closed?avg1(b.kdSum/b.closed):'-',tot?XS.td:XS.dec),t(b.closed?b.kdMax:'-',tot?XS.ti:XS.ctr),t(b.disp,tot?XS.ti:XS.ctr),t(b.dispLate,tot?XS.ti:XS.ctr),
     t(b.disp?avg1(b.ddSum/b.disp):'-',tot?XS.td:XS.dec),t(b.disp?b.ddMax:'-',tot?XS.ti:XS.ctr),t(b.disp?b.dispOn/b.disp:'-',tot?XS.tp:XS.pct)];
   Array.from(S.by.values()).sort((a,b)=>a.cust.localeCompare(b.cust)).forEach(b=>R.push({cells:custRow(b,false)}));
   R.push({cells:custRow({n:S.n,qty:S.qty,closed:S.closed,closedLate:S.closedLate,kdSum:S.kdSum,kdMax:S.kdMax,disp:S.disp,dispLate:S.dispLate,dispOn:S.dispOn,ddSum:S.ddSum,ddMax:S.ddMax},true)});
-  R.push({cells:[t('Average and max delays use closed / dispatched work orders only. Pending orders are counted in the status tables below.',XS.sub)]});
+  R.push({cells:[t('Average and max delays use closed work orders only. Pending orders are counted in the status tables below.',XS.sub)]});
   R.push({cells:[]});
   const stTable=(title,obj,list)=>{
     R.push({cells:[t(title,XS.hn),t('Work Orders',XS.hn),t('Total Qty',XS.hn),t('% of Orders',XS.hn)]});
@@ -8637,9 +8805,9 @@ function summarySheet(items,asOf){
     R.push({cells:[]});
   };
   stTable('KNITTING STATUS (vs PPC date)',S.ks,KS_LIST);
-  stTable('DELIVERY STATUS (vs Ship Date)',S.ds,DS_LIST);
+  stTable('SHIP DATE STATUS (Knitting closed vs Ship Date)',S.ds,DS_LIST);
   const bk=bands(items,'k'),bdd=bands(items,'d');
-  R.push({cells:[t('DELAY BAND (days late)',XS.hr),t('Knitting Work Orders',XS.hr),t('Knitting Qty',XS.hr),t('Dispatch Work Orders',XS.hr),t('Dispatch Qty',XS.hr)]});
+  R.push({cells:[t('DELAY BAND (days late)',XS.hr),t('Knitting Work Orders',XS.hr),t('Knitting Qty',XS.hr),t('Ship Date Work Orders',XS.hr),t('Ship Date Qty',XS.hr)]});
   bk.forEach((b,i)=>{if(i===6&&!b.n&&!bdd[i].n)return;R.push({cells:[t(b.l,XS.txt),t(b.n,XS.ctr),t(b.qty,XS.int),t(bdd[i].n,XS.ctr),t(bdd[i].qty,XS.int)]});});
   return {name:'Delay Summary',cols:[{w:34},{w:16},{w:16},{w:16},{w:16},{w:16},{w:16},{w:14},{w:15},{w:16},{w:16},{w:18}],rows:R,grid:false};
 }
@@ -8653,13 +8821,13 @@ function excelDownload(all){
   toast('Excel downloaded ('+items.length+' work order'+(items.length===1?'':'s')+')','ok');
 }
 function templateDownload(){
-  const H=[['Customer','g',22],['Work Order','g',18],['Color','g',18],['Total Qty','g',11],['Posted Date','g',13],['KNITS REQUIRED DATE\n(PPC)','n',17],['CLOSED DATE\n(Knitting)','n',15],['SHIP DATE\n(Customer)','r',14],['DISPATCHED DATE\n(FGS)','o',16],['REMARKS','o',40]];
-  const dateCols=[4,5,6,7,8];
+  const H=[['Customer','g',22],['Work Order','g',18],['Color','g',18],['Total Qty','g',11],['Posted Date','g',13],['KNITS REQUIRED DATE\n(PPC)','n',17],['CLOSED DATE\n(Knitting)','n',15],['SHIP DATE\n(Customer)','r',14],['REMARKS','o',40]];
+  const dateCols=[4,5,6,7];
   const sheet1={name:'Knitted Orders',cols:H.map((h,i)=>({w:h[2],s:dateCols.indexOf(i)>=0?XS.date:0})),rows:[{h:40,cells:H.map(h=>({v:h[0],s:HGS[h[1]]}))}],freeze:{y:1}};
   const L=['HOW TO FILL THIS FILE','',
     '1.  One work order per row, on the sheet "Knitted Orders". Keep the columns in this order.',
     '2.  Customer, Work Order and Total Qty are needed. All dates are optional and can be added later.',
-    '3.  CLOSED DATE (Knitting) is filled when knitting closes; DISPATCHED DATE (FGS) when FGS dispatches.',
+    '3.  CLOSED DATE (Knitting) is filled when knitting closes. All analysis is worked out from the PPC date (KNITS REQUIRED) and the SHIP DATE.',
     '4.  Type dates as real Excel dates, for example 05-Nov-2026.',
     '5.  A Work Order that is already in the app is never added twice. If this file has a date that is blank in the app, the app fills it.',
     '6.  The delay days and statuses are NOT in this file — the app works them out by itself.',
@@ -8680,8 +8848,8 @@ function stats(items){
     (S.ks[c.ks]=S.ks[c.ks]||{n:0,qty:0}).n++;S.ks[c.ks].qty+=q;
     (S.ds[c.ds]=S.ds[c.ds]||{n:0,qty:0}).n++;S.ds[c.ds].qty+=q;
     if(r.closed&&r.req){S.closed++;b.closed++;S.kdSum+=c.kd;b.kdSum+=c.kd;if(c.kd>S.kdMax)S.kdMax=c.kd;if(c.kd>b.kdMax)b.kdMax=c.kd;if(c.ks==='CLOSED LATE'){S.closedLate++;b.closedLate++;}}
-    if(r.disp&&r.ship){S.disp++;b.disp++;S.ddSum+=c.dd;b.ddSum+=c.dd;if(c.dd>S.ddMax)S.ddMax=c.dd;if(c.dd>b.ddMax)b.ddMax=c.dd;if(c.ds==='DISPATCHED LATE'){S.dispLate++;b.dispLate++;}else{S.dispOn++;b.dispOn++;}}
-    if(!r.disp){S.notDisp++;S.notDispQty+=q;if(c.ds==='NOT DISPATCHED - OVERDUE')S.notDispOver++;}
+    if(r.closed&&r.ship){S.disp++;b.disp++;S.ddSum+=c.dd;b.ddSum+=c.dd;if(c.dd>S.ddMax)S.ddMax=c.dd;if(c.dd>b.ddMax)b.ddMax=c.dd;if(c.ds==='CLOSED AFTER SHIP DATE'){S.dispLate++;b.dispLate++;}else{S.dispOn++;b.dispOn++;}}
+    if(!r.closed){S.notDisp++;S.notDispQty+=q;if(c.ds==='OPEN - SHIP DATE PASSED')S.notDispOver++;}
   });
   return S;
 }
@@ -8691,7 +8859,7 @@ function bands(items,kind){
   items.forEach(it=>{
     const r=it.r,c=it.c,q=Number(r.qty)||0;let i;
     if(kind==='k')i=!r.req?6:(!r.closed&&c.ks==='PENDING - IN TIME')?5:bandIx(c.kd);
-    else i=!r.ship?6:(!r.disp&&c.ds==='NOT DISPATCHED - NOT DUE')?5:bandIx(c.dd);
+    else i=!r.ship?6:(!r.closed&&c.ds==='OPEN - SHIP DATE AHEAD')?5:bandIx(c.dd);
     B[i].n++;B[i].qty+=q;
   });
   return B;
@@ -8699,7 +8867,7 @@ function bands(items,kind){
 function reportView(root){
   const asOf=asOfNow(),items=KO.rows.map(r=>({r:r,c:calc(r,asOf)})),S=stats(items);
   const kpi=(cls,lab,val,sub)=>'<div class="kpi '+cls+'"><span>'+lab+'</span><b>'+val+'</b><small>'+sub+'</small></div>';
-  let h='<div class="page-head"><div><h1>Delay Report</h1><p class="sub">Knitting close vs PPC date · customer dispatch vs committed Ship Date — worked out automatically from the Order Entry list.</p></div>'+
+  let h='<div class="page-head"><div><h1>Delay Report</h1><p class="sub">Knitting close vs PPC date · knitting closed date vs customer Ship Date — worked out automatically from the Order Entry list.</p></div>'+
     '<div class="head-actions"><button class="btn primary" id="koDown2" title="Order Details + Delay Summary, all work orders">⬇ Download Excel</button></div></div>'+
     '<div class="ko-asof"><div class="field"><label for="koAsOf">Report date (as-of)</label><input id="koAsOf" type="date" data-vo-ok value="'+esc(asOf)+'"/><div class="hint">Pending orders are aged up to this date</div></div><button class="btn ghost sm" id="koToday" data-vo-ok>Use today</button></div>';
   if(!S.n){root.innerHTML=h+'<div class="card"><div class="empty-note">No knitted orders yet. Add them in <b>Order Entry</b> (or upload an Excel) and this report fills itself in.</div></div>';wireReport();return;}
@@ -8707,25 +8875,25 @@ function reportView(root){
     kpi('acc','Total work orders',nf(S.n,0),'Total qty: '+nf(S.qty,0))+
     kpi(S.closedLate?'bad':'ok','Knitting closed late',S.closedLate+' / '+S.closed,(S.closed?pct(S.closedLate/S.closed):'0%')+' of closed orders missed the PPC date')+
     kpi('warn','Avg knitting delay',S.closed?avg1(S.kdSum/S.closed)+' d':'—','Worst: '+S.kdMax+' days late')+
-    kpi(S.dispLate?'bad':'ok','Dispatched late',S.dispLate+' / '+S.disp,'On-time delivery: '+(S.disp?pct(S.dispOn/S.disp):'0%'))+
-    kpi('warn','Avg dispatch delay',S.disp?avg1(S.ddSum/S.disp)+' d':'—','Worst: '+S.ddMax+' days late')+
-    kpi(S.notDispOver?'bad':'acc','Not yet dispatched',nf(S.notDisp,0),'Qty '+nf(S.notDispQty,0)+' · '+S.notDispOver+' overdue')+'</div>';
+    kpi(S.dispLate?'bad':'ok','Closed after Ship Date',S.dispLate+' / '+S.disp,'Closed by Ship Date: '+(S.disp?pct(S.dispOn/S.disp):'0%'))+
+    kpi('warn','Avg ship delay',S.disp?avg1(S.ddSum/S.disp)+' d':'—','Worst: '+S.ddMax+' days after Ship Date')+
+    kpi(S.notDispOver?'bad':'acc','Still open (not closed)',nf(S.notDisp,0),'Qty '+nf(S.notDispQty,0)+' · '+S.notDispOver+' past Ship Date')+'</div>';
   try{h+=koCharts(window.koPres(asOf));}catch(e){}
   const tc=(v,d)=>v==null||v===''?'—':nf(v,d==null?0:d);
-  h+='<div class="card"><h2>Customer-wise performance</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th class="ko-h ko-g" colspan="3">ORDERS</th><th class="ko-h ko-n" colspan="4">KNITTING (Closed vs KNITS REQUIRED DATE)</th><th class="ko-h ko-r" colspan="5">DISPATCH (Dispatched vs SHIP DATE)</th></tr>'+
-    '<tr>'+['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Dispatched','Dispatched Late','Avg Delay (days)','Max Delay (days)','On-Time Delivery %'].map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+  h+='<div class="card"><h2>Customer-wise performance</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th class="ko-h ko-g" colspan="3">ORDERS</th><th class="ko-h ko-n" colspan="4">KNITTING (Closed vs KNITS REQUIRED DATE)</th><th class="ko-h ko-r" colspan="5">SHIP DATE (Closed vs SHIP DATE)</th></tr>'+
+    '<tr>'+['Customer','Work Orders','Total Qty','Closed','Closed Late','Avg Delay (days)','Max Delay (days)','Closed (with Ship Date)','Closed After Ship Date','Avg Ship Delay (days)','Max Ship Delay (days)','Closed By Ship Date %'].map((x,i)=>'<th'+(i?' class="n"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+
     Array.from(S.by.values()).sort((a,b)=>a.cust.localeCompare(b.cust)).map(b=>'<tr><td><b>'+esc(b.cust)+'</b></td><td class="n">'+b.n+'</td><td class="n">'+nf(b.qty,0)+'</td><td class="n">'+b.closed+'</td><td class="n">'+(b.closedLate?'<span class="ko-late">'+b.closedLate+'</span>':b.closedLate)+'</td><td class="n">'+(b.closed?avg1(b.kdSum/b.closed):'—')+'</td><td class="n">'+(b.closed?b.kdMax:'—')+'</td><td class="n">'+b.disp+'</td><td class="n">'+(b.dispLate?'<span class="ko-late">'+b.dispLate+'</span>':b.dispLate)+'</td><td class="n">'+(b.disp?avg1(b.ddSum/b.disp):'—')+'</td><td class="n">'+(b.disp?b.ddMax:'—')+'</td><td class="n">'+(b.disp?pct(b.dispOn/b.disp):'—')+'</td></tr>').join('')+
     '<tr class="tot"><td>TOTAL</td><td class="n">'+S.n+'</td><td class="n">'+nf(S.qty,0)+'</td><td class="n">'+S.closed+'</td><td class="n">'+S.closedLate+'</td><td class="n">'+(S.closed?avg1(S.kdSum/S.closed):'—')+'</td><td class="n">'+(S.closed?S.kdMax:'—')+'</td><td class="n">'+S.disp+'</td><td class="n">'+S.dispLate+'</td><td class="n">'+(S.disp?avg1(S.ddSum/S.disp):'—')+'</td><td class="n">'+(S.disp?S.ddMax:'—')+'</td><td class="n">'+(S.disp?pct(S.dispOn/S.disp):'—')+'</td></tr></tbody></table></div>'+
-    '<p class="ko-note">Average and max delays use closed / dispatched work orders only. Pending orders are counted in the status tables below.</p></div>';
+    '<p class="ko-note">Average and max delays use closed work orders only. Pending orders are counted in the status tables below.</p></div>';
   const stT=(title,obj,list)=>'<div class="card"><h2>'+title+'</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th>Status</th><th class="n">Work Orders</th><th class="n">Total Qty</th><th class="n">% of Orders</th></tr></thead><tbody>'+
     list.concat(Object.keys(obj).filter(k=>list.indexOf(k)<0)).filter(k=>obj[k]||!/^NO /.test(k)).map(k=>{const v=obj[k]||{n:0,qty:0};if(!v.n&&/^NO /.test(k))return '';return '<tr><td>'+bdg(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+nf(v.qty,0)+'</td><td class="n">'+pct(S.n?v.n/S.n:0)+'</td></tr>';}).join('')+
     '<tr class="tot"><td>TOTAL</td><td class="n">'+S.n+'</td><td class="n">'+nf(S.qty,0)+'</td><td class="n">100%</td></tr></tbody></table></div></div>';
-  h+='<div class="ko-two">'+stT('Knitting status (vs PPC date)',S.ks,KS_LIST)+stT('Delivery status (vs Ship Date)',S.ds,DS_LIST)+'</div>';
+  h+='<div class="ko-two">'+stT('Knitting status (vs PPC date)',S.ks,KS_LIST)+stT('Ship date status (knitting closed vs Ship Date)',S.ds,DS_LIST)+'</div>';
   const bk=bands(items,'k'),bd=bands(items,'d');
-  h+='<div class="card"><h2>Delay bands (days late)</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th>Delay band</th><th class="n">Knitting Work Orders</th><th class="n">Knitting Qty</th><th class="n">Dispatch Work Orders</th><th class="n">Dispatch Qty</th></tr></thead><tbody>'+
+  h+='<div class="card"><h2>Delay bands (days late)</h2><div class="tbl-scroll"><table class="tbl ko-rep"><thead><tr><th>Delay band</th><th class="n">Knitting Work Orders</th><th class="n">Knitting Qty</th><th class="n">Ship Date Work Orders</th><th class="n">Ship Date Qty</th></tr></thead><tbody>'+
     bk.map((b,i)=>(i===6&&!b.n&&!bd[i].n)?'':'<tr><td>'+esc(b.l)+'</td><td class="n">'+b.n+'</td><td class="n">'+nf(b.qty,0)+'</td><td class="n">'+bd[i].n+'</td><td class="n">'+nf(bd[i].qty,0)+'</td></tr>').join('')+
     '<tr class="tot"><td>TOTAL</td><td class="n">'+bk.reduce((s,b)=>s+b.n,0)+'</td><td class="n">'+nf(bk.reduce((s,b)=>s+b.qty,0),0)+'</td><td class="n">'+bd.reduce((s,b)=>s+b.n,0)+'</td><td class="n">'+nf(bd.reduce((s,b)=>s+b.qty,0),0)+'</td></tr></tbody></table></div>'+
-    '<p class="ko-note">Delay = days after the PPC date (knitting) or after the customer Ship Date (dispatch). Pending orders are aged to the report date above.</p></div>';
+    '<p class="ko-note">Delay = days after the PPC date (knitting) or after the customer Ship Date (knitting closed late). Pending orders are aged to the report date above.</p></div>';
   root.innerHTML=h;wireReport();
 }
 function wireReport(){
@@ -8754,7 +8922,7 @@ function wireReport(){
 function koCharts(K){
   const PAL=['#f0a500','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#fb923c','#94a3b8'],cap=t=>t.charAt(0)+t.slice(1).toLowerCase(),pcs=v=>nf(v,0)+' pcs';
   const KC={'CLOSED ON TIME':'#22c55e','CLOSED LATE':'#ef4444','PENDING - OVERDUE':'#fb923c','PENDING - IN TIME':'#3b82f6','NO PPC DATE':'#94a3b8'};
-  const DC={'DISPATCHED ON TIME':'#22c55e','DISPATCHED LATE':'#ef4444','NOT DISPATCHED - OVERDUE':'#fb923c','NOT DISPATCHED - NOT DUE':'#3b82f6','NO SHIP DATE':'#94a3b8'};
+  const DC={'CLOSED BEFORE SHIP DATE':'#22c55e','CLOSED AFTER SHIP DATE':'#ef4444','OPEN - SHIP DATE PASSED':'#fb923c','OPEN - SHIP DATE AHEAD':'#3b82f6','NO SHIP DATE':'#94a3b8'};
   const card=(t,s,b,w)=>'<div class="kc-card'+(w?' kc-w':'')+'"><h3>'+t+'</h3><p>'+s+'</p>'+b+'</div>';
   const donut=(its,cv,cs)=>{let st=0;const sum=its.reduce((a,x)=>a+x.v,0)||1;return '<div class="kc-dn"><div class="kc-dw"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" pathLength="100" fill="none" stroke="rgba(128,128,128,.15)" stroke-width="20"></circle>'+its.map(x=>{const len=x.v/sum*100,c='<circle class="sl" cx="60" cy="60" r="44" pathLength="100" style="--d:'+Math.max(0,len-.6).toFixed(2)+' 100;stroke:'+x.c+';stroke-dashoffset:-'+st.toFixed(2)+'"></circle>';st+=len;return c;}).join('')+'</svg><div class="kc-dc"><b>'+cv+'</b><small>'+cs+'</small></div></div><ul class="kc-lg">'+its.map(x=>'<li><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+x.t+'</b></li>').join('')+'</ul></div>';};
   const bars=(rows,mx)=>rows.map(x=>'<div class="kc-br"><span title="'+esc(x.l)+'">'+esc(x.l)+'</span><div><u style="--w:'+Math.max(3,Math.min(100,x.v/(mx||1)*100)).toFixed(1)+'%;background:'+x.c+'"></u></div><b>'+x.t+'</b></div>').join('');
@@ -8767,25 +8935,25 @@ function koCharts(K){
   const stD=(obj,list,CM)=>list.filter(k=>obj[k]&&obj[k].n>0).map(k=>({l:cap(k),v:obj[k].n,c:CM[k],t:obj[k].n+' · '+nf(obj[k].qty,0)+' pcs'}));
   if(S0.closed>0||S0.disp>0){const g1=S0.closed?(S0.closed-S0.closedLate)/S0.closed*100:null,g2=S0.disp?S0.dispOn/S0.disp*100:null;
     if(g1!=null)out.push(card('🧶 Knitting on time','Closed on or before the PPC date',gauge(g1,(S0.closed-S0.closedLate)+' of '+S0.closed+' closed')));
-    if(g2!=null)out.push(card('🚚 Delivery on time','Dispatched on or before the Ship Date',gauge(g2,S0.dispOn+' of '+S0.disp+' dispatched')));}
+    if(g2!=null)out.push(card('📅 Ready by Ship Date','Knitting closed on or before the Ship Date',gauge(g2,S0.dispOn+' of '+S0.disp+' closed')));}
   {const a=stD(S0.ks,['CLOSED ON TIME','CLOSED LATE','PENDING - OVERDUE','PENDING - IN TIME','NO PPC DATE'],KC);if(a.length)out.push(card('Knitting status','Work orders · pieces beside each',donut(a,K.n,'work orders')));
-   const b=stD(S0.ds,['DISPATCHED ON TIME','DISPATCHED LATE','NOT DISPATCHED - OVERDUE','NOT DISPATCHED - NOT DUE','NO SHIP DATE'],DC);if(b.length)out.push(card('Delivery status','Work orders · pieces beside each',donut(b,K.n,'work orders')));}
-  out.push(card('Order pipeline','From posting to the customer',bars([{l:'Posted',v:K.n,c:'#8b5cf6',t:K.n+' · '+pcs(K.qty)},{l:'Knitting closed',v:K.fc,c:'#3b82f6',t:K.fc+' · '+pcs(K.fcq)},{l:'Dispatched',v:K.fd,c:'#22c55e',t:K.fd+' · '+pcs(K.fdq)}],K.n)));
+   const b=stD(S0.ds,['CLOSED BEFORE SHIP DATE','CLOSED AFTER SHIP DATE','OPEN - SHIP DATE PASSED','OPEN - SHIP DATE AHEAD','NO SHIP DATE'],DC);if(b.length)out.push(card('Ship date status','Work orders · pieces beside each',donut(b,K.n,'work orders')));}
+  out.push(card('Order pipeline','From posting to knitting closed',bars([{l:'Posted',v:K.n,c:'#8b5cf6',t:K.n+' · '+pcs(K.qty)},{l:'Knitting closed',v:K.fc,c:'#3b82f6',t:K.fc+' · '+pcs(K.fcq)}],K.n)));
   if(cu.length){const t8=cu.slice(0,8);out.push(card('Quantity by customer','Top '+t8.length+' · pieces and work orders',bars(t8.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:pcs(b.qty)+' · '+b.n+' WO'})),t8[0].qty)));
     if(cu.length>1){const t6=cu.slice(0,6),its=t6.map((b,k)=>({l:b.cust,v:b.qty,c:PAL[k%6],t:nf(b.qty/K.qty*100,0)+'%'})),rest=K.qty-t6.reduce((a,b)=>a+b.qty,0);if(rest>.5)its.push({l:'Others',v:rest,c:PAL[6],t:nf(rest/K.qty*100,0)+'%'});out.push(card('Customer share','Share of total pieces',donut(its,nf(K.qty,0),'pieces')));}
     const d=cu.filter(b=>b.disp>0).map(b=>({l:b.cust,p:b.dispOn/b.disp*100,n:b.disp})).sort((a,b)=>b.p-a.p).slice(0,8);
-    if(d.length)out.push(card('On-time delivery by customer','% of dispatched orders sent on time',bars(d.map(x=>({l:x.l,v:x.p,c:x.p>=80?'#22c55e':x.p>=50?'#facc15':'#ef4444',t:nf(x.p,0)+'% · '+x.n})),100)));
+    if(d.length)out.push(card('Closed by Ship Date, by customer','% of closed orders finished on or before the Ship Date',bars(d.map(x=>({l:x.l,v:x.p,c:x.p>=80?'#22c55e':x.p>=50?'#facc15':'#ef4444',t:nf(x.p,0)+'% · '+x.n})),100)));
     const k=cu.filter(b=>b.closed>0).map(b=>({l:b.cust,v:b.kdSum/b.closed,n:b.closed})).sort((a,b)=>b.v-a.v).slice(0,8);
     if(k.length)out.push(card('Average knitting delay by customer','Days after PPC date (negative = early)',bars(k.map(x=>({l:x.l,v:Math.max(0,x.v),c:x.v>7?'#ef4444':x.v>0?'#facc15':'#22c55e',t:nf(x.v,1)+' d · '+x.n})),Math.max(1,k[0].v))));}
   {const bl=['On time','1–7 d','8–14 d','15–21 d','22+ d','Not due'],kb=K.bk.slice(0,6),db=K.bd.slice(0,6);
    if(kb.some(x=>x.n))out.push(card('Knitting delay bands','Work orders by days late',cols(bl,kb.map(x=>x.n),'#8b5cf6')));
-   if(db.some(x=>x.n))out.push(card('Dispatch delay bands','Work orders by days late',cols(bl,db.map(x=>x.n),'#06b6d4')));}
+   if(db.some(x=>x.n))out.push(card('Ship date delay bands','Work orders by days after Ship Date',cols(bl,db.map(x=>x.n),'#06b6d4')));}
   if(K.posted.length>1){out.push(card('Work orders per month','By posted date',line(K.posted.map(x=>x.l),K.posted.map(x=>x.n),'#f0a500')));out.push(card('Quantity per month','Pieces by posted date',cols(K.posted.map(x=>x.l),K.posted.map(x=>x.qty),'#3b82f6')));}
   if(K.closedM.length>1)out.push(card('Knitting closed: on time vs late','Work orders closed each month',stk(K.closedM.map(x=>x.l),K.closedM.map(x=>x.on),K.closedM.map(x=>x.late))));
   if(K.colors.length>1){const t6=K.colors.slice(0,6),its=t6.map((e,k)=>({l:cap(e[0]),v:e[1],c:PAL[k%6],t:pcs(e[1])})),rest=K.qty-t6.reduce((a,e)=>a+e[1],0);if(rest>.5)its.push({l:'Others',v:rest,c:PAL[6],t:pcs(rest)});out.push(card('Colour mix','Pieces by colour',donut(its,K.colors.length,'colours')));}
   if(K.top.length>1&&K.top[0].v>0)out.push(card('Biggest orders','Top '+K.top.length+' work orders by pieces',bars(K.top.map(x=>({l:x.l,v:x.v,c:'#3b82f6',t:pcs(x.v)})),K.top[0].v)));
-  if(K.odTop.length)out.push(card('⚠ Longest waiting for dispatch','Days past Ship Date · '+K.odN+' orders · '+pcs(K.odQty)+' not sent',bars(K.odTop.map(x=>({l:x.l,v:x.v,c:'#fb923c',t:x.v+' d · '+pcs(x.q)})),K.odTop[0].v)));
-  if(K.up.some(x=>x.qty>0))out.push(card('Coming up to ship','Pieces still to dispatch, by Ship Date',cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#14b8a6')));
+  if(K.odTop.length)out.push(card('⚠ Open past Ship Date','Days past Ship Date · '+K.odN+' orders · '+pcs(K.odQty)+' still open',bars(K.odTop.map(x=>({l:x.l,v:x.v,c:'#fb923c',t:x.v+' d · '+pcs(x.q)})),K.odTop[0].v)));
+  if(K.up.some(x=>x.qty>0))out.push(card('Coming up to ship','Pieces still open, by Ship Date',cols(K.up.map(x=>x.l+' ('+x.n+')'),K.up.map(x=>x.qty),'#14b8a6')));
   return out.length?'<h2 class="kc-h">📊 Charts</h2><div class="kc-grid">'+out.join('')+'</div>':'';
 }
 
@@ -8796,26 +8964,26 @@ window.koPres=function(asOf){
   const td=asOf||today(),items=KO.rows.map(r=>({r:r,c:calc(r,td)})),S=stats(items);
   const mk=s=>isoOK(s)?s.slice(0,7):'';
   const P={S:S,n:S.n,qty:S.qty,bk:bands(items,'k'),bd:bands(items,'d'),cust:Array.from(S.by.values())};
-  const bm=new Map(),cm=new Map(),col=new Map();let gs=0,gn=0,bs=0,bn=0,fc=0,fcq=0,fd=0,fdq=0;
+  const bm=new Map(),cm=new Map(),col=new Map();let bs=0,bn=0,fc=0,fcq=0;
   items.forEach(it=>{const r=it.r,c=it.c,q=Number(r.qty)||0;
     const m=mk(r.posted)||mk(r.req)||mk(r.ship);if(m){const z=bm.get(m)||{n:0,qty:0};z.n++;z.qty+=q;bm.set(m,z);}
     if(r.closed&&r.req){const m2=mk(r.closed);if(m2){const z=cm.get(m2)||{on:0,late:0};if(c.ks==='CLOSED LATE')z.late++;else z.on++;cm.set(m2,z);}}
     const ck=clean(r.color).toUpperCase();if(ck)col.set(ck,(col.get(ck)||0)+q);
-    if(c.gap!=null){gs+=c.gap;gn++;} if(c.buf!=null){bs+=c.buf;bn++;}
-    if(r.closed){fc++;fcq+=q;} if(r.disp){fd++;fdq+=q;}});
+    if(c.buf!=null){bs+=c.buf;bn++;}
+    if(r.closed){fc++;fcq+=q;}});
   const ML=k=>MON[+k.slice(5)-1]+' '+k.slice(2,4);
   P.posted=Array.from(bm.keys()).sort().slice(-8).map(k=>({l:ML(k),n:bm.get(k).n,qty:bm.get(k).qty}));
   P.closedM=Array.from(cm.keys()).sort().slice(-8).map(k=>({l:ML(k),on:cm.get(k).on,late:cm.get(k).late}));
   P.colors=Array.from(col.entries()).sort((a,b)=>b[1]-a[1]);
   P.top=items.slice().sort((a,b)=>(Number(b.r.qty)||0)-(Number(a.r.qty)||0)).slice(0,6).map(it=>({l:it.r.wo+' · '+it.r.cust,v:Number(it.r.qty)||0}));
-  const od=items.filter(it=>it.c.ds==='NOT DISPATCHED - OVERDUE');
+  const od=items.filter(it=>it.c.ds==='OPEN - SHIP DATE PASSED');
   P.odN=od.length;P.odQty=od.reduce((a,it)=>a+(Number(it.r.qty)||0),0);
   P.odTop=od.sort((a,b)=>b.c.dd-a.c.dd).slice(0,6).map(it=>({l:it.r.wo+' · '+it.r.cust,v:it.c.dd,q:Number(it.r.qty)||0}));
   const ko=items.filter(it=>it.c.ks==='PENDING - OVERDUE');P.koN=ko.length;P.koQty=ko.reduce((a,it)=>a+(Number(it.r.qty)||0),0);
   const wk=[0,0,0,0,0],wn=[0,0,0,0,0];
-  items.forEach(it=>{const r=it.r;if(r.disp||!r.ship||r.ship<td)return;const w=Math.min(4,Math.floor(days(td,r.ship)/7));wk[w]+=Number(r.qty)||0;wn[w]++;});
+  items.forEach(it=>{const r=it.r;if(r.closed||!r.ship||r.ship<td)return;const w=Math.min(4,Math.floor(days(td,r.ship)/7));wk[w]+=Number(r.qty)||0;wn[w]++;});
   P.up=['Next 7 d','8–14 d','15–21 d','22–28 d','29 d +'].map((l,i)=>({l:l,qty:wk[i],n:wn[i]}));
-  P.gap=gn?gs/gn:null;P.buf=bn?bs/bn:null;P.fc=fc;P.fcq=fcq;P.fd=fd;P.fdq=fdq;
+  P.buf=bn?bs/bn:null;P.fc=fc;P.fcq=fcq;
   return P;
 };
 
