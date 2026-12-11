@@ -6836,7 +6836,7 @@ VIEWS.data=function(root){
         '<div class="row"><button class="btn primary" id="dExport">Export JSON Backup</button>'+
         '<button class="btn" id="dImport">Import JSON Backup</button></div>'+
         '<input type="file" id="dFile" accept="application/json" style="display:none"/>'+
-        '<p class="sub" style="margin-top:10px">Backup contains orders, standards, formulas, history, stock, machines, conversion factors, users &amp; access, the fabric master and the garment master.</p>'+
+        '<p class="sub" style="margin-top:10px">Backup contains orders, standards, formulas, history, stock, machines, conversion factors, users &amp; access, the fabric master, the garment master and Knitted Orders.</p>'+
         '<div style="margin-top:12px" class="row"><button class="btn ghost" id="dCsvOrders">Orders CSV</button>'+
         '<button class="btn ghost" id="dCsvStd">Standards CSV</button><button class="btn ghost" id="dPrint">Print Summary</button></div>'+
       '</div>'+
@@ -6873,10 +6873,14 @@ VIEWS.data=function(root){
   };
   status();
   cloudCardBind();
-  $('#dExport').onclick=()=>{
+  $('#dExport').onclick=async()=>{
+    const metaNow=await dbAll('meta');   /* read knitOrders / gcStd straight from IndexedDB: they are not kept in any state.* variable */
+    const koRec=metaNow.find(x=>x.id==='knitOrders'),gsRec=metaNow.find(x=>x.id==='gcStd');
     const payload={app:'TexConsume Pro',version:1,exportedAt:new Date().toISOString(),
       orders:state.orders,standards:state.standards,formulas:state.formulas,history:state.history,
       stock:state.stock,machines:state.machines,customFactors:state.customFactors,users:state.users,fabricMaster:GC_FABRICS,garmentMaster:GARMENT_MASTER,subUsageLog:SUB_LOG,subStock:SUB_STK,
+      knitOrders:(koRec&&koRec.value&&Array.isArray(koRec.value.rows))?koRec.value.rows:[],
+      gcStd:(gsRec&&gsRec.value)?gsRec.value:GC_STD,
       inv:[].concat(state.inv.opening,state.inv.receiving,state.inv.issue,state.inv.return,state.inv.fusing,state.inv.log||[],state.inv.msl||[]),
       meta:[{id:'theme',value:state.theme},{id:'decimals',value:state.decimals}]};
     download('texconsume_backup_'+today()+'.json',JSON.stringify(payload,null,2),'application/json');
@@ -6900,6 +6904,8 @@ VIEWS.data=function(root){
       if(Array.isArray(data.garmentMaster))await dbPut('meta',{id:'garmentMaster',value:data.garmentMaster});
       if(data.subUsageLog&&typeof data.subUsageLog==='object')await dbPut('meta',{id:'subUsageLog',value:data.subUsageLog});
       if(data.subStock&&Array.isArray(data.subStock.rcv)&&Array.isArray(data.subStock.use))await dbPut('meta',{id:'subStock',value:data.subStock});
+      if(Array.isArray(data.knitOrders))await dbPut('meta',{id:'knitOrders',value:{v:1,rows:data.knitOrders}});
+      if(data.gcStd&&typeof data.gcStd==='object')await dbPut('meta',{id:'gcStd',value:data.gcStd});
       await loadAll();applyTheme();
       const cu=state.currentUser?state.users.find(x=>x.id===state.currentUser.id):null;
       if(state.currentUser&&!cu){   /* the restored list no longer has this login: sign out cleanly */
@@ -8152,6 +8158,17 @@ function load(){
   return KO.loading;
 }
 function save(){if(koRO())return Promise.resolve();return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
+
+/* ---------- 4b. a Data & Backup restore calls loadAll() — forget the cached rows so this screen re-reads the freshly restored ones ---------- */
+(function(){
+  const _la=loadAll;
+  loadAll=async function(){
+    const r=await _la.apply(this,arguments);
+    KO.loaded=false;KO.loading=null;
+    if(state.view===ID)load().then(()=>{if(state.view===ID)render();});
+    return r;
+  };
+})();
 
 /* ---------- 5. sidebar: the two sub-tabs sit under "Knitted Orders" (same idea as Inventory) ---------- */
 const KO_SUBS_ALL=[['orders','Order Entry'],['report','Delay Report']];
