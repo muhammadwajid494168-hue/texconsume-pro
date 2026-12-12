@@ -825,6 +825,65 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .pb-box{padding:16px 20px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .pb-box h3{margin:0 0 6px;font-size:clamp(14px,1.7vw,21px);color:#f2b84b}.pb-box p{margin:0;font-size:clamp(12px,1.35vw,17px);line-height:1.5;color:#dfe6ff}
 @keyframes pbG{0%,100%{text-shadow:0 0 22px rgba(242,184,75,.3)}50%{text-shadow:0 0 44px rgba(242,184,75,.7)}}
+/* ===== Presentation cover (pv-): glorious opening slide ===== */
+.pv{position:relative;z-index:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(5px,1.3vh,14px);width:100%}
+.pv-bg{position:absolute;inset:-5vh -2vw;z-index:-2;pointer-events:none;-webkit-mask:radial-gradient(ellipse at center,#000 55%,transparent 98%);mask:radial-gradient(ellipse at center,#000 55%,transparent 98%)}
+.pv-o{position:absolute;border-radius:50%;animation:pvDr 16s ease-in-out infinite alternate}
+.pv-o.o1{width:55vmax;height:55vmax;left:-12%;top:-30%;background:radial-gradient(circle,rgba(242,184,75,.26),transparent 62%)}
+.pv-o.o2{width:50vmax;height:50vmax;right:-14%;top:-20%;background:radial-gradient(circle,rgba(109,75,216,.40),transparent 62%);animation-duration:21s}
+.pv-o.o3{width:45vmax;height:45vmax;left:30%;bottom:-45%;background:radial-gradient(circle,rgba(20,184,166,.22),transparent 62%);animation-duration:25s}
+.pv-weave{position:absolute;inset:0;opacity:.7;background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 1px,transparent 1px 10px),repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 1px,transparent 1px 10px);-webkit-mask:radial-gradient(ellipse at 50% 38%,#000 10%,transparent 68%);mask:radial-gradient(ellipse at 50% 38%,#000 10%,transparent 68%)}
+.pv-dust{position:absolute;inset:0;overflow:hidden}
+.pv-dust i{position:absolute;bottom:-6px;width:var(--s);height:var(--s);border-radius:50%;background:#ffe29a;box-shadow:0 0 8px 2px rgba(242,184,75,.7);opacity:0;animation:pvDu linear infinite}
+.pv-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;flex-wrap:wrap;padding-bottom:clamp(4px,1vh,10px);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(242,184,75,.55),transparent) 1;animation:pvUp .8s .05s both}
+.pv-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:rgba(242,184,75,.12);border:1px solid rgba(242,184,75,.5);color:#ffe29a;font-weight:700;font-size:clamp(11px,min(1.2vw,2vh),15px)}
+.pv-pill i{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:pvLive 1.6s infinite}
+.pv-gr{font-size:clamp(18px,min(2.6vw,4.2vh),38px);font-weight:800;color:#fff}
+.pv-dt{color:#c3ccef;font-size:clamp(12px,min(1.4vw,2.2vh),18px)}
+.pv-med{position:relative;width:100%;height:clamp(120px,25vh,270px);display:flex;align-items:center;justify-content:center;animation:pvBl 1.2s .1s cubic-bezier(.2,.8,.2,1) both}
+.pv-halo,.pv-rays,.pv-star{position:absolute;left:50%;top:50%;z-index:-1;pointer-events:none;translate:-50% -50%}
+.pv-halo{width:min(95vh,150vw);aspect-ratio:1;background:radial-gradient(circle,rgba(242,184,75,.28),rgba(242,184,75,.06) 38%,transparent 62%);animation:pvBr 6s ease-in-out infinite}
+.pv-rays{width:min(78vh,130vw);aspect-ratio:1;background:repeating-conic-gradient(rgba(242,184,75,.22) 0 2.5deg,transparent 2.5deg 11.25deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 66%);mask:radial-gradient(circle,#000 8%,transparent 66%);animation:pvSp 140s linear infinite}
+.pv-star{width:var(--w);aspect-ratio:1;color:rgba(242,184,75,.55);animation:pvSp 90s linear infinite}
+.pv-star.a{--w:min(38vh,70vw)}.pv-star.b{--w:min(25vh,46vw);color:rgba(255,226,154,.6);animation-duration:60s;animation-direction:reverse}
+.pv-bis{display:flex;flex-direction:column;align-items:center}
+.pv-salam{color:#c3ccef;font-size:clamp(11px,min(1.3vw,2.1vh),17px);letter-spacing:.5px;animation:pvUp .8s .3s both}
+.pv-ar{direction:rtl;font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic','Segoe UI',serif;font-size:clamp(30px,min(6vw,10.5vh),96px);line-height:1.5;padding:0 .15em;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 0 0/250% 100% no-repeat,linear-gradient(180deg,#ffeaa8,#f2b84b 55%,#c58a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(242,184,75,.5));animation:pvRv 1.8s .35s cubic-bezier(.3,0,.2,1) both,pvGl 6s 2.2s ease-in-out infinite}
+.pv-tr{color:#c3ccef;font-style:italic;font-size:clamp(12px,min(1.5vw,2.4vh),20px);animation:pvUp .8s 1.4s both}
+.pv-title{font-size:clamp(30px,min(6vw,9vh),92px);line-height:1.05;font-weight:800;letter-spacing:-.5px;padding:0 .1em;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 0 0/250% 100% no-repeat,linear-gradient(180deg,#fff,#ffe29a 45%,#f2b84b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(242,184,75,.35));animation:pvUp .9s .9s both,pvGl 6s 3s ease-in-out infinite}
+.pv-th{position:relative;width:min(640px,72%);height:clamp(18px,3.4vh,34px)}
+.pv-th>svg:first-child{width:100%;height:100%;display:block;filter:drop-shadow(0 0 6px rgba(242,184,75,.6));animation:pvSw 2.2s 1.2s cubic-bezier(.45,0,.2,1) both}
+.pv-nd{position:absolute;top:50%;left:0;width:34px;height:14px;margin-top:-7px;translate:-50% 0;animation:pvNd 2.2s 1.2s cubic-bezier(.45,0,.2,1) both}
+.pv-sub{color:#d3dbfa;font-size:clamp(12px,min(1.6vw,2.4vh),21px);letter-spacing:.4px;animation:pvUp .8s 1.2s both}
+.pv-by{display:flex;align-items:center;gap:14px;color:#dfe6ff;font-size:clamp(14px,min(1.9vw,3vh),26px);animation:pvUp .8s 1.4s both}
+.pv-by b{color:#ffe29a;font-size:1.22em}
+.pv-by i{width:clamp(28px,9vw,140px);height:1px;background:linear-gradient(90deg,transparent,#f2b84b)}.pv-by i:last-child{background:linear-gradient(270deg,transparent,#f2b84b)}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(10px,1.6vw,20px);width:100%;text-align:left}
+.pv-box{position:relative;overflow:hidden;padding:clamp(10px,1.8vh,18px) clamp(14px,1.5vw,22px);border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 18px 40px -22px rgba(0,0,0,.8);animation:pvUp .8s both}
+.pv-box::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f2b84b,transparent)}
+.pv-box:nth-child(1){animation-delay:1.55s}.pv-box:nth-child(2){animation-delay:1.7s}.pv-box:nth-child(3){animation-delay:1.85s}
+.pv-bh{display:flex;align-items:center;gap:10px;margin-bottom:clamp(3px,.8vh,8px)}
+.pv-ic{width:clamp(28px,4.2vh,38px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:rgba(242,184,75,.14);border:1px solid rgba(242,184,75,.55);font-size:clamp(14px,2.2vh,20px)}
+.pv-box h3{margin:0;color:#ffe29a;font-size:clamp(14px,min(1.6vw,2.6vh),22px)}
+.pv-box p{margin:0;color:#dfe6ff;line-height:1.45;font-size:clamp(11px,min(1.15vw,1.9vh),16px)}
+.pv-ag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;animation:pvUp .8s 2s both}
+.pv-ag>span{color:#9fb0e6;font-size:clamp(11px,min(1.2vw,2vh),15px);margin-right:6px}
+.pv-chip{padding:5px 14px;border-radius:99px;background:rgba(242,184,75,.08);border:1px solid rgba(242,184,75,.4);color:#fff3cf;font-weight:600;font-size:clamp(12px,min(1.3vw,2.1vh),17px)}
+@keyframes pvUp{from{opacity:0;transform:translateY(16px)}}
+@keyframes pvBl{from{opacity:0;transform:scale(.88)}}
+@keyframes pvRv{from{clip-path:inset(-60px -60px -60px 100%)}to{clip-path:inset(-60px)}}
+@keyframes pvGl{0%,12%{background-position:0% 0,0 0}88%,100%{background-position:100% 0,0 0}}
+@keyframes pvSp{to{transform:rotate(360deg)}}
+@keyframes pvBr{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes pvDr{to{transform:translate(4%,6%) scale(1.12)}}
+@keyframes pvDu{0%{transform:translateY(0);opacity:0}12%{opacity:.9}85%{opacity:.5}100%{transform:translateY(-95vh);opacity:0}}
+@keyframes pvLive{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%,100%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+@keyframes pvSw{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px 0)}}
+@keyframes pvNd{0%{left:0;opacity:0}6%{opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
+@media(max-width:760px){.pv-box p,.pv-dt{display:none}.pv-grid{grid-template-columns:1fr}}
+@media(max-height:620px){.pv-box p{display:none}}
+@media(prefers-reduced-motion:reduce){.pv *{animation:none!important}}
+
 .ow-dots{display:flex;gap:10px;justify-content:center;margin:10px 0}.ow-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}.ow-dots i.on{background:#f2b84b;width:28px;border-radius:6px}
 .ow-prog{height:3px;background:rgba(255,255,255,.1)}.ow-prog u{display:block;height:100%;width:0;background:#f2b84b}.ow-by{text-align:center;color:#6f7cb0;font-size:12px;margin-top:8px}
 @keyframes owIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}@keyframes owW{to{width:var(--w)}}@keyframes owP{to{width:100%}}
@@ -935,6 +994,10 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 .pr-rings{display:flex;gap:clamp(14px,3vw,48px);justify-content:center;flex-wrap:wrap;margin-top:12px}.pr-rg{position:relative;width:clamp(110px,min(20vw,29vh),230px);text-align:center}.pr-rg svg{width:100%;display:block;transform:rotate(-90deg)}.pr-rg .rb{fill:none;stroke:rgba(255,255,255,.1);stroke-width:12}
 .pr-rg .rf{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:var(--d) 100;animation:prRing 1.8s .3s cubic-bezier(.2,.8,.2,1) backwards}@keyframes prRing{from{stroke-dasharray:0 100}}.pr-rg .rc{position:absolute;left:0;right:0;top:0;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pr-rg .rc em{font-style:normal;font-size:clamp(26px,4vw,48px);animation:prSp 7s linear infinite}.pr-rg .rc b{font-size:clamp(18px,2.6vw,34px)}.pr-rg>span{display:block;margin-top:6px;font-size:clamp(13px,1.6vw,19px);color:#b9c2e8}@keyframes prSp{to{transform:rotate(360deg)}}
+.pr-wf{width:min(860px,100%);margin:10px auto 0;display:block}.pr-wf rect{transform-box:fill-box;transform-origin:bottom;animation:prWf 1s cubic-bezier(.2,.8,.2,1) both}.pr-wf text{fill:#dfe6ff;font-size:13px;text-anchor:middle;font-variant-numeric:tabular-nums}.pr-wf .v{font-weight:800;fill:#fff;font-size:16px}.pr-wf .l{fill:#8ea0d8;font-size:13px}@keyframes prWf{from{transform:scaleY(0)}}
+.pr-heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:16px}.pr-ht{padding:16px 18px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.05));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;gap:6px}.pr-ht span{font-size:clamp(12px,1.4vw,17px);color:#dfe6ff;font-weight:600}.pr-ht b{font-size:clamp(26px,3.6vw,46px);color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}.pr-ht b small{font-size:.38em;color:#8ea0d8;font-weight:600}.pr-ht .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.pr-ht .bar u{display:block;height:100%;width:0;border-radius:99px;background:var(--c);animation:owW 1.2s .2s cubic-bezier(.2,.8,.2,1) forwards}.pr-ht em{font-style:normal;font-size:clamp(11px,1.2vw,15px);color:var(--c);font-weight:700}
+.pr-rem{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:clamp(13px,1.6vw,19px);color:#dfe6ff;text-align:left}.pr-rem li{padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.07);border-left:4px solid #f472b6}.pr-rem em{color:#b9c2e8;font-style:italic}
+@media(prefers-reduced-motion:reduce){.pr-wf rect{animation:none}.pr-ht .bar u{animation:none;width:var(--w)}}
 @media print{#ownerRoot{display:none!important}}
 @media(max-width:520px){#ownerRoot{padding:16px}.ow-top span{font-size:12px}.ow-top span b{font-size:20px}.ow-bar2{grid-template-columns:1fr auto}.ow-bar2>div{grid-column:1/-1;order:3}#ownerBtn .ow-l,#invSumBtn .ow-l{display:none}}
 @media(prefers-reduced-motion:reduce){.ow-stage.in,.ow-bar2 u{animation:none!important}.ow-bar2 u{width:var(--w)}}
@@ -1009,6 +1072,16 @@ input[type=range]{accent-color:var(--gold);padding:0;border:0;background:transpa
 #view[data-vw="inventory"] .mslB-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
 #view[data-vw="inventory"] .mslSub{font-size:11px;color:var(--txt2);margin-top:2px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #view[data-vw="inventory"] input.mslIn{width:104px;max-width:100%;text-align:right;padding:5px 8px;font-weight:700;font-variant-numeric:tabular-nums}
+#view[data-vw="sublimation"] .mslB{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.2px;white-space:nowrap;border:1px solid var(--line);color:var(--txt3);background:var(--panel2)}
+#view[data-vw="sublimation"] .mslB-out,#view[data-vw="sublimation"] .mslB-low{color:var(--err);background:color-mix(in srgb,var(--err) 13%,transparent);border-color:color-mix(in srgb,var(--err) 45%,transparent)}
+#view[data-vw="sublimation"] .mslB-near{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+#view[data-vw="sublimation"] .mslB-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+#view[data-vw="sublimation"] .mslSub{font-size:11px;color:var(--txt2);margin-top:2px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view[data-vw="sublimation"] input.mslIn{width:104px;max-width:100%;text-align:right;padding:5px 8px;font-weight:700;font-variant-numeric:tabular-nums}
+#view[data-vw="sublimation"] input.mslIn.smOk{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+#view[data-vw="sublimation"] .smMslChips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+#view[data-vw="sublimation"] .smLowTag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:20px;font-size:10.5px;font-weight:800;color:var(--err);background:color-mix(in srgb,var(--err) 13%,transparent);border:1px solid color-mix(in srgb,var(--err) 45%,transparent)}
+#view[data-vw="sublimation"] .tbl tbody tr.smLowRow,#view[data-vw="sublimation"] .tbl tbody tr.smLowRow:nth-child(even){background:color-mix(in srgb,var(--err) 9%,transparent)}
 #view[data-vw="inventory"] .mslBar{position:relative;height:8px;min-width:120px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
 #view[data-vw="inventory"] .mslBar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--txt3)}
 #view[data-vw="inventory"] .mslBar.out i,#view[data-vw="inventory"] .mslBar.low i{background:var(--err)}
@@ -1213,7 +1286,7 @@ h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em
 [data-tkh]:not([data-tkh~="fabric"]) .ow-fabdt,#owNote.ow-fabdt[data-tkh]:not([data-tkh~="fabric"]){display:none!important}
 #owBody[data-tk]:not([data-tk~="fabric"]) [data-sf="fabric"],#owBody[data-tk]:not([data-tk~="fabric"]) .smw-fb{display:none!important}
 /* Fabric ticket only: the whole Ink & Paper card (its own dates, KPIs, chart, tables) is hidden */
-#owBody[data-tk]:not([data-tk~="ink"]):not([data-tk~="paper"]) #subMatHost{display:none!important}
+#owBody[data-tk]:not([data-tk~="ink"]):not([data-tk~="paper"]) #subMatHost,#owBody[data-tk]:not([data-tk~="ink"]):not([data-tk~="paper"]) #subMslHost{display:none!important}
 #owBody[data-tk]:not([data-tk~="ink"]) .smw-ink{display:none!important}
 #owBody[data-tk]:not([data-tk~="paper"]) :is(.smw-mk,.smw-ms,.smw-tr){display:none!important}
 #owBody[data-tk]:not([data-tk~="ink"]):not([data-tk~="paper"]) .smw-ip{display:none!important}
@@ -1255,6 +1328,40 @@ h3,.legend,.dt-sec h3,.ow-h3{font-size:12px;font-weight:700;letter-spacing:.08em
 .tbl.smu-tbl td .pill{font-size:10.5px;padding:2px 8px;white-space:nowrap}
 .tbl.smu-tbl td .btn.sm{padding:3px 10px;font-size:11.5px}
 .vo-pill{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.55);color:var(--warn);margin-left:10px;font-weight:600;white-space:nowrap}
+
+/* ===== Presentation skin: one premium look for EVERY slide (placed last so it wins) ===== */
+#ownerRoot{background:radial-gradient(1100px 650px at 82% -8%,rgba(109,75,216,.55),transparent 62%),radial-gradient(900px 600px at -4% 108%,rgba(197,138,31,.45),transparent 58%),radial-gradient(700px 500px at 55% 50%,rgba(20,184,166,.10),transparent 70%),#070a1a}
+#ownerRoot::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 10px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 10px);-webkit-mask:radial-gradient(ellipse at 50% 45%,#000 5%,transparent 75%);mask:radial-gradient(ellipse at 50% 45%,#000 5%,transparent 75%)}
+#ownerRoot::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;background:radial-gradient(circle at 20% 30%,rgba(255,226,154,.9) 0 1.4px,transparent 2.4px),radial-gradient(circle at 70% 60%,rgba(255,226,154,.7) 0 1.2px,transparent 2.2px),radial-gradient(circle at 45% 85%,rgba(255,255,255,.7) 0 1px,transparent 2px);background-size:260px 260px,340px 340px,420px 420px;animation:pvTw 70s linear infinite}
+@keyframes pvTw{to{background-position:0 -260px,0 -340px,0 -420px}}
+.ow-top{padding-bottom:10px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,rgba(242,184,75,.6),transparent 75%) 1}
+.ow-top>b{font-size:24px;letter-spacing:.5px;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 0 0/250% 100% no-repeat,linear-gradient(180deg,#ffeaa8,#f2b84b 60%,#c58a1f);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pvGl 7s ease-in-out infinite}
+#ownerRoot .btn{background:rgba(255,255,255,.08);border:1px solid rgba(242,184,75,.5);color:#ffe29a;border-radius:99px}
+.ow-stage h2,.ow-stage h2.ow-w,.ow-stage h2.ow-ok{position:relative;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%) 0 0/250% 100% no-repeat,linear-gradient(180deg,#fff,var(--h1,#ffe29a) 50%,var(--h2,#f2b84b));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(242,184,75,.28));animation:pvGl 7s 1.5s ease-in-out infinite}
+.ow-stage h2.ow-w{--h1:#ffd27a;--h2:#ffb020}.ow-stage h2.ow-ok{--h1:#a7f3d0;--h2:#34d399}
+.ow-stage h2::after{content:"";display:block;width:clamp(80px,12vw,200px);height:3px;margin-top:.2em;border-radius:3px;background:linear-gradient(90deg,#f2b84b,transparent)}
+.ow-stage>p{color:#c3ccef;letter-spacing:.2px}
+.ow-k{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border-color:rgba(255,255,255,.15);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 22px 50px -26px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.12)}
+.ow-k::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--ka,#f2b84b),transparent)}
+.ow-k::after{content:"";position:absolute;right:-30%;top:-45%;width:85%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ka,#f2b84b) 30%,transparent),transparent 65%);pointer-events:none}
+.ow-k>*{position:relative;z-index:1}.ow-k b{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ka,#f2b84b) 45%,transparent))}
+.pr-fb{--ka:#2dd4bf}.pr-ink{--ka:#a78bfa}.pr-pp{--ka:#60a5fa}.pr-gr{--ka:#4ade80}.pr-fun{--ka:#facc15}
+.ow-bar2>div{height:20px;background:rgba(255,255,255,.08);box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+.ow-bar2 u{background:linear-gradient(90deg,#14b8a6,#22d3ee 55%,#f2b84b);box-shadow:0 0 18px rgba(34,211,238,.45)}.ow-bar2.w u{background:linear-gradient(90deg,#f59e0b,#ef4444);box-shadow:0 0 18px rgba(239,68,68,.45)}
+.pr-two>div{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border-color:rgba(255,255,255,.15);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 22px 50px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1)}
+.pr-two>div::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#f2b84b,transparent)}
+.pr-h3{color:#ffe29a}
+.pr-ht,.pr-rem li{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pr-lg li{padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.pr-dot{box-shadow:0 0 10px 1px rgba(255,255,255,.28)}
+.pr-donut circle.sl,.pr-pl,.pr-gauge .gf,.pr-rg .rf{filter:drop-shadow(0 0 5px rgba(255,255,255,.3))}
+.pr-cols u,.pr-cols .pr-sg{box-shadow:0 0 18px -2px rgba(255,255,255,.22)}
+.pr-leg span{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.ow-dots i{width:8px;height:8px;background:rgba(255,255,255,.22);transition:.4s}.ow-dots i.on{width:34px;background:linear-gradient(90deg,#f2b84b,#ffe29a);box-shadow:0 0 14px rgba(242,184,75,.8)}
+.ow-prog{height:4px;border-radius:4px;overflow:hidden;background:rgba(255,255,255,.08)}.ow-prog u{background:linear-gradient(90deg,#c58a1f,#f2b84b,#ffe29a);box-shadow:0 0 12px rgba(242,184,75,.8)}
+.ow-by{color:#8a97c8;letter-spacing:.4px}
+@keyframes owIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#ownerRoot::after,.ow-top>b,.ow-stage h2{animation:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
@@ -1762,9 +1869,7 @@ let _cloudPT=null,_cloudFT=null;
 function cloudEnq(c,id,val,mode){
   if(!CLOUD.on||CLOUD_STORES.indexOf(c)<0||id==null)return;
   CLOUD.q.set(cloudKey(c,id),{c:c,id:String(id),d:val?0:1,j:val?JSON.stringify(val):'',mode:mode||(val?'put':'row')});
-  clearTimeout(_cloudPT);_cloudPT=setTimeout(cloudPersist,400);
-  clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,1500);
-  cloudChip();
+  if(!_cloudPT)_cloudPT=setTimeout(()=>{_cloudPT=null;cloudChip();cloudPersist();clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,50);},150);   /* once per burst, not once per record */
 }
 function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
 /* every local write to a synced store is also queued for the cloud */
@@ -1799,7 +1904,7 @@ function tcsUnits(key,value){   /* one unit per entry: id -> {p:part, i:entry id
   const m=new Map(),add=(id,p,i,v)=>m.set(id,{p:p,i:String(i),v:v,h:simpleHash(JSON.stringify(v))});
   try{
     if(key==='knitOrders'){if(value&&Array.isArray(value.rows))value.rows.forEach(r=>{if(r&&r.id!=null)add('tcs_knit_'+r.id,'knit',r.id,r);});}
-    else if(key==='subStock'){if(value)['rcv','use'].forEach(p=>(Array.isArray(value[p])?value[p]:[]).forEach(r=>{if(r&&r.id!=null)add('tcs_'+p+'_'+r.id,p,r.id,r);}));}
+    else if(key==='subStock'){if(value)['rcv','use','ret','msl'].forEach(p=>(Array.isArray(value[p])?value[p]:[]).forEach(r=>{if(r&&r.id!=null)add('tcs_'+p+'_'+r.id,p,r.id,r);}));}
     else if(key==='subUsageLog'){if(value&&typeof value==='object'&&!Array.isArray(value))Object.keys(value).forEach(k=>add('tcs_log_'+k,'log',k,value[k]));}
     else if(key==='fabricMaster'){if(Array.isArray(value)&&value.length)add('tcs_fab_all','fab','all',value);}
   }catch(e){}
@@ -1840,23 +1945,25 @@ async function tcsApply(T){
   const meta=await _dbAll0('meta'),get=id=>{const m=meta.find(x=>x.id===id);return m?m.value:undefined;};
   const kv=get('knitOrders'),ko={v:1,rows:(kv&&Array.isArray(kv.rows))?kv.rows.slice():[]};
   const lv=get('subUsageLog'),sl=(lv&&typeof lv==='object'&&!Array.isArray(lv))?Object.assign({},lv):{};
-  const sv=get('subStock'),sk={rcv:(sv&&Array.isArray(sv.rcv))?sv.rcv.slice():[],use:(sv&&Array.isArray(sv.use))?sv.use.slice():[]};
-  let fabNew=null;const dirty={},idx=(a,id)=>a.findIndex(x=>x&&String(x.id)===String(id));
+  const sv=get('subStock'),sk={rcv:(sv&&Array.isArray(sv.rcv))?sv.rcv.slice():[],use:(sv&&Array.isArray(sv.use))?sv.use.slice():[],ret:(sv&&Array.isArray(sv.ret))?sv.ret.slice():[],msl:(sv&&Array.isArray(sv.msl))?sv.msl.slice():[]};
+  let fabNew=null;const dirty={},maps=new Map(),gone={knit:new Set(),rcv:new Set(),use:new Set(),ret:new Set(),msl:new Set()};
+  const upsert=(a,id,v)=>{let m=maps.get(a);if(!m){m=new Map();a.forEach((x,i)=>{if(x)m.set(String(x.id),i);});maps.set(a,m);}const k=String(id),j=m.get(k);if(j===undefined){m.set(k,a.length);a.push(v);}else a[j]=v;};
   const snapSet=(k,id,h)=>{(TCS.snap[k]=TCS.snap[k]||{})[id]=h;};
   const snapDel=(k,id)=>{if(TCS.snap[k])delete TCS.snap[k][id];};
   T.put.forEach(o=>{
     if(!o||o.v===undefined||o.i===undefined)return;const id=o.id,h=simpleHash(JSON.stringify(o.v));
     if(o.p==='fab'){if(Array.isArray(o.v)&&o.v.length){fabNew=o.v;dirty.fabricMaster=1;snapSet('fabricMaster',id,h);}return;}
-    if(o.p==='knit'){const j=idx(ko.rows,o.i);if(j<0)ko.rows.push(o.v);else ko.rows[j]=o.v;dirty.knitOrders=1;snapSet('knitOrders',id,h);}
-    else if(o.p==='rcv'||o.p==='use'){const a=sk[o.p],j=idx(a,o.i);if(j<0)a.push(o.v);else a[j]=o.v;dirty.subStock=1;snapSet('subStock',id,h);}
+    if(o.p==='knit'){upsert(ko.rows,o.i,o.v);dirty.knitOrders=1;snapSet('knitOrders',id,h);}
+    else if(o.p==='rcv'||o.p==='use'||o.p==='ret'||o.p==='msl'){upsert(sk[o.p],o.i,o.v);dirty.subStock=1;snapSet('subStock',id,h);}
     else if(o.p==='log'){sl[o.i]=o.v;dirty.subUsageLog=1;snapSet('subUsageLog',id,h);}
   });
   T.del.forEach(id=>{
-    const m=/^tcs_(knit|rcv|use|log)_(.*)$/.exec(id);if(!m)return;
-    if(m[1]==='knit'){const j=idx(ko.rows,m[2]);if(j>=0){ko.rows.splice(j,1);dirty.knitOrders=1;}snapDel('knitOrders',id);}
-    else if(m[1]==='log'){if(m[2] in sl){delete sl[m[2]];dirty.subUsageLog=1;}snapDel('subUsageLog',id);}
-    else{const a=sk[m[1]],j=idx(a,m[2]);if(j>=0){a.splice(j,1);dirty.subStock=1;}snapDel('subStock',id);}
+    const m=/^tcs_(knit|rcv|use|ret|log|msl)_(.*)$/.exec(id);if(!m)return;
+    if(m[1]==='log'){if(m[2] in sl){delete sl[m[2]];dirty.subUsageLog=1;}snapDel('subUsageLog',id);}
+    else{gone[m[1]].add(m[2]);snapDel(m[1]==='knit'?'knitOrders':'subStock',id);}
   });
+  const cut=(a,g,flag)=>{if(!g.size)return a;const r=a.filter(x=>!(x&&g.has(String(x.id))));if(r.length!==a.length)dirty[flag]=1;return r;};
+  ko.rows=cut(ko.rows,gone.knit,'knitOrders');['rcv','use','ret','msl'].forEach(p=>{sk[p]=cut(sk[p],gone[p],'subStock');});
   /* written with the ORIGINAL db functions, so a received entry is never sent back to the cloud as if it were new */
   if(dirty.knitOrders)await _dbPut0('meta',{id:'knitOrders',value:ko});
   if(dirty.subUsageLog){await _dbPut0('meta',{id:'subUsageLog',value:sl});try{SUB_LOG=sl;}catch(e){}}
@@ -1865,16 +1972,22 @@ async function tcsApply(T){
   await _dbPut0('meta',{id:'tcsSnap',value:TCS.snap});
   tcsRefresh(dirty);
 }
+let _tcsPend={},_tcsPendT=null;
 function tcsRefresh(d){
+  const p=d.knitOrders&&window.__koReload?window.__koReload():Promise.resolve();
+  p.then(()=>{Object.assign(_tcsPend,d);tcsPaint();}).catch(()=>{});
+}
+function tcsPaint(){
+  clearTimeout(_tcsPendT);const d=_tcsPend;_tcsPend={};
   try{
-    if(d.knitOrders&&window.__koReload)window.__koReload();
-    if(d.fabricMaster&&state.view==='fabrics'){const a0=document.activeElement,m0=document.getElementById('modalRoot');if(!(a0&&/^(INPUT|SELECT|TEXTAREA)$/.test(a0.tagName))&&!(m0&&m0.innerHTML.trim()))render();}
-    if((d.subStock||d.subUsageLog)&&state.view==='sublimation'){
-      const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
-      const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;
-      render();
+    if(d.knitOrders&&window.__koPaint&&!window.__koPaint())_tcsPend.knitOrders=1;
+    const fab=d.fabricMaster&&state.view==='fabrics',sub=(d.subStock||d.subUsageLog)&&state.view==='sublimation';
+    if(fab||sub){
+      const x=document.activeElement,m=document.getElementById('modalRoot');
+      if((x&&/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName))||(m&&m.innerHTML.trim()))_tcsPend[fab?'fabricMaster':'subStock']=1;else render();
     }
   }catch(e){}
+  if(Object.keys(_tcsPend).length)_tcsPendT=setTimeout(tcsPaint,1000);
 }
 /* =====================================================================
    VIEW-ONLY ROLE
@@ -2000,19 +2113,20 @@ async function cloudCall(body){
 /* send queued changes (300 per call) */
 async function cloudFlush(){
   if(!CLOUD.on||!CLOUD.token||CLOUD.flushing||!CLOUD.q.size)return;
-  CLOUD.flushing=true;
+  CLOUD.flushing=true;let saved=Date.now();
   try{
     while(CLOUD.q.size){
-      const batch=Array.from(CLOUD.q.values()).slice(0,300);
+      const batch=[];for(const x of CLOUD.q.values()){batch.push(x);if(batch.length===300)break;}
       await cloudCall({op:'push',recs:batch});
       batch.forEach(x=>{const k=cloudKey(x.c,x.id);if(CLOUD.q.get(k)===x){CLOUD.q.delete(k);CLOUD.echo.set(k,x.j);if(CLOUD.pulling&&CLOUD.skip)CLOUD.skip.add(k);}});
-      cloudPersist();cloudChip();
+      if(!CLOUD.q.size||Date.now()-saved>5000){saved=Date.now();cloudPersist();}
+      cloudChip();
     }
     CLOUD.err='';
   }catch(e){
-    CLOUD.err=String(e.message||e);
+    CLOUD.err=String(e.message||e);cloudPersist();
     if(e.code==='SESSION_INVALID')cloudForceSignOut(e.message);
-    else{clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,15000);}
+    else{clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,5000);}
   }
   finally{CLOUD.flushing=false;cloudChip();}
 }
@@ -2088,7 +2202,7 @@ async function cloudPull(seen){
       const T=tcsTake(P,D);
       if(T.put.length||T.del.length){try{await tcsApply(T);}catch(er){}changed.add('tcs');}
       for(const c of Object.keys(P)){await _dbPutMany0(c,P[c]);changed.add(c);}
-      for(const c of Object.keys(D)){for(const id of D[c])await _dbDel0(c,id);changed.add(c);}
+      for(const c of Object.keys(D)){await _dbBulk0(c,D[c],'del');changed.add(c);}
       if(CLOUD.live)cloudMerge(P,D);
       _dbPut0('meta',{id:'cloudCursor',value:CLOUD.cur});
       if(!r.more)break;
@@ -2133,12 +2247,12 @@ function cloudForceSignOut(message){
   CLOUD.token='';state.currentUser=null;state.users=[];closeModal();updateUserBadge();renderLogin();
   showLoginMsg(message||'Your secure session expired. Please sign in again.','note');
 }
-async function cloudSyncNow(){
+async function cloudSyncNow(quiet){
   if(!CLOUD.on||!CLOUD.token)return;
-  cloudChip('sync');
+  if(!quiet)cloudChip('sync');
   try{
     if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
-    else{const l0=CLOUD.last;await cloudPull();if(CLOUD.last>l0)await tcsSeedFab();}
+    else{const l0=CLOUD.last;await cloudPull();if(CLOUD.last>l0&&!CLOUD.fabChk){CLOUD.fabChk=1;await tcsSeedFab();}}
   }catch(e){CLOUD.err=String(e.message||e);if(e.code==='SESSION_INVALID')cloudForceSignOut(e.message);}
   await cloudFlush();cloudChip();
 }
@@ -2154,8 +2268,10 @@ function cloudStart(){
   CLOUD.started=true;CLOUD.live=true;
   const pill=document.getElementById('dbState');
   if(pill&&!document.getElementById('cloudChip')){const c=document.createElement('span');c.id='cloudChip';c.className='pill';c.style.cursor='pointer';c.onclick=()=>cloudSyncNow();pill.insertAdjacentElement('afterend',c);}
-  const tick=()=>{if(!document.hidden)cloudSyncNow();};
-  setInterval(tick,15000);
+  const tick=()=>{if(!document.hidden)return cloudSyncNow(true);};
+  let used=Date.now();['pointerdown','keydown','wheel','touchstart'].forEach(n=>document.addEventListener(n,()=>{used=Date.now();},{capture:true,passive:true}));
+  const loop=async()=>{try{await tick();}catch(e){}setTimeout(loop,Date.now()-used<120000?4000:20000);};   /* next check only after the last one finished */
+  setTimeout(loop,4000);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudPersist();else tick();});
   window.addEventListener('online',tick);window.addEventListener('focus',tick);window.addEventListener('pagehide',cloudPersist);
   /* Users & Access list refreshes by itself when another PC changes users (not while a box is open or being typed in) */
@@ -2205,7 +2321,7 @@ async function loadAll(){
   const th=meta.find(x=>x.id==='theme');if(th)state.theme=th.value;
   const dc=meta.find(x=>x.id==='decimals');if(dc)state.decimals=dc.value;
   const sul=meta.find(x=>x.id==='subUsageLog');SUB_LOG=(sul&&sul.value&&typeof sul.value==='object'&&!Array.isArray(sul.value))?sul.value:{};
-  const ssk=meta.find(x=>x.id==='subStock');SUB_STK=(ssk&&ssk.value&&Array.isArray(ssk.value.rcv)&&Array.isArray(ssk.value.use))?ssk.value:{rcv:[],use:[]};
+  const ssk=meta.find(x=>x.id==='subStock');SUB_STK=(ssk&&ssk.value&&Array.isArray(ssk.value.rcv)&&Array.isArray(ssk.value.use))?ssk.value:{rcv:[],use:[],ret:[],msl:[]};if(!Array.isArray(SUB_STK.ret))SUB_STK.ret=[];if(!Array.isArray(SUB_STK.msl))SUB_STK.msl=[];
   const gs=meta.find(x=>x.id==='gcStd');if(gs&&gs.value)GC_STD=Object.assign({grade:5,gar:{},over:{}},gs.value);
   const gmm=meta.find(x=>x.id==='garmentMaster');
   GARMENT_MASTER=(gmm&&Array.isArray(gmm.value))?gmm.value:[];
@@ -2546,6 +2662,7 @@ async function finishGoogle(g,pending){
 }
 async function activateCloudSession(auth){
   if(!auth||!auth.token||!auth.user)throw new Error('The server returned an invalid login session.');
+  const had=CLOUD.bound;
   CLOUD.token=auth.token;CLOUD.bound=true;CLOUD.live=true;
   state.currentUser=auth.user;state.users=[auth.user];
   // Clear cached user records without generating cloud tombstones; the server is authoritative.
@@ -2557,7 +2674,18 @@ async function activateCloudSession(auth){
   });
   cloudPersist();
   if(auth.user.role!=='admin'&&auth.user.role!=='viewer'&&auth.user.perms&&auth.user.perms.inventory===false){
+    try{await window._invBootP;}catch(e){}
     await _dbClear0('inv');state.inv={opening:[],receiving:[],issue:[],return:[],fusing:[],log:[],msl:[]};
+  }
+  if(had){   /* open from this PC's copy now; fetch what changed behind the screen */
+    enterApp(state.currentUser);
+    (async()=>{
+      try{await window._invBootP;}catch(e){}
+      if(!await cloudBind()){if(!CLOUD.token){cloudForceSignOut(CLOUD.err);return;}toast('Cloud not reached yet. Showing the data saved on this PC.','err');}
+      cloudStart();
+      if((state.view==='users'||state.view==='dashboard')&&!$('#modalRoot').innerHTML.trim())render();
+    })();
+    return;
   }
   const connected=await cloudBind();
   if(!connected){CLOUD.token='';state.currentUser=null;state.users=[];throw new Error(CLOUD.err||'Secure cloud connection failed. Please try again.');}
@@ -3638,7 +3766,7 @@ function subData(){
   const base=SUB_USAGE.months.map((m,i)=>'2026-'+String(i+1).padStart(2,'0'));
   const keys=base.slice();
   Object.keys(SUB_LOG).forEach(k=>{if(keys.indexOf(k)<0)keys.push(k);});
-  SUB_STK.use.forEach(u=>{const k=String(u.date).slice(0,7);if(u.date>=SUB_OPEN.date&&keys.indexOf(k)<0)keys.push(k);});
+  SUB_STK.use.forEach(u=>{const k=String(u.date).slice(0,7);if(u.date>=SUB_OPEN.date&&subEntIsStk(u)&&keys.indexOf(k)<0)keys.push(k);});
   keys.sort();
   const bv=(arr,k)=>{const i=base.indexOf(k);return i>=0?arr[i]:null;};
   const ink=SUB_USAGE.ink.map(g=>({machine:g.machine,rows:g.rows.map(r=>({c:r.c,brand:r.brand,pack:r.pack,packTxt:r.packTxt,
@@ -3655,93 +3783,239 @@ const SUB_OPEN={date:'2026-12-01',
   ink:{'MK Machine|Cyan':403,'MK Machine|Magenta':269,'MK Machine|Yellow':193,'MK Machine|Black':305,
        'MS Machines|Cyan':440,'MS Machines|Magenta':450,'MS Machines|Yellow':290,'MS Machines|Black':780,
        'MK FLO Machine|Turquoise':3,'MK FLO Machine|Pink Flo':2,'MK FLO Machine|Yellow Flo':4},
-  paper:{mk:36,ms:26,tr:35}};
-let SUB_STK={rcv:[],use:[]};   /* entry = {id,date:'2026-12-07',ref,ink:{'MK Machine|Cyan':50},paper:{mk:2,ms:0,tr:0}} */
+  paper:{mk:36,ms:26,tr:35},clean:0};   /* clean = Cleaner opening stock in litres (change here if needed) */
+let SUB_STK={rcv:[],use:[],ret:[],msl:[]};   /* entry = {id,date:'2026-12-07',ref,ink:{'MK Machine|Cyan':50},paper:{mk:2,ms:0,tr:0}} */
 async function persistSubStk(){await dbPut('meta',{id:'subStock',value:SUB_STK});}
 const SUB_PT=[['mk','MK Printing Paper','MK'],['ms','MS Printing Paper','MS'],['tr','Transfer Tissue Paper','Transfer']];
 const subShortM=m=>String(m).replace(/ Machines?$/,'');
 const fmtDMY=d=>{const p=String(d).split('-');return p.length===3?p[2]+'-'+(SUB_MN[+p[1]-1]||p[1])+'-'+p[0]:d;};
+const subEntIsStk=e=>!(e&&e.clean&&!Object.keys(e.ink||{}).length&&!Object.keys(e.paper||{}).length);   /* cleaner-only entries never feed Actual Usage */
 function subUseMonth(k){   /* total of the usage entries of month k (December 2026 onwards), or null when the month has none */
-  const L=SUB_STK.use.filter(u=>u.date>=SUB_OPEN.date&&String(u.date).slice(0,7)===k);if(!L.length)return null;
+  const L=SUB_STK.use.filter(u=>u.date>=SUB_OPEN.date&&subEntIsStk(u)&&String(u.date).slice(0,7)===k);if(!L.length)return null;
   const W={ink:{},paper:{mk:0,ms:0,tr:0}};
   L.forEach(u=>{Object.keys(u.ink||{}).forEach(i=>{W.ink[i]=round((W.ink[i]||0)+num(u.ink[i],0),4);});SUB_PT.forEach(p=>{W.paper[p[0]]=round(W.paper[p[0]]+num(u.paper&&u.paper[p[0]],0),4);});});
   return W;
 }
 function subTillLbl(k){   /* " (till 7 Dec)" while a month is only part-entered through weekly entries */
-  if(!subUseMonth(k))return '';const ds=SUB_STK.use.filter(x=>x.date>=SUB_OPEN.date&&String(x.date).slice(0,7)===k).map(x=>x.date).sort().pop(),e=new Date(+k.slice(0,4),+k.slice(5,7),0).getDate();
+  if(!subUseMonth(k))return '';const ds=SUB_STK.use.filter(x=>x.date>=SUB_OPEN.date&&subEntIsStk(x)&&String(x.date).slice(0,7)===k).map(x=>x.date).sort().pop(),e=new Date(+k.slice(0,4),+k.slice(5,7),0).getDate();
   return(ds&&+ds.slice(8)<e)?' (till '+(+ds.slice(8))+' '+SUB_MN[+k.slice(5,7)-1]+')':'';
 }
 function subStock(){
-  const a=SUB_OPEN.date,R=SUB_STK.rcv.filter(x=>x.date>=a),Z=SUB_STK.use.filter(x=>x.date>=a);
+  const a=SUB_OPEN.date,R=SUB_STK.rcv.filter(x=>x.date>=a),Z=SUB_STK.use.filter(x=>x.date>=a),Q=(SUB_STK.ret||[]).filter(x=>x.date>=a);
   const sm=(L,g)=>round(L.reduce((s,x)=>s+num(g(x),0),0),4);
-  const ink=[];SUB_USAGE.ink.forEach(g=>g.rows.forEach(r=>{const id=g.machine+'|'+r.c,o=SUB_OPEN.ink[id]||0,rc=sm(R,x=>x.ink&&x.ink[id]),us=sm(Z,x=>x.ink&&x.ink[id]);ink.push({id,machine:g.machine,c:r.c,o,rc,us,cur:round(o+rc-us,4)});}));
-  const paper=SUB_PT.map(p=>{const t=p[0],o=SUB_OPEN.paper[t]||0,rc=sm(R,x=>x.paper&&x.paper[t]),us=sm(Z,x=>x.paper&&x.paper[t]),len=subUse[t],cur=round(o+rc-us,4);return {t,name:p[1],o,rc,us,cur,len,m:cur*len};});
-  return {ink,paper};
+  const ink=[];SUB_USAGE.ink.forEach(g=>g.rows.forEach(r=>{const id=g.machine+'|'+r.c,o=SUB_OPEN.ink[id]||0,rc=sm(R,x=>x.ink&&x.ink[id]),us=sm(Z,x=>x.ink&&x.ink[id]),rt=sm(Q,x=>x.ink&&x.ink[id]);ink.push({id,machine:g.machine,c:r.c,o,rc,us,rt,cur:round(o+rc-us-rt,4)});}));
+  const paper=SUB_PT.map(p=>{const t=p[0],o=SUB_OPEN.paper[t]||0,rc=sm(R,x=>x.paper&&x.paper[t]),us=sm(Z,x=>x.paper&&x.paper[t]),rt=sm(Q,x=>x.paper&&x.paper[t]),len=subUse[t],cur=round(o+rc-us-rt,4);return {t,name:p[1],o,rc,us,rt,cur,len,m:cur*len};});
+  const co=SUB_OPEN.clean||0,crc=sm(R,x=>x.clean&&x.clean.Cleaner),cus=sm(Z,x=>x.clean&&x.clean.Cleaner),crt=sm(Q,x=>x.clean&&x.clean.Cleaner);
+  const clean={name:'Cleaner',o:co,rc:crc,us:cus,rt:crt,cur:round(co+crc-cus-crt,4)};
+  return {ink,paper,clean};
+}
+/* ---------- Sublimation MSL (Minimum Stock Level): one level per stock item, set by the Admin only ----------
+   ink colours + cleaner in litres, printing paper / transfer tissue in rolls. Stored in SUB_STK.msl = [{id,item,level,by,at}]
+   (cloud-synced with the other stock entries). Items below their MSL show LOW here and in the top bell. */
+function subMslList(){if(!Array.isArray(SUB_STK.msl))SUB_STK.msl=[];return SUB_STK.msl;}
+const subMslEid=id=>'m_'+String(id).replace(/[^A-Za-z0-9]+/g,'_');
+function subMslMap(){const m=new Map();subMslList().forEach(x=>{if(x&&x.item)m.set(x.item,x);});return m;}
+function subMslCalc(level,stock,u){
+  const L=num(level,0);
+  if(!(L>0))return {c:'none',t:MSL_TXT.none,lv:null,x:null,short:0,u:u};
+  const c=stock<=1e-9?'out':stock<L-1e-9?'low':stock<L*MSL_NEAR?'near':'ok';
+  return {c:c,t:MSL_TXT[c],lv:L,x:stock/L,short:Math.max(0,L-stock),u:u};
+}
+/* every stock item (11 ink colours, 3 paper types, cleaner) with its current stock and MSL status */
+function subMslItems(S){
+  S=S||subStock();const M=subMslMap(),out=[];
+  const add=(g,id,label,cur,unit)=>{const m=M.get(id);out.push({g:g,id:id,label:label,cur:cur,unit:unit,m:m,st:subMslCalc(m?m.level:0,cur,unit)});};
+  SUB_GRP.forEach(g=>{
+    if(g.kind==='ink')S.ink.filter(r=>r.machine===g.machine).forEach(r=>add(g,r.id,g.n+' \u2014 '+r.c,r.cur,'L'));
+    else if(g.kind==='clean')add(g,'Cleaner','Cleaner',S.clean.cur,'L');
+    else{const p=S.paper.find(x=>x.t===g.t);add(g,p.t,p.name,p.cur,'rolls');}
+  });
+  return out;
+}
+/* Admin only: save / change / remove (empty or 0) the MSL of one item */
+async function subMslSave(id,val){
+  if(!isAdminUser()){noRight('Only the Admin can set the Minimum Stock Level.');return false;}
+  const L=subMslList(),eid=subMslEid(id),i=L.findIndex(x=>x&&x.id===eid);
+  if(!(val>0)){if(i>=0)L.splice(i,1);}
+  else{const rec={id:eid,item:id,level:round(val,4),by:invUser(),at:new Date().toISOString()};if(i>=0)L[i]=rec;else L.push(rec);}
+  await persistSubStk();return true;
+}
+const subMslNote=st=>(st.c==='out'||st.c==='low')?'short by '+nf(st.short,2)+' '+st.u:(st.x!=null?nf(round(st.x,2),2)+'\u00d7 MSL':'');
+const subMslStTd=it=>'<td>'+mslBadge(it.st)+(subMslNote(it.st)?'<div class="mslSub">'+subMslNote(it.st)+'</div>':'')+'</td>';
+const subMslTd=(it,adm)=>adm?'<td class="ro num"><input type="number" class="mslIn" min="0" step="any" data-smsl="'+esc(it.id)+'" value="'+(it.m&&it.m.level>0?esc(it.m.level):'')+'" placeholder="Set MSL" title="Minimum Stock Level in '+it.unit+' (Admin only). Empty or 0 = no MSL."/></td>':'<td class="ro num">'+(it.st.lv==null?'\u2014':nf(it.st.lv,2))+'</td>';
+const subLowCls=it=>(it.st.c==='low'||it.st.c==='out')?' class="smLowRow"':'';
+
+/* ---------- Sublimation MSL analysis: shared by Inventory > Summary and the Presentation ---------- */
+function subMslUse(){   /* average monthly use per stock item over the last 3 complete months with use (same basis as the Presentation's stock runway) */
+  const out={};
+  try{
+    const U=subData(),ck=new Date().toISOString().slice(0,7),idx=U.keys.map((k,i)=>i).filter(i=>U.keys[i]<ck);
+    const avg=a=>{const v=idx.map(i=>a[i]).filter(x=>x!=null&&x>0).slice(-3);return v.length?v.reduce((s,x)=>s+x,0)/v.length:0;};
+    U.ink.forEach(g=>g.rows.forEach(r=>{out[g.machine+'|'+r.c]=avg(r.v);}));
+    ['mk','ms','tr'].forEach(t=>{out[t]=avg(U.paper[t]);});
+  }catch(e){}
+  return out;
+}
+/* every item that has an MSL, with: cover (x MSL), shortfall, average monthly use and the days until it touches the MSL at that speed */
+function subMslAnalysis(){
+  const U=subMslUse(),now=Date.now();
+  return subMslItems().filter(x=>x.st.lv!=null).map(it=>{
+    const use=U[it.id]||0,months=use>0?(it.cur-it.st.lv)/use:null,days=months==null?null:months*30.4;
+    return Object.assign({},it,{use:use,months:months,days:days,when:(days!=null&&days>0)?new Date(now+days*864e5):null});
+  });
+}
+const subMslCol=(st,dark)=>(st.c==='out'||st.c==='low')?(dark?'#f87171':'#ef4444'):st.c==='near'?(dark?'#fbbf24':'#f59e0b'):(dark?'#34d399':'#10b981');
+const subMslShort=it=>it.g.kind==='ink'?it.label.replace(/^Ink /,'').replace(' \u2014 ',' '):it.g.kind==='paper'?(it.g.t==='tr'?'Transfer tissue':'Paper '+it.g.t.toUpperCase()):'Cleaner';
+const subMslWhen=it=>it.days==null?'no usage history':it.days<=0?'below MSL now':it.days>365?'more than a year':nf(it.days,0)+' days \u00b7 '+fmtDMY(it.when.toISOString().slice(0,10));
+/* bullet chart: every item's stock as a bar measured in "x MSL"; the white line is the MSL itself, red zone = below it, amber = within 25% above */
+function subMslBulletSVG(A,dark){
+  const L=A.slice().sort((a,b)=>a.st.x-b.st.x),n=L.length;if(!n)return '';
+  const W=780,tx=176,tw=372,rh=30,top=26,H=top+n*rh+8,X=f=>tx+tw*Math.min(f,3)/3,tc=dark?'#dfe6ff':'currentColor';
+  let g='<rect x="'+tx+'" y="'+top+'" width="'+(tw/3).toFixed(1)+'" height="'+(n*rh)+'" fill="#ef4444" opacity=".14"/><rect x="'+X(1).toFixed(1)+'" y="'+top+'" width="'+(tw*.25/3).toFixed(1)+'" height="'+(n*rh)+'" fill="#f59e0b" opacity=".2"/><rect x="'+X(1.25).toFixed(1)+'" y="'+top+'" width="'+(X(3)-X(1.25)).toFixed(1)+'" height="'+(n*rh)+'" fill="#10b981" opacity=".11"/>';
+  [0,1,2,3].forEach(f=>{g+='<text x="'+X(f).toFixed(1)+'" y="14" text-anchor="middle" font-size="11" font-weight="'+(f===1?800:500)+'" fill="'+tc+'" opacity=".85">'+(f===1?'MSL':f+'\u00d7')+'</text>';});
+  L.forEach((x,i)=>{
+    const y=top+i*rh,cv=Math.max(0,x.st.x),w=Math.max(2,X(cv)-tx),col=subMslCol(x.st,dark);
+    g+='<text x="'+(tx-8)+'" y="'+(y+rh/2+4)+'" text-anchor="end" font-size="12.5" fill="'+tc+'">'+esc(subMslShort(x))+'</text>'+
+      '<rect x="'+tx+'" y="'+(y+8)+'" width="'+w.toFixed(1)+'" height="14" rx="4" fill="'+col+'"><title>'+esc(x.label)+': '+nf(x.cur,2)+' '+x.unit+' = '+nf(cv,2)+'\u00d7 MSL ('+nf(x.st.lv,2)+')</title>'+(dark?'<animate attributeName="width" from="0" to="'+w.toFixed(1)+'" dur=".9s" begin="'+(i*.05).toFixed(2)+'s" fill="freeze"/>':'')+'</rect>'+
+      '<text x="'+(tx+tw+10)+'" y="'+(y+rh/2+4)+'" font-size="12" font-weight="700" fill="'+col+'">'+nf(x.cur,1)+' / '+nf(x.st.lv,1)+' '+x.unit+(cv>3?'  \u25b6':'')+'</text>';
+  });
+  g+='<line x1="'+X(1).toFixed(1)+'" x2="'+X(1).toFixed(1)+'" y1="'+(top-4)+'" y2="'+(top+n*rh+2)+'" stroke="'+(dark?'#fff':'currentColor')+'" stroke-width="2"/>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Stock cover against the Minimum Stock Level" style="width:100%;height:auto;display:block">'+g+'</svg>';
+}
+/* radar: one spoke per item, distance = stock cover (x MSL, capped at 2x). The dashed ring is the MSL: a point inside it is below its minimum. */
+function subMslRadarSVG(A,dark){
+  const L=A.slice(),n=L.length;if(n<3)return '';
+  const W=780,H=580,cx=W/2,cy=H/2+6,R=200,tc=dark?'#dfe6ff':'currentColor',gc=dark?'rgba(255,255,255,.22)':'rgba(128,128,128,.4)';
+  const ang=i=>-Math.PI/2+i*2*Math.PI/n,P=(i,f)=>[cx+Math.cos(ang(i))*R*f,cy+Math.sin(ang(i))*R*f];
+  let g='';
+  [.25,.75,1].forEach(f=>{g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*f)+'" fill="none" stroke="'+gc+'"/>';});
+  g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*.5)+'" fill="#f59e0b" fill-opacity=".08" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 5"/>';
+  for(let i=0;i<n;i++){const q=P(i,1);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+q[0].toFixed(1)+'" y2="'+q[1].toFixed(1)+'" stroke="'+gc+'"/>';}
+  const pts=L.map((x,i)=>P(i,Math.min(2,Math.max(0,x.st.x))/2));
+  g+='<polygon points="'+pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="#0ea5e9" fill-opacity=".24" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round">'+(dark?'<animate attributeName="opacity" from="0" to="1" dur="1.1s" fill="freeze"/>':'')+'</polygon>';
+  L.forEach((x,i)=>{
+    const q=pts[i],t=P(i,1.1),c=Math.cos(ang(i)),anc=Math.abs(c)<.3?'middle':c>0?'start':'end';
+    g+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="5.5" fill="'+subMslCol(x.st,dark)+'" stroke="'+(dark?'#0b1020':'#fff')+'" stroke-width="1.5"><title>'+esc(x.label)+': '+nf(Math.max(0,x.st.x),2)+'\u00d7 MSL</title></circle>'+
+      '<text x="'+t[0].toFixed(1)+'" y="'+(t[1]+4).toFixed(1)+'" text-anchor="'+anc+'" font-size="14" font-weight="600" fill="'+tc+'">'+esc(subMslShort(x))+'</text>';
+  });
+  g+='<text x="'+cx+'" y="'+(cy-R*.5-7)+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="#f59e0b">MSL</text><text x="'+cx+'" y="'+(cy-R-7)+'" text-anchor="middle" font-size="11" fill="'+tc+'" opacity=".75">2\u00d7 MSL</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Radar of stock cover against the Minimum Stock Level" style="width:100%;height:auto;display:block">'+g+'</svg>';
+}
+/* Inventory > Summary: Sublimation stock vs MSL - cover bullet chart, radar, countdown to MSL, order list */
+function subMslWidget(host){
+  if(!host)return;
+  if(!canAccess('sublimation')){host.style.display='none';return;}
+  const all=subMslItems(),A=subMslAnalysis(),nSet=A.length;
+  let h='<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Sublimation stock vs Minimum Stock Level (MSL)</h2>'+(nSet?'<button class="btn sm" id="smlX" style="margin-left:auto">\u2b07 Excel</button>':'')+'</div>';
+  if(!nSet){
+    host.innerHTML=h+'<p class="sub" style="margin:8px 0">No MSL has been set yet. The Admin types the Minimum Stock Level for each ink colour, paper and cleaner in <b>Sublimation P/T \u203a Current Stock</b>; the charts then appear here and the bell warns when stock goes below it.</p><button class="btn sm primary" id="smlGo">Open Sublimation \u203a Current Stock</button>';
+    const g=host.querySelector('#smlGo');if(g)g.onclick=()=>{state.view='sublimation';window._smTab='stock';window._smStkG='all';closeSidebar();render();};
+    return;
+  }
+  const cn={low:0,near:0,ok:0};A.forEach(x=>{cn[x.st.c==='out'?'low':x.st.c]++;});
+  const none=all.length-nSet,safe=(cn.near+cn.ok)/nSet*100,CS='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0';
+  h+='<p class="sub" style="margin:6px 0 4px">Live from <b>Sublimation P/T \u203a Current Stock</b>. The MSL is set by the Admin for each item (litres for ink and cleaner, rolls for paper). Speed of use = average of the last 3 complete months.</p>'+
+    '<div style="'+CS+'"><span class="mslB mslB-low">Below MSL: <b>'+cn.low+'</b></span><span class="mslB mslB-near">Near MSL: <b>'+cn.near+'</b></span><span class="mslB mslB-ok">Comfortable: <b>'+cn.ok+'</b></span><span class="mslB mslB-none">MSL not set: <b>'+none+'</b></span><span class="mslB" style="margin-left:auto">'+nf(safe,0)+'% of items at or above MSL</span></div>'+
+    smcStrip([{n:'Below MSL',v:cn.low,c:'#ef4444'},{n:'Near MSL',v:cn.near,c:'#f59e0b'},{n:'Comfortable',v:cn.ok,c:'#10b981'}],'items',0);
+  const ctr=A.filter(x=>x.days!=null).sort((a,b)=>a.days-b.days),noUse=A.filter(x=>x.days==null);
+  const cdCol=x=>x.days<=14?'#ef4444':x.days<=45?'#f59e0b':'#10b981';
+  const cd=ctr.length?ctr.slice(0,12).map(x=>'<div class="smc-hb"><span title="'+esc(x.label)+'">'+esc(subMslShort(x))+'</span><div><u style="width:'+(x.days<=0?3:Math.max(3,Math.min(100,x.days/90*100)))+'%;background:'+cdCol(x)+'"></u></div><b style="color:'+cdCol(x)+'">'+esc(subMslWhen(x))+'</b></div>').join('')+'<p class="sub" style="margin:8px 0 0">Bar = days left until the item reaches its MSL (full bar = 90 days or more). Red = under 2 weeks or already below.'+(noUse.length?' No usage history yet for: '+noUse.map(x=>esc(subMslShort(x))).join(', ')+'.':'')+'</p>':'<div class="empty-note">No usage history yet, so the countdown cannot be worked out.</div>';
+  const order=A.slice().sort((a,b)=>a.st.x-b.st.x);
+  const tbl='<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Item</th><th style="text-align:right">Stock now</th><th style="text-align:right">MSL</th><th style="text-align:right">Cover</th><th>Status</th><th style="text-align:right">Order at least</th><th style="text-align:right">Avg use / month</th><th>Reaches MSL</th></tr></thead><tbody>'+
+    order.map(x=>'<tr'+((x.st.c==='low'||x.st.c==='out')?' style="background:color-mix(in srgb,var(--err) 9%,transparent)"':'')+'><td><b>'+esc(x.label)+'</b></td><td class="ro num">'+nf(x.cur,2)+' '+x.unit+'</td><td class="ro num">'+nf(x.st.lv,2)+' '+x.unit+'</td><td class="ro num">'+nf(Math.max(0,x.st.x),2)+'\u00d7</td><td>'+mslBadge(x.st)+'</td><td class="ro num">'+(x.st.short>0?'<b style="color:var(--err)">'+nf(x.st.short,2)+' '+x.unit+'</b>':'\u2014')+'</td><td class="ro num">'+(x.use>0?nf(x.use,2)+' '+x.unit:'\u2014')+'</td><td>'+esc(subMslWhen(x))+'</td></tr>').join('')+'</tbody></table></div>';
+  const card=(t,s,b,full)=>'<div class="smc-card" style="--g:#0ea5e9;--gt:var(--txt)'+(full?';grid-column:1/-1':'')+'"><h3>'+t+'</h3><p class="sub">'+s+'</p>'+b+'</div>';
+  h+='<div class="smc-grid">'+
+    card('Stock cover vs MSL','Each bar is today\u2019s stock measured in \u201ctimes MSL\u201d. The line is the MSL: a bar that stops before it is below its minimum.',subMslBulletSVG(A,false)+'<div class="smc-lg" style="margin-top:6px"><span><i style="background:#ef4444"></i>Below MSL</span><span><i style="background:#f59e0b"></i>Near (up to 1.25\u00d7)</span><span><i style="background:#10b981"></i>Comfortable</span></div>',true)+
+    card('MSL radar','Every item is one spoke. The dashed ring is the MSL; a point inside it is below its minimum. Outer ring = 2\u00d7 MSL.',subMslRadarSVG(A,false)||'<div class="empty-note">Set the MSL for at least 3 items to see the radar.</div>')+
+    card('Countdown to MSL','How long each item lasts before it touches its MSL, at the average speed of use.',cd)+
+    card('Order list','Lowest cover first. \u201cOrder at least\u201d is only what is needed to get back to the MSL.',tbl,true)+'</div>';
+  host.innerHTML=h;
+  const x=host.querySelector('#smlX');
+  if(x)x.onclick=()=>{try{xlsxSave(smxName('MSL_Analysis'),[{name:'MSL analysis',heads:['Item','Unit','Stock now','MSL','Cover (x MSL)','Status','Order at least','Avg use / month','Days to MSL','Reaches MSL'],rows:order.map(y=>[y.label,y.unit==='L'?'LTR':'Rolls',round(y.cur,4),y.st.lv,round(Math.max(0,y.st.x),3),y.st.t,round(y.st.short,4),y.use>0?round(y.use,4):'',y.days==null?'':round(y.days,0),y.when?y.when.toISOString().slice(0,10):''])}]);toast('Excel downloaded','ok');}catch(e){toast('Excel failed: '+e.message,'err');}};
 }
 const SUB_GRP=[{k:'inkMK',n:'Ink MK',kind:'ink',machine:'MK Machine'},{k:'inkMS',n:'Ink MS',kind:'ink',machine:'MS Machines'},{k:'inkFLO',n:'Ink MK FLO',kind:'ink',machine:'MK FLO Machine'},
-  {k:'pMK',n:'Paper MK',kind:'paper',t:'mk'},{k:'pMS',n:'Paper MS',kind:'paper',t:'ms'},{k:'pTR',n:'Transfer Paper',kind:'paper',t:'tr'}];   /* every item has its own stock, receiving and usage entries */
+  {k:'pMK',n:'Paper MK',kind:'paper',t:'mk'},{k:'pMS',n:'Paper MS',kind:'paper',t:'ms'},{k:'pTR',n:'Transfer Paper',kind:'paper',t:'tr'},
+  {k:'clean',n:'Cleaner',kind:'clean'}];   /* every item has its own stock, receiving, usage and return entries; Cleaner is in litres */
 const subGrp=k=>SUB_GRP.find(g=>g.k===k);
-const subGrpIds=g=>g.kind==='ink'?((SUB_USAGE.ink.find(m=>m.machine===g.machine)||{rows:[]}).rows.map(r=>({id:g.machine+'|'+r.c,l:r.c}))):[{id:g.t,l:SUB_PT.find(p=>p[0]===g.t)[1]}];
-const subEntHas=(e,g)=>g.kind==='ink'?Object.keys(e.ink||{}).some(i=>i.split('|')[0]===g.machine):num(e.paper&&e.paper[g.t],0)>0;
-const subGrpCur=(S,g)=>g.kind==='ink'?S.ink.filter(r=>r.machine===g.machine).reduce((s,r)=>s+r.cur,0):S.paper.find(p=>p.t===g.t).cur;
+const subGrpIds=g=>g.kind==='ink'?((SUB_USAGE.ink.find(m=>m.machine===g.machine)||{rows:[]}).rows.map(r=>({id:g.machine+'|'+r.c,l:r.c}))):g.kind==='clean'?[{id:'Cleaner',l:'Cleaner'}]:[{id:g.t,l:SUB_PT.find(p=>p[0]===g.t)[1]}];
+const subEntHas=(e,g)=>g.kind==='ink'?Object.keys(e.ink||{}).some(i=>i.split('|')[0]===g.machine):g.kind==='clean'?num(e.clean&&e.clean.Cleaner,0)>0:num(e.paper&&e.paper[g.t],0)>0;
+const subGrpCur=(S,g)=>g.kind==='ink'?S.ink.filter(r=>r.machine===g.machine).reduce((s,r)=>s+r.cur,0):g.kind==='clean'?S.clean.cur:S.paper.find(p=>p.t===g.t).cur;
 function subStockHTML(print,gk){
   const S=subStock(),adm=!print&&canSubEntry(),G=(!print&&gk&&gk!=='all')?subGrp(gk):null;
+  const IT=new Map(subMslItems(S).map(x=>[x.id,x])),madm=!print&&isAdminUser(),iid=r=>r.id||r.t||'Cleaner';
+  const mslInfo='<p class="sub" style="margin:0 0 10px"><b>MSL</b> = Minimum Stock Level. '+(madm?'Type it in the <b>MSL</b> column for each item (litres for ink and cleaner, rolls for paper) and press Enter. ':'The Admin sets it for each item. ')+'When stock goes below it the item turns <b>LOW</b> and the bell at the top rings.</p>';
   const neg=x=>x<-1e-9?' style="color:var(--err);font-weight:700"':'',cell=x=>'<td class="ro num">'+nf(x,2)+'</td>',cur=x=>'<td class="ro num"'+neg(x)+'><b>'+nf(x,2)+'</b></td>';
   const th=(t,r)=>'<th'+(r?' style="text-align:right"':'')+'>'+t+'</th>';
   let h='';
   if(!print)h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:12px">'+[['all','Overview']].concat(SUB_GRP.map(g=>[g.k,g.n])).map(x=>'<button class="btn sm '+((G?G.k:'all')===x[0]?'primary':'ghost')+'" data-skg="'+x[0]+'">'+esc(x[1])+'</button>').join('')+'<button class="btn sm" data-skx="1" style="margin-left:auto">⬇ Excel</button></div>';
-  const info='<p class="sub" style="margin:0 0 10px">Opening stock as on <b>'+fmtDMY(SUB_OPEN.date)+'</b> (fixed). <b>Current stock = Opening + Receiving − Usage</b>, counting only entries dated '+fmtDMY(SUB_OPEN.date)+' or later. Usage up to November is already deducted in the opening stock.</p>';
+  const info='<p class="sub" style="margin:0 0 10px">Opening stock as on <b>'+fmtDMY(SUB_OPEN.date)+'</b> (fixed). <b>Current stock = Opening + Receiving − Usage − Return to vendor</b>, counting only entries dated '+fmtDMY(SUB_OPEN.date)+' or later. Usage up to November is already deducted in the opening stock.</p>'+(print?'':mslInfo);
   if(!G){
-    const kp=g=>{const c=subGrpCur(S,g),p=g.kind==='paper'?S.paper.find(x=>x.t===g.t):null;return '<div class="kpi"'+(print?'':' data-skg="'+g.k+'" style="cursor:pointer" title="Open '+esc(g.n)+'"')+'><span>'+esc(g.n)+'</span><b'+(c<-1e-9?' style="color:var(--err)"':'')+'>'+nf(c,2)+'</b><i>'+(g.kind==='ink'?'L':'rolls · '+nf(p.m,0)+' m')+'</i></div>';};
-    h+='<div class="res-grid" style="margin-bottom:12px">'+SUB_GRP.map(kp).join('')+'</div>'+info+(print?'':'<p class="sub" style="margin:0 0 10px">Receiving and usage are entered separately for each item: choose <b>Ink MK, Ink MS, Ink MK FLO, Paper MK, Paper MS or Transfer Paper</b> above.</p>')+
-      '<h2 style="margin:6px 0 8px">Ink stock (litres)</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Machine')+th('Colour')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current stock',1)+'</tr></thead><tbody>'+
-      S.ink.map(r=>'<tr><td>'+esc(r.machine)+'</td><td>'+esc(r.c)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cur(r.cur)+'</tr>').join('')+'</tbody></table></div>'+
-      '<h2 style="margin:18px 0 8px">Paper &amp; transfer tissue stock</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Material')+th('Opening (rolls)',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current (rolls)',1)+th('Roll (m)',1)+th('Current (m)',1)+'</tr></thead><tbody>'+
-      S.paper.map(p=>'<tr><td>'+esc(p.name)+'</td>'+cell(p.o)+cell(p.rc)+cell(p.us)+cur(p.cur)+cell(p.len)+'<td class="ro num"'+neg(p.m)+'><b>'+nf(p.m,0)+'</b></td></tr>').join('')+'</tbody></table></div>';
+    const lowN=g=>Array.from(IT.values()).filter(x=>x.g===g&&(x.st.c==='low'||x.st.c==='out')).length,lowTag=g=>lowN(g)?'<em class="smLowTag" title="Items of this group below their Minimum Stock Level">'+lowN(g)+' LOW</em>':'';
+    const cn={low:0,near:0,ok:0,none:0};IT.forEach(x=>{cn[x.st.c==='out'?'low':x.st.c]++;});
+    const chips='<div class="smMslChips">'+[['low','Below MSL',cn.low],['near','Near MSL',cn.near],['ok','OK',cn.ok],['none','MSL not set',cn.none]].map(a=>'<span class="mslB mslB-'+a[0]+'">'+a[1]+': <b>'+a[2]+'</b></span>').join('')+'</div>';
+    const kp=g=>{const c=subGrpCur(S,g),p=g.kind==='paper'?S.paper.find(x=>x.t===g.t):null;return '<div class="kpi"'+(print?'':' data-skg="'+g.k+'" style="cursor:pointer" title="Open '+esc(g.n)+'"')+'><span>'+esc(g.n)+'</span><b'+(c<-1e-9?' style="color:var(--err)"':'')+'>'+nf(c,2)+'</b><i>'+(g.kind==='paper'?'rolls · '+nf(p.m,0)+' m':'L')+'</i>'+lowTag(g)+'</div>';};
+    h+='<div class="res-grid" style="margin-bottom:12px">'+SUB_GRP.map(kp).join('')+'</div>'+chips+info+(print?'':'<p class="sub" style="margin:0 0 10px">Receiving, usage and return to vendor are entered separately for each item: choose <b>Ink MK, Ink MS, Ink MK FLO, Paper MK, Paper MS, Transfer Paper or Cleaner</b> above.</p>')+
+      '<h2 style="margin:6px 0 8px">Ink stock (litres)</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Machine')+th('Colour')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Returned (−)',1)+th('Current stock',1)+th('MSL (L)',1)+th('MSL status')+'</tr></thead><tbody>'+
+      S.ink.map(r=>{const it=IT.get(r.id);return '<tr'+subLowCls(it)+'><td>'+esc(r.machine)+'</td><td>'+esc(r.c)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cell(r.rt)+cur(r.cur)+subMslTd(it,madm)+subMslStTd(it)+'</tr>';}).join('')+'</tbody></table></div>'+
+      '<h2 style="margin:18px 0 8px">Paper &amp; transfer tissue stock</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Material')+th('Opening (rolls)',1)+th('Received (+)',1)+th('Used (−)',1)+th('Returned (−)',1)+th('Current (rolls)',1)+th('Roll (m)',1)+th('Current (m)',1)+th('MSL (rolls)',1)+th('MSL status')+'</tr></thead><tbody>'+
+      S.paper.map(p=>{const it=IT.get(p.t);return '<tr'+subLowCls(it)+'><td>'+esc(p.name)+'</td>'+cell(p.o)+cell(p.rc)+cell(p.us)+cell(p.rt)+cur(p.cur)+cell(p.len)+'<td class="ro num"'+neg(p.m)+'><b>'+nf(p.m,0)+'</b></td>'+subMslTd(it,madm)+subMslStTd(it)+'</tr>';}).join('')+'</tbody></table></div>'+
+      '<h2 style="margin:18px 0 8px">Cleaner stock (litres)</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th('Material')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Returned (−)',1)+th('Current stock',1)+th('MSL (L)',1)+th('MSL status')+'</tr></thead><tbody><tr'+subLowCls(IT.get('Cleaner'))+'><td>Cleaner</td>'+cell(S.clean.o)+cell(S.clean.rc)+cell(S.clean.us)+cell(S.clean.rt)+cur(S.clean.cur)+subMslTd(IT.get('Cleaner'),madm)+subMslStTd(IT.get('Cleaner'))+'</tr></tbody></table></div>';
     return h;
   }
-  const isI=G.kind==='ink',rows=isI?S.ink.filter(r=>r.machine===G.machine):[S.paper.find(p=>p.t===G.t)];
-  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">'+(adm?'<button class="btn primary" data-skadd="rcv:'+G.k+'">＋ Receiving — '+esc(G.n)+'</button><button class="btn primary" data-skadd="use:'+G.k+'">＋ Usage entry — '+esc(G.n)+'</button>':'<span class="sub" style="margin:0">Entries are made by the Admin or an allowed user.</span>')+'</div>'+info+
-    '<h2 style="margin:6px 0 8px">'+esc(G.n)+' — stock ('+(isI?'litres':'rolls')+')</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th(isI?'Colour':'Material')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Current stock',1)+(isI?'':th('Roll (m)',1)+th('Current (m)',1))+'</tr></thead><tbody>'+
-    rows.map(r=>'<tr><td>'+esc(isI?r.c:r.name)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cur(r.cur)+(isI?'':cell(r.len)+'<td class="ro num"'+neg(r.m)+'><b>'+nf(r.m,0)+'</b></td>')).join('')+'</tbody>'+
-    (isI?'<tfoot><tr style="font-weight:700"><td>Total</td>'+['o','rc','us','cur'].map(k=>cell(rows.reduce((s,r)=>s+r[k],0))).join('')+'</tr></tfoot>':'')+'</table></div>';
+  const isI=G.kind==='ink',isC=G.kind==='clean',isP=G.kind==='paper',rows=isI?S.ink.filter(r=>r.machine===G.machine):isC?[S.clean]:[S.paper.find(p=>p.t===G.t)];
+  h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">'+(adm?'<button class="btn primary" data-skadd="rcv:'+G.k+'">＋ Receiving — '+esc(G.n)+'</button><button class="btn primary" data-skadd="use:'+G.k+'">＋ Usage entry — '+esc(G.n)+'</button><button class="btn primary" data-skadd="ret:'+G.k+'">↩ Return to Vendor/Supplier — '+esc(G.n)+'</button>':'<span class="sub" style="margin:0">Entries are made by the Admin or an allowed user.</span>')+'</div>'+info+
+    '<h2 style="margin:6px 0 8px">'+esc(G.n)+' — stock ('+(isP?'rolls':'litres')+')</h2><div class="tbl-scroll"><table class="tbl"><thead><tr>'+th(isI?'Colour':'Material')+th('Opening',1)+th('Received (+)',1)+th('Used (−)',1)+th('Returned (−)',1)+th('Current stock',1)+(isP?th('Roll (m)',1)+th('Current (m)',1):'')+th('MSL ('+(isP?'rolls':'L')+')',1)+th('MSL status')+'</tr></thead><tbody>'+
+    rows.map(r=>{const it=IT.get(iid(r));return '<tr'+subLowCls(it)+'><td>'+esc(isI?r.c:r.name)+'</td>'+cell(r.o)+cell(r.rc)+cell(r.us)+cell(r.rt)+cur(r.cur)+(isP?cell(r.len)+'<td class="ro num"'+neg(r.m)+'><b>'+nf(r.m,0)+'</b></td>':'')+subMslTd(it,madm)+subMslStTd(it)+'</tr>';}).join('')+'</tbody>'+
+    (isI?'<tfoot><tr style="font-weight:700"><td>Total</td>'+['o','rc','us','rt','cur'].map(k=>cell(rows.reduce((s,r)=>s+r[k],0))).join('')+'<td></td><td></td></tr></tfoot>':'')+'</table></div>';
   const lg=(kind,title)=>{
-    const L=SUB_STK[kind].filter(x=>x.date>=SUB_OPEN.date&&subEntHas(x,G)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
-    const it=x=>(isI?subGrpIds(G).filter(f=>x.ink&&x.ink[f.id]).map(f=>esc(f.l)+' <b>'+nf(x.ink[f.id],2)+'</b>'):[nf(x.paper[G.t],2)+' rolls']).join(' · ');
-    return '<h2 style="margin:18px 0 8px">'+title+'</h2>'+(L.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th>'+(kind==='rcv'?'<th>Ref</th>':'')+'<th>'+(isI?'Ink (L)':'Paper (rolls)')+'</th>'+(adm?'<th></th>':'')+'</tr></thead><tbody>'+
-      L.map(x=>'<tr><td>'+fmtDMY(x.date)+'</td>'+(kind==='rcv'?'<td>'+esc(x.ref||'')+'</td>':'')+'<td>'+it(x)+'</td>'+(adm?'<td style="white-space:nowrap"><button class="btn sm ghost" data-skedit="'+kind+':'+G.k+':'+x.id+'">Edit</button> <button class="btn sm ghost" data-skdel="'+kind+':'+x.id+'">Delete</button></td>':'')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No entries yet.</div>');
+    const L=(SUB_STK[kind]||[]).filter(x=>x.date>=SUB_OPEN.date&&subEntHas(x,G)).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+    const it=x=>(isI?subGrpIds(G).filter(f=>x.ink&&x.ink[f.id]).map(f=>esc(f.l)+' <b>'+nf(x.ink[f.id],2)+'</b>'):isC?[nf(x.clean.Cleaner,2)+' L']:[nf(x.paper[G.t],2)+' rolls']).join(' · ');
+    const hasRef=kind==='rcv'||kind==='ret';
+    return '<h2 style="margin:18px 0 8px">'+title+'</h2>'+(L.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Date</th>'+(hasRef?'<th>Ref</th>':'')+(kind==='ret'?'<th>Vendor / Supplier</th>':'')+'<th>'+(isI?'Ink (L)':isC?'Cleaner (L)':'Paper (rolls)')+'</th><th>Remarks</th>'+(adm?'<th></th>':'')+'</tr></thead><tbody>'+
+      (print?L:L.slice(0,200)).map(x=>'<tr><td>'+fmtDMY(x.date)+'</td>'+(hasRef?'<td>'+esc(x.ref||'')+'</td>':'')+(kind==='ret'?'<td>'+esc(x.vendor||'')+'</td>':'')+'<td>'+it(x)+'</td><td>'+esc(x.remarks||'')+'</td>'+(adm?'<td style="white-space:nowrap"><button class="btn sm ghost" data-skedit="'+kind+':'+G.k+':'+x.id+'">Edit</button> <button class="btn sm ghost" data-skdel="'+kind+':'+x.id+'">Delete</button></td>':'')+'</tr>').join('')+'</tbody></table></div>'+(!print&&L.length>200?'<p class="sub">Showing the newest 200 of '+L.length+' entries. The Excel download has all of them.</p>':''):'<div class="empty-note">No entries yet.</div>');
   };
-  return h+lg('rcv',esc(G.n)+' — Receiving entries')+lg('use',esc(G.n)+' — Usage entries (weekly Monday / month-end)');
+  return h+lg('rcv',esc(G.n)+' — Receiving entries')+lg('use',esc(G.n)+' — Usage entries (weekly Monday / month-end)')+lg('ret',esc(G.n)+' — Return to Vendor / Supplier');
 }
 function openSubStkEntry(kind,gk,id,after){
   if(!canSubEntry()){noRight('You do not have the right to make entries. Ask the Admin to give it in Users & Access.');return;}
-  const G=subGrp(gk),isR=kind==='rcv',isI=G.kind==='ink',ex=id?SUB_STK[kind].find(x=>x.id===id):null,F=subGrpIds(G);
-  let b='<div class="form-grid" style="margin-bottom:10px"><div class="field"><label>Date</label><input type="date" id="skDate" min="'+SUB_OPEN.date+'" value="'+esc(ex?ex.date:today())+'"/><span class="hint">'+(isR?'The date the material was received.':'Every Monday, and on the last date of the month: enter what was used up to this date.')+'</span></div>'+
-    (isR?'<div class="field"><label>Challan / Ref (optional)</label><input type="text" id="skRef" value="'+esc(ex&&ex.ref||'')+'"/></div>':'')+'</div><h3 style="margin:6px 0">'+esc(G.n)+' '+(isR?'received':'used')+' ('+(isI?'litres':'rolls')+')</h3><div class="form-grid">'+
-    F.map((f,i)=>{const v=ex?(isI?(ex.ink||{}):(ex.paper||{}))[f.id]:null;return '<div class="field"><label>'+esc(f.l)+'</label><input type="number" min="0" step="any" id="skI'+i+'" value="'+(v==null?'':v)+'"/></div>';}).join('')+
-    '</div><p class="sub" style="margin-top:8px">'+(isR?'Received material is added to the current stock of '+esc(G.n)+'.':'Used material is taken out of the current stock of '+esc(G.n)+' and added to that month in Actual Usage.')+'</p>';
-  modal((isR?'Receiving (stock in) — ':'Usage entry — ')+G.n,b,'<button class="btn ghost" id="skCancel">Cancel</button><button class="btn primary" id="skSave">Save</button>');
+  if(!SUB_STK[kind])SUB_STK[kind]=[];
+  const G=subGrp(gk),isR=kind==='rcv',isT=kind==='ret',isI=G.kind==='ink',isC=G.kind==='clean',ex=id?SUB_STK[kind].find(x=>x.id===id):null,F=subGrpIds(G);
+  const ttl=isR?'Receiving (stock in) — ':isT?'Return to Vendor / Supplier — ':'Usage entry — ',verb=isR?'received':isT?'returned':'used',unit=(isI||isC)?'litres':'rolls';
+  const dh=isR?'The date the material was received.':isT?'The date the material was sent back to the vendor / supplier.':'Every Monday, and on the last date of the month: enter what was used up to this date.';
+  let b='<div class="form-grid" style="margin-bottom:10px"><div class="field"><label>Date</label><input type="date" id="skDate" min="'+SUB_OPEN.date+'" value="'+esc(ex?ex.date:today())+'"/><span class="hint">'+dh+'</span></div>'+
+    ((isR||isT)?'<div class="field"><label>Challan / Ref (optional)</label><input type="text" id="skRef" value="'+esc(ex&&ex.ref||'')+'"/></div>':'')+
+    (isT?'<div class="field"><label>Vendor / Supplier</label><input type="text" id="skVen" value="'+esc(ex&&ex.vendor||'')+'"/></div>':'')+
+    '<div class="field" style="grid-column:1/-1"><label>Remarks</label><input type="text" id="skRem" placeholder="'+(isT?'e.g. why it is returned (damaged, wrong item, extra)':'optional')+'" value="'+esc(ex&&ex.remarks||'')+'"/></div></div>'+
+    '<h3 style="margin:6px 0">'+esc(G.n)+' '+verb+' ('+unit+')</h3><div class="form-grid">'+
+    F.map((f,i)=>{const v=ex?(isI?(ex.ink||{}):isC?(ex.clean||{}):(ex.paper||{}))[f.id]:null;return '<div class="field"><label>'+esc(f.l)+'</label><input type="number" min="0" step="any" id="skI'+i+'" value="'+(v==null?'':v)+'"/></div>';}).join('')+
+    '</div><p class="sub" style="margin-top:8px">'+(isR?'Received material is added to the current stock of '+esc(G.n)+'.':isT?'Returned material is taken out of the current stock of '+esc(G.n)+'. It is not counted as usage.':'Used material is taken out of the current stock of '+esc(G.n)+(isC?'.':' and added to that month in Actual Usage.'))+'</p>';
+  modal(ttl+G.n,b,'<button class="btn ghost" id="skCancel">Cancel</button><button class="btn primary" id="skSave">Save</button>');
   $('#skCancel').onclick=closeModal;
   $('#skSave').onclick=async()=>{
     const d=$('#skDate').value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){toast('Pick the date first','err');return;}
     if(d<SUB_OPEN.date){toast('Date must be '+fmtDMY(SUB_OPEN.date)+' or later: earlier usage is already taken out of the opening stock','err');return;}
-    const ent=ex?{id:ex.id,date:d,ink:Object.assign({},ex.ink),paper:Object.assign({},ex.paper)}:{id:uid(),date:d,ink:{},paper:{}};
-    if(isR)ent.ref=$('#skRef').value.trim();
-    const T=isI?ent.ink:ent.paper;let bad=false;
+    const ent=ex?{id:ex.id,date:d,ink:Object.assign({},ex.ink),paper:Object.assign({},ex.paper),clean:Object.assign({},ex.clean)}:{id:uid(),date:d,ink:{},paper:{},clean:{}};
+    if(isR||isT)ent.ref=$('#skRef').value.trim();
+    if(isT)ent.vendor=$('#skVen').value.trim();
+    ent.remarks=$('#skRem').value.trim();
+    const T=isI?ent.ink:isC?ent.clean:ent.paper;let bad=false;
     F.forEach((f,i)=>{delete T[f.id];const s=$('#skI'+i).value.trim();if(s==='')return;const x=Number(s);if(!isFinite(x)||x<0){bad=true;return;}if(x>0)T[f.id]=x;});
     if(bad){toast('Every figure must be a number, 0 or more','err');return;}
-    if(!Object.keys(ent.ink).length&&!Object.keys(ent.paper).length){toast('Enter at least one figure','err');return;}
-    if(!isR&&!ex&&SUB_STK.use.some(x=>x.date===d&&subEntHas(x,G))&&!confirm('There is already a '+G.n+' usage entry dated '+fmtDMY(d)+'. Save another one for the same date?'))return;
+    if(!Object.keys(ent.ink).length&&!Object.keys(ent.paper).length&&!Object.keys(ent.clean).length){toast('Enter at least one figure','err');return;}
+    if(kind==='use'&&!ex&&SUB_STK.use.some(x=>x.date===d&&subEntHas(x,G))&&!confirm('There is already a '+G.n+' usage entry dated '+fmtDMY(d)+'. Save another one for the same date?'))return;
     const L=SUB_STK[kind],i=ex?L.findIndex(x=>x.id===ex.id):-1;if(i>=0)L[i]=ent;else L.push(ent);
-    await persistSubStk();closeModal();toast(G.n+' — '+(isR?'receiving':'usage')+' saved','ok');if(after)after();
+    await persistSubStk();closeModal();toast(G.n+' — '+(isR?'receiving':isT?'return':'usage')+' saved','ok');if(after)after();
   };
 }
 function smxStock(){
-  const S=subStock(),r4=x=>round(x,4),lg=k=>({name:k==='rcv'?'Receiving Log':'Usage Log',heads:['Date','Ref','Item','Qty','Unit'],rows:[].concat.apply([],SUB_STK[k].filter(x=>x.date>=SUB_OPEN.date).slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>
-    Object.keys(x.ink||{}).map(i=>[x.date,x.ref||'',i.replace('|',' – '),x.ink[i],'LTR']).concat(SUB_PT.filter(p=>x.paper&&x.paper[p[0]]).map(p=>[x.date,x.ref||'',p[1],x.paper[p[0]],'Rolls']))))});
-  return [{name:'Ink Stock',heads:['Machine','Colour','Opening','Received','Used','Current stock','Unit'],rows:S.ink.map(r=>[r.machine,r.c,r.o,r4(r.rc),r4(r.us),r4(r.cur),'LTR'])},
-    {name:'Paper Stock',heads:['Material','Opening (rolls)','Received','Used','Current (rolls)','Roll (m)','Current (m)'],rows:S.paper.map(p=>[p.name,p.o,r4(p.rc),r4(p.us),r4(p.cur),p.len,r4(p.m)])},lg('rcv'),lg('use')];
+  const S=subStock(),r4=x=>round(x,4),IT=new Map(subMslItems(S).map(x=>[x.id,x])),ms=id=>{const it=IT.get(id);return [it.st.lv==null?'':it.st.lv,it.st.t,it.st.short>0?r4(it.st.short):''];},NM={rcv:'Receiving Log',use:'Usage Log',ret:'Return to Vendor Log'},
+    lg=k=>({name:NM[k],heads:['Date','Ref','Vendor / Supplier','Item','Qty','Unit','Remarks'],rows:[].concat.apply([],(SUB_STK[k]||[]).filter(x=>x.date>=SUB_OPEN.date).slice().sort((a,b)=>a.date<b.date?-1:1).map(x=>{const c=[x.date,x.ref||'',x.vendor||''],e=[x.remarks||''];return Object.keys(x.ink||{}).map(i=>c.concat([i.replace('|',' – '),x.ink[i],'LTR'],e)).concat(SUB_PT.filter(p=>x.paper&&x.paper[p[0]]).map(p=>c.concat([p[1],x.paper[p[0]],'Rolls'],e))).concat(x.clean&&x.clean.Cleaner?[c.concat(['Cleaner',x.clean.Cleaner,'LTR'],e)]:[]);}))});
+  return [{name:'Ink Stock',heads:['Machine','Colour','Opening','Received','Used','Returned','Current stock','Unit','MSL','MSL status','Short by'],rows:S.ink.map(r=>[r.machine,r.c,r.o,r4(r.rc),r4(r.us),r4(r.rt),r4(r.cur),'LTR'].concat(ms(r.id)))},
+    {name:'Paper Stock',heads:['Material','Opening (rolls)','Received','Used','Returned','Current (rolls)','Roll (m)','Current (m)','MSL (rolls)','MSL status','Short by (rolls)'],rows:S.paper.map(p=>[p.name,p.o,r4(p.rc),r4(p.us),r4(p.rt),r4(p.cur),p.len,r4(p.m)].concat(ms(p.t)))},
+    {name:'Cleaner Stock',heads:['Material','Opening','Received','Used','Returned','Current stock','Unit','MSL','MSL status','Short by'],rows:[['Cleaner',S.clean.o,r4(S.clean.rc),r4(S.clean.us),r4(S.clean.rt),r4(S.clean.cur),'LTR'].concat(ms('Cleaner'))]},
+    {name:'Below MSL',heads:['Item','Unit','Current stock','MSL','Short by','Status'],rows:subMslItems(S).filter(x=>x.st.c==='low'||x.st.c==='out').map(x=>[x.label,x.unit==='L'?'LTR':'Rolls',r4(x.cur),x.st.lv,r4(x.st.short),x.st.t])},
+    lg('rcv'),lg('use'),lg('ret')];
 }
 /* ---------- Sublimation P/T: Excel downloads (every table has its own button; the header button downloads the whole tab) ---------- */
 const smxName=t=>'Sublimation_'+String(t).replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_'+today()+'.xlsx';
@@ -4192,7 +4466,7 @@ VIEWS.sublimation=function(root){
     '<div class="card" id="smUsage" style="display:none"></div><div class="card" id="smGar" style="display:none"></div><div class="card" id="smStk" style="display:none"></div>'+
     '<div class="card" id="smHist"></div>';
   let tab=smDefTab();
-  const SM_DESC={paper:'Printing paper, transfer tissue and sticky paper — machine-wise standards.',ink:'Ink needed for an order, colour by colour.',garment:'Ink (ml) and printing paper needed for each garment and size.',usage:'Actual ink and paper used. One row per month; from December 2026 each month is the total of the weekly (Monday) and month-end entries.',stock:'Opening stock 01-Dec-2026 + Receiving − Usage = current stock of sublimation ink, paper and transfer tissue.'};
+  const SM_DESC={paper:'Printing paper, transfer tissue and sticky paper — machine-wise standards.',ink:'Ink needed for an order, colour by colour.',garment:'Ink (ml) and printing paper needed for each garment and size.',usage:'Actual ink and paper used. One row per month; from December 2026 each month is the total of the weekly (Monday) and month-end entries.',stock:'Opening stock 01-Dec-2026 + Receiving − Usage = current stock of sublimation ink, paper and transfer tissue. The Admin sets a Minimum Stock Level (MSL) for each item; below it the bell rings.'};
   const paperFields=()=>[
     {l:'Machine & Paper',t:'legend'},
     {f:'machine',l:'Machine Standard',t:'select',opts:()=>state.machines.map(m=>({v:m.id,l:m.name}))},
@@ -4356,6 +4630,26 @@ VIEWS.sublimation=function(root){
       const p=b.dataset.skdel.split(':');if(!confirm('Delete this entry? The stock will be recalculated.'))return;
       SUB_STK[p[0]]=SUB_STK[p[0]].filter(x=>x.id!==p[1]);await persistSubStk();toast('Entry deleted','ok');renderStock();});
     host.querySelectorAll('[data-skx]').forEach(b=>b.onclick=()=>smxRun('stock','all'));
+    /* Minimum Stock Level typed straight into the table (Admin only): saves on Enter / leaving the box */
+    host.querySelectorAll('[data-smsl]').forEach(inp=>{
+      inp.onchange=async()=>{
+        const s=inp.value.trim(),v=s===''?0:Number(s),nx=window._smslNext;window._smslNext=null;
+        if(s!==''&&(!isFinite(v)||v<0)){toast('Type a number (0 or more) for the Minimum Stock Level','err');renderStock();return;}
+        const id=inp.dataset.smsl,was=num((subMslMap().get(id)||{}).level,0);
+        if(round(v,4)===round(was,4))return;
+        if(!(await subMslSave(id,v))){renderStock();return;}
+        toast(v>0?'Minimum Stock Level saved':'Minimum Stock Level removed','ok');
+        renderStock();
+        if(nx){const e2=Array.prototype.slice.call(host.querySelectorAll('[data-smsl]')).find(e=>e.dataset.smsl===nx);if(e2){e2.focus();e2.select();}}
+      };
+      inp.onkeydown=e=>{
+        if(e.key!=='Enter')return;e.preventDefault();
+        const all=Array.prototype.slice.call(host.querySelectorAll('[data-smsl]')),n2=all[all.indexOf(inp)+1];
+        if(inp.value.trim()!==inp.defaultValue.trim()){window._smslNext=n2?n2.dataset.smsl:null;inp.blur();}
+        else if(n2){n2.focus();n2.select();}else inp.blur();
+      };
+    });
+    try{_lowList=lowStockList();lowBellPaint();}catch(e){}   /* the bell follows the stock shown here */
   }
   function switchTab(t){
     tab=t;window._smTab=t;
@@ -5037,18 +5331,19 @@ function ownerMode(){
   {const hr=new Date().getHours(),gt=hr<5?['Good Night','🌙']:hr<12?['Good Morning','☀️']:hr<17?['Good Afternoon','🌤️']:hr<21?['Good Evening','🌇']:['Good Night','🌙'];
    const kOn=!!(window.koPres&&window.koPres());
    const ag=[['🧵','Fabric'],['🎨','Ink'],['📜','Paper'],['📦','Inventory']].concat(kOn?[['🧶','Knitted Orders']]:[]);
-   S.push('<div class="pb-wrap">'+
-    '<div class="pb-top"><span class="pb-pill">📽 LIVE PRESENTATION</span><span class="pb-gr">'+gt[1]+' '+gt[0]+'</span><span class="pb-dt">'+esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div>'+
-    '<div class="pb-hero"><div class="pb-salam">Assalamu Alaikum — '+gt[0]+'</div><div class="pb-ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="pb-tr">In the name of Allah, the Most Gracious, the Most Merciful</div></div>'+
-    '<div class="pb-orn">✦ ✦ ✦</div>'+
-    '<div class="pb-title">TexConsume Pro</div><div class="pb-sub">Raw Material ERP · Fabric · Ink · Paper · Inventory</div>'+
-    '<div class="pb-by">Presented by <b>Muhammad Wajid</b></div>'+
-    '<div class="pb-grid">'+
-    '<div class="pb-box"><i class="pb-n">1</i><h3>👋 Introduction</h3><p>TexConsume Pro is our factory’s own ERP. It brings fabric, ink, paper, trims and orders together on one screen, shared live with every authorised user.</p></div>'+
-    '<div class="pb-box"><i class="pb-n">2</i><h3>📊 Summary</h3><p>Garment, fabric and sublimation consumption · Inventory with stock ledger and MSL alerts · Material requirement plan · Knitted orders delay report · Excel reports and this live presentation.</p></div>'+
-    '<div class="pb-box"><i class="pb-n">3</i><h3>🎯 Purpose</h3><p>Count every kilogram, litre and metre, cut wastage and shortfall, never run out of stock, and take decisions on real numbers instead of guesses.</p></div>'+
-    '</div>'+
-    '<div class="pb-ag"><span class="pb-agl">In this presentation</span>'+ag.map(x=>'<span class="pb-chip">'+x[0]+' '+x[1]+'</span>').join('')+'</div></div>');}
+   const stars=['a','b'].map(c=>'<svg class="pv-star '+c+'" viewBox="-100 -100 200 200" fill="none" stroke="currentColor"><rect x="-60" y="-60" width="120" height="120" stroke-width=".8"/><rect x="-60" y="-60" width="120" height="120" transform="rotate(45)" stroke-width=".8"/><circle r="84" stroke-width=".6"/><circle r="92" stroke-width="2.2" stroke-dasharray=".1 6" stroke-linecap="round"/></svg>').join('');
+   const dust=Array.from({length:26},(_,k)=>'<i style="left:'+((k*37+11)%100)+'%;--s:'+(2+k%3)+'px;animation-duration:'+(9+(k*7)%8)+'s;animation-delay:-'+((k*13)%17)+'s"></i>').join('');
+   const cards=[['👋','Introduction','Our factory’s own ERP — fabric, ink, paper, trims and orders on one screen, live for every authorised user.'],['📊','Summary','Consumption, stock ledger, MSL alerts, requirement plan, knitted-order delays and Excel reports — all live.'],['🎯','Purpose','Count every kilogram, litre and metre. Cut wastage, never run out, decide on real numbers.']];
+   S.push('<div class="pv">'+
+    '<div class="pv-bg"><i class="pv-o o1"></i><i class="pv-o o2"></i><i class="pv-o o3"></i><span class="pv-weave"></span><div class="pv-dust">'+dust+'</div></div>'+
+    '<div class="pv-top"><span class="pv-pill"><i></i>Live presentation</span><span class="pv-gr">'+gt[1]+' '+gt[0]+'</span><span class="pv-dt">'+esc(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</span></div>'+
+    '<div class="pv-med"><i class="pv-halo"></i><i class="pv-rays"></i>'+stars+'<div class="pv-bis"><div class="pv-salam">Assalamu Alaikum — '+gt[0]+'</div><div class="pv-ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><div class="pv-tr">In the name of Allah, the Most Gracious, the Most Merciful</div></div></div>'+
+    '<div class="pv-title">TexConsume Pro</div>'+
+    '<div class="pv-th"><svg viewBox="0 0 640 40" preserveAspectRatio="none"><path d="M4 20 C70 15 110 25 180 20 S290 15 330 20 S440 25 480 20 S580 15 636 20" fill="none" stroke="#f2b84b" stroke-width="2.4" stroke-dasharray="9 7" stroke-linecap="round"/></svg><svg class="pv-nd" viewBox="0 0 40 16"><path d="M2 8H34" stroke="#ffe29a" stroke-width="2" stroke-linecap="round"/><ellipse cx="31" cy="8" rx="4" ry="2.4" fill="none" stroke="#ffe29a" stroke-width="1.2"/></svg></div>'+
+    '<div class="pv-sub">Raw Material ERP · Fabric · Ink · Paper · Inventory</div>'+
+    '<div class="pv-by"><i></i>Presented by <b>Muhammad Wajid</b><i></i></div>'+
+    '<div class="pv-grid">'+cards.map(c=>'<div class="pv-box"><div class="pv-bh"><span class="pv-ic">'+c[0]+'</span><h3>'+c[1]+'</h3></div><p>'+c[2]+'</p></div>').join('')+'</div>'+
+    '<div class="pv-ag"><span>In this presentation</span>'+ag.map(x=>'<b class="pv-chip">'+x[0]+' '+x[1]+'</b>').join('')+'</div></div>');}
   S.push('<h2>\ud83c\udf08 Fabric \u00b7 Ink \u00b7 Paper</h2><p>Live store snapshot \u00b7 '+esc(mon)+'</p><div class="ow-row">'+
     pk(FB.stock,0,'Fabric in stock','kg','\ud83e\uddf5','pr-fb')+pk(SB.ok?SB.tot:0,1,'Ink used'+(SB.ok?' \u00b7 '+SB.label:''),'litres','\ud83c\udfa8','pr-ink')+pk(SB.ok?SB.pmk+SB.pms:0,0,'Printing paper'+(SB.ok?' \u00b7 '+SB.label:''),'metres','\ud83d\udcdc','pr-pp')+'</div>');
   S.push(FB.has?'<h2>\ud83e\uddf5 Fabric this month</h2><p>'+esc(mon)+' \u00b7 kilograms</p><div class="ow-row">'+pk(FB.rec,0,'Received','kg','\ud83d\udce6','pr-fb')+pk(FB.iss,0,'Issued','kg','\ud83d\ude9a','pr-pp')+pk(FB.ret,0,'Returned unused','kg','\u21a9\ufe0f','pr-gr')+pk(FB.used,0,'Actually used','kg','\u2702\ufe0f','pr-ink')+'</div>':none('Fabric','\ud83e\uddf5'));
@@ -5111,6 +5406,74 @@ function ownerMode(){
     S.push('<h2>📜 Paper roll levels</h2><p>Rolls left out of everything we had '+since+'</p><div class="pr-rings">'+ST.paper.map((p,k)=>ring(left(p),['#60a5fa','#34d399','#a78bfa'][k],p.name,nf(p.cur,1)+' of '+nf(p.o+p.rc,1)+' rolls')).join('')+'</div>');
     S.push('<h2>🔄 Ink — stock movement</h2><p>'+since+' · litres</p><div class="ow-row">'+pk(iT('o'),1,'Opening stock','L','🏁','pr-fb')+pk(iT('rc'),1,'Received (+)','L','📥','pr-pp')+pk(iT('us'),1,'Used (−)','L','🎨','pr-ink')+pk(iT('cur'),1,'In stock now','L','📦','pr-gr')+'</div>');
     S.push('<h2>🔄 Printing paper — stock movement</h2><p>'+since+' · metres (MK + MS)</p><div class="ow-row">'+pk(pmv('o'),0,'Opening stock','m','🏁','pr-fb')+pk(pmv('rc'),0,'Received (+)','m','📥','pr-pp')+pk(pmv('us'),0,'Used (−)','m','📜','pr-ink')+pk(pmv('cur'),0,'In stock now','m','📦','pr-gr')+'</div><p class="pr-note">Transfer tissue: '+nf(pa('tr').cur,1)+' rolls in stock · '+nf(pa('tr').rc,1)+' received · '+nf(pa('tr').us,1)+' used.</p>');
+      /* ===== Sublimation stock — extra analysis slides (waterfall · heat-map · runway · returns · cleaner) ===== */
+    const wf=(it,dec)=>{const W=640,H=300,pl=16,pb=58,pt=36,n=it.length,st=(W-2*pl)/n,bw=Math.min(88,st*.62);let run=0;
+      const B=it.map(x=>{let a,b;if(x.t==='t'){a=0;b=x.v;run=x.v;}else if(x.t==='a'){a=run;b=run+x.v;run+=x.v;}else{a=run;b=run-x.v;run-=x.v;}return {x:x,lo:Math.min(a,b),hi:Math.max(a,b),end:run};});
+      const mx=Math.max.apply(null,B.map(b=>b.hi).concat([1e-9])),Y=v=>H-pb-(Math.max(0,v)/mx)*(H-pb-pt);
+      return '<svg class="pr-wf" viewBox="0 0 '+W+' '+H+'"><line x1="'+pl+'" x2="'+(W-pl)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="rgba(255,255,255,.18)"></line>'+B.map((b,i)=>{
+        const cx=pl+st*i+st/2,y1=Y(b.hi),h=Math.max(3,Y(b.lo)-y1),sg=b.x.t==='a'?'+':b.x.t==='s'?'−':'',d='animation-delay:'+(i*.18).toFixed(2)+'s';
+        const cn=i<B.length-1?'<line x1="'+(cx+bw/2)+'" x2="'+(cx+st-bw/2)+'" y1="'+Y(b.end).toFixed(1)+'" y2="'+Y(b.end).toFixed(1)+'" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"></line>':'';
+        return cn+'<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="8" fill="'+b.x.c+'" style="'+d+'"></rect><text class="v" x="'+cx.toFixed(1)+'" y="'+(y1-9).toFixed(1)+'">'+sg+nf(b.x.v,dec)+'</text><text class="l" x="'+cx.toFixed(1)+'" y="'+(H-pb+24)+'">'+esc(b.x.l)+'</text>';}).join('')+'</svg>';};
+    const mix=(o,r,u,t,c)=>[{l:'Opening',v:o,t:'t',c:'#60a5fa'},{l:'Received',v:r,t:'a',c:'#34d399'},{l:'Used',v:u,t:'s',c:'#fb923c'},{l:'Returned',v:t,t:'s',c:'#f472b6'},{l:'In stock now',v:c,t:'t',c:'#2dd4bf'}];
+    /* 1 + 2: waterfalls */
+    S.push('<h2>🌊 Ink — stock waterfall</h2><p>'+since+' · litres · how the opening stock became today’s stock</p>'+wf(mix(iT('o'),iT('rc'),iT('us'),iT('rt'),iT('cur')),1)+'<div class="pr-leg"><span><i style="background:#60a5fa"></i>Opening</span><span><i style="background:#34d399"></i>Received</span><span><i style="background:#fb923c"></i>Used</span><span><i style="background:#f472b6"></i>Returned to vendor</span><span><i style="background:#2dd4bf"></i>In stock now</span></div>');
+    const pT=k=>ST.paper.reduce((a,p)=>a+p[k],0);
+    S.push('<h2>🌊 Paper &amp; tissue — stock waterfall</h2><p>'+since+' · rolls · MK + MS + transfer tissue</p>'+wf(mix(pT('o'),pT('rc'),pT('us'),pT('rt'),pT('cur')),1)+'<div class="pr-leg"><span><i style="background:#60a5fa"></i>Opening</span><span><i style="background:#34d399"></i>Received</span><span><i style="background:#fb923c"></i>Used</span><span><i style="background:#f472b6"></i>Returned to vendor</span><span><i style="background:#2dd4bf"></i>In stock now</span></div>');
+    /* 3: heat-map of every colour / paper */
+    const hc=p=>p>=60?'#34d399':p>=30?'#fbbf24':'#f87171',pl2=r=>(r.o+r.rc)>0?Math.max(0,r.cur)/(r.o+r.rc)*100:0;
+    const tile=(l,v,u,p)=>'<div class="pr-ht" style="--c:'+hc(p)+'"><span>'+l+'</span><b>'+nf(v,1)+'<small> '+u+'</small></b><div class="bar"><u style="--w:'+Math.max(3,Math.min(100,p)).toFixed(0)+'%"></u></div><em>'+nf(p,0)+'% left</em></div>';
+    S.push('<h2>🔥 Stock health heat-map</h2><p>Every item at a glance · green = plenty (60%+ left) · amber = watch (30–60%) · red = low (under 30%)</p><div class="pr-heat">'+
+      ST.ink.map(r=>tile(esc(subShortM(r.machine))+' · '+esc(r.c),r.cur,'L',pl2(r))).join('')+ST.paper.map(p=>tile(esc(p.name),p.cur,'rolls',pl2(p))).join('')+
+      ((ST.clean.o+ST.clean.rc)>0?tile('Cleaner',ST.clean.cur,'L',pl2(ST.clean)):'')+'</div>');
+    /* 4: runway = stock now ÷ average monthly usage (last 3 complete months) */
+    try{const U=subData(),ck=new Date().toISOString().slice(0,7),idx=U.keys.map((k,i)=>i).filter(i=>U.keys[i]<ck);
+      const avg=a=>{const v=idx.map(i=>a[i]).filter(x=>x!=null&&x>0).slice(-3);return v.length?v.reduce((s,x)=>s+x,0)/v.length:0;};
+      const inkM=m=>{const g=U.ink.find(x=>x.machine===m);return g?avg(U.keys.map((_,i)=>g.rows.reduce((s,r)=>s+(r.v[i]||0),0))):0;};
+      const R=[];[['Ink MK','MK Machine'],['Ink MS','MS Machines'],['Ink MK FLO','MK FLO Machine']].forEach(a=>{const u=inkM(a[1]);if(u>0)R.push({l:a[0],m:cu(subGrp(SUB_GRP.find(g=>g.machine===a[1]).k))/u,u:nf(u,0)+' L / month'});});
+      [['Paper MK','mk'],['Paper MS','ms'],['Transfer Paper','tr']].forEach(a=>{const u=avg(U.paper[a[1]]);if(u>0)R.push({l:a[0],m:pa(a[1]).cur/u,u:nf(u,1)+' rolls / month'});});
+      if(R.length){const mxm=Math.max(6,Math.min(12,Math.max.apply(null,R.map(x=>x.m))));
+        S.push('<h2>⏳ Stock runway</h2><p>How many months today’s stock will last at the average monthly use of the last 3 complete months</p><div style="display:flex;flex-direction:column;gap:16px;margin-top:14px">'+R.sort((x,y)=>x.m-y.m).map(x=>pbar(x.l+' · '+x.u,Math.max(0,x.m),mxm,x.m>=12?'12+ months':nf(Math.max(0,x.m),1)+' months','',x.m<1?'#f87171':x.m<2?'#fbbf24':'#34d399')).join('')+'</div><p class="pr-note">Red = under 1 month · amber = under 2 months · green = 2 months or more. Reorder the red ones first.</p>');}
+    }catch(e){}
+    /* 5: returns to vendor / supplier */
+    const Q=(SUB_STK.ret||[]).filter(x=>x.date>=SUB_OPEN.date);
+    if(Q.length){
+      const nm=x=>Object.keys(x.ink||{}).map(i=>subShortM(i.split('|')[0])+' '+i.split('|')[1]+' '+nf(x.ink[i],1)+' L').concat(SUB_PT.filter(p=>x.paper&&x.paper[p[0]]).map(p=>p[1]+' '+nf(x.paper[p[0]],1)+' rolls')).concat(x.clean&&x.clean.Cleaner?['Cleaner '+nf(x.clean.Cleaner,1)+' L']:[]).join(', ');
+      const ven={};Q.forEach(x=>{const v=(x.vendor||'').trim()||'Vendor not entered';ven[v]=(ven[v]||0)+1;});
+      const vl=Object.keys(ven).sort((a,b)=>ven[b]-ven[a]).slice(0,6),vm=Math.max.apply(null,vl.map(v=>ven[v]));
+      const rec=Q.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).slice(0,4);
+      S.push('<h2>↩️ Returned to vendor / supplier</h2><p>'+since+' · what went back, to whom and why</p><div class="ow-row">'+pk(Q.length,0,'Return entries','times','↩️','pr-ink')+pk(iT('rt'),1,'Ink returned','L','🎨','pr-pp')+pk(pT('rt'),1,'Paper &amp; tissue returned','rolls','📜','pr-gr')+((ST.clean.rt>0)?pk(ST.clean.rt,1,'Cleaner returned','L','🧴','pr-fb'):'')+'</div>'+
+        '<div style="display:flex;flex-direction:column;gap:12px;margin-top:20px">'+vl.map((v,k)=>pbar(v,ven[v],vm,ven[v]+(ven[v]>1?' returns':' return'),'',PAL[k%PAL.length])).join('')+'</div>'+
+        '<ul class="pr-rem">'+rec.map(x=>'<li><b>'+esc(fmtDMY(x.date))+'</b> · '+esc(nm(x))+(x.remarks?'<em> — '+esc(x.remarks)+'</em>':'')+'</li>').join('')+'</ul>');
+    }
+    /* 6: cleaner */
+    if((ST.clean.o+ST.clean.rc+ST.clean.us+ST.clean.rt)>0){const C=ST.clean;
+      S.push('<h2>🧴 Cleaner — stock &amp; movement</h2><p>'+since+' · litres</p>'+wf(mix(C.o,C.rc,C.us,C.rt,C.cur),1)+'<div class="ow-row">'+pk(C.cur,1,'Cleaner in stock','L','🧴','pr-gr')+pk(C.us,1,'Used','L','🧽','pr-ink')+pk(C.rt,1,'Returned','L','↩️','pr-pp')+'</div>');}
+  }catch(e){}
+  /* ---- Sublimation MSL analysis: command centre · cover bullet chart · radar · countdown · order list ---- */
+  try{
+    const all=subMslItems(),A=subMslAnalysis(),nSet=A.length,CL={low:'#f87171',near:'#fbbf24',ok:'#34d399'},wr=(s,mw)=>'<div style="width:min('+mw+'px,100%);margin:8px auto 0">'+s.replace('style="width:100%;height:auto;display:block"','style="width:100%;height:auto;max-height:58vh;display:block"')+'</div>';
+    if(!nSet){
+      S.push('<h2>🎯 Minimum Stock Level (MSL)</h2><p>Sublimation store · no MSL set yet</p><p class="pr-note">The Admin types the Minimum Stock Level for every ink colour, paper and cleaner in Sublimation P/T › Current Stock. After that this section shows live stock-vs-MSL charts, a radar, a countdown and the order list.</p>');
+    }else{
+      const cn={low:0,near:0,ok:0};A.forEach(x=>{cn[x.st.c==='out'?'low':x.st.c]++;});
+      const sp=(cn.near+cn.ok)/nSet*100;
+      /* 1: command centre */
+      S.push('<h2>🎯 MSL command centre</h2><p>Sublimation store · right now · '+nf(nSet,0)+' of '+nf(all.length,0)+' items have a Minimum Stock Level</p><div class="ow-row">'+pk(cn.low,0,'Below MSL','items','🚨','pr-gr')+pk(cn.near,0,'Near MSL','items','⚠️','pr-fb')+pk(cn.ok,0,'Comfortable','items','✅','pr-pp')+pk(all.length-nSet,0,'MSL not set','items','➖','pr-ink')+'</div>'+
+        '<div class="pr-gauge"><svg viewBox="0 0 200 112"><path class="gb" d="M20 100 A80 80 0 0 1 180 100" pathLength="100"></path><path class="gf" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="--d:'+sp.toFixed(2)+' 100;stroke:'+(sp>=90?'#4ade80':sp>=70?'#facc15':'#f87171')+'"></path></svg><div class="pr-gc"><b data-n="'+sp+'" data-d="0">0</b><b>%</b><small>items at or above their MSL · '+nf(cn.near+cn.ok,0)+' of '+nf(nSet,0)+'</small></div></div>');
+      /* 2: cover bullet chart */
+      S.push('<h2>📏 Stock cover vs MSL</h2><p>Every item measured in “times MSL” · the white line is the MSL · a bar that stops before it is below its minimum</p>'+wr(subMslBulletSVG(A,true),1000)+'<div class="pr-leg"><span><i style="background:#f87171"></i>Below MSL</span><span><i style="background:#fbbf24"></i>Near (up to 1.25×)</span><span><i style="background:#34d399"></i>Comfortable</span></div>');
+      /* 3: radar */
+      if(nSet>=3)S.push('<h2>🧭 MSL radar</h2><p>One spoke per item · the dashed ring is the MSL · a point inside it is below its minimum</p>'+wr(subMslRadarSVG(A,true),700));
+      /* 4: countdown to MSL */
+      const ctr=A.filter(x=>x.days!=null).sort((a,b)=>a.days-b.days).slice(0,9);
+      if(ctr.length){const cc=x=>x.days<=14?CL.low:x.days<=45?CL.near:CL.ok;
+        S.push('<h2>⏳ Countdown to MSL</h2><p>Days until each item touches its Minimum Stock Level, at the average monthly use of the last 3 complete months</p><div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">'+ctr.map(x=>pbar(subMslShort(x),x.days<=0?0:Math.min(90,x.days),90,esc(subMslWhen(x)),'',cc(x))).join('')+'</div><p class="pr-note">Full bar = 90 days or more · red = under 2 weeks or already below the MSL.</p>');}
+      /* 5: order list */
+      const lowL=A.filter(x=>x.st.c==='low'||x.st.c==='out').sort((a,b)=>a.st.x-b.st.x).slice(0,9),nearL=A.filter(x=>x.st.c==='near').sort((a,b)=>a.st.x-b.st.x).slice(0,5);
+      if(lowL.length)S.push('<h2>🛒 Order now</h2><p>Items below their MSL · bar = how much of the MSL is missing · amount = the least to order to get back to it</p><div style="display:flex;flex-direction:column;gap:14px;margin-top:12px">'+lowL.map(x=>pbar(subMslShort(x)+' · '+nf(x.cur,1)+' of '+nf(x.st.lv,1)+' '+x.unit,x.st.short/x.st.lv*100,100,'+'+nf(x.st.short,1)+' '+x.unit,'',CL.low)).join('')+'</div>'+
+        (nearL.length?'<ul class="pr-rem">'+nearL.map(x=>'<li><b>'+esc(subMslShort(x))+'</b> · only '+nf(x.cur-x.st.lv,1)+' '+x.unit+' above its MSL — watch this one</li>').join('')+'</ul>':''));
+      else S.push('<h2>✅ Nothing below MSL</h2><p>Sublimation store · right now</p><div class="ow-row">'+pk(nSet,0,'Items with an MSL','items','🎯','pr-pp')+pk(cn.near,0,'Near their MSL','items','⚠️','pr-fb')+'</div>'+(nearL.length?'<ul class="pr-rem">'+nearL.map(x=>'<li><b>'+esc(subMslShort(x))+'</b> · only '+nf(x.cur-x.st.lv,1)+' '+x.unit+' above its MSL — watch this one</li>').join('')+'</ul>':'<p class="pr-note">Every item is comfortably above its Minimum Stock Level.</p>'));
+    }
   }catch(e){}
   /* ---- Knitted Orders (cuff & collar): every slide below appears only when its figures exist in Knitted Orders ---- */
   try{const K=window.koPres&&window.koPres();if(K){
@@ -5758,16 +6121,28 @@ const LOWPOP_EVERY=60*60*1000;   /* rings again every 1 hour while stock is low 
 const LOWRING_SHOW=5000;         /* the bell shakes for 5 seconds each time it rings */
 let _lowLast=0,_lowUid=null,_lowRingTm=0,_lowAC=null,_lowList=[];
 function lowStockList(){
-  if(!INV_READY||!state.currentUser)return [];
-  const M=mslMap();if(!M.size)return [];
+  if(!state.currentUser)return [];
   const out=[];
-  invAggregate().forEach(r=>{
-    const m=M.get(r.key);if(!m)return;
-    const st=mslRep(m,r,m.uom==='m'?'m':'kg');
-    if(st.c!=='low'&&st.c!=='out')return;
-    out.push({key:r.key,fabric:r.fabric,color:r.color,gsm:r.gsm,st:st,stock:r[st.u]?r[st.u].current:null});
-  });
-  out.sort((a,b)=>(a.st.x==null?0:a.st.x)-(b.st.x==null?0:b.st.x)||_invColl.compare(a.fabric,b.fabric));
+  if(INV_READY&&canAccess('inventory')){
+    const M=mslMap();
+    if(M.size){
+      invAggregate().forEach(r=>{
+        const m=M.get(r.key);if(!m)return;
+        const st=mslRep(m,r,m.uom==='m'?'m':'kg');
+        if(st.c!=='low'&&st.c!=='out')return;
+        out.push({kind:'fab',key:r.key,fabric:r.fabric,color:r.color,gsm:r.gsm,st:st,stock:r[st.u]?r[st.u].current:null});
+      });
+      out.sort((a,b)=>(a.st.x==null?0:a.st.x)-(b.st.x==null?0:b.st.x)||_invColl.compare(a.fabric,b.fabric));
+    }
+  }
+  return out.concat(lowSubList());
+}
+/* Sublimation P/T items (ink colours, paper, transfer tissue, cleaner) whose stock is below the MSL the Admin set */
+function lowSubList(){
+  if(!state.currentUser||!canAccess('sublimation'))return [];
+  const out=[];
+  try{subMslItems().forEach(it=>{if(it.st.c==='low'||it.st.c==='out')out.push({kind:'sub',key:'sub:'+it.id,id:it.id,label:it.label,st:it.st,stock:it.cur});});}catch(e){}
+  out.sort((a,b)=>(a.st.x==null?0:a.st.x)-(b.st.x==null?0:b.st.x)||a.label.localeCompare(b.label));
   return out;
 }
 /* soft three-note bell, made with the browser's own audio (no file needed) */
@@ -5804,7 +6179,8 @@ function lowChime(){
   evs.forEach(ev=>document.addEventListener(ev,wake,true));
 })();
 /* where the bell's "Open" button goes: Admin -> Fabric Master, everybody else -> Stock Report already filtered to Below MSL */
-function lowOpenTarget(){
+function lowOpenTarget(kind){
+  if(kind==='sub')return canAccess('sublimation')?{view:'sublimation',label:'Open Sublimation Stock'}:null;
   if(canAccess('fabrics'))return {view:'fabrics',label:'Open Fabric Master'};
   if(canAccess('inventory'))return {view:'inventory',label:'Open Stock Report'};
   return null;
@@ -5818,19 +6194,26 @@ function lowPanelClose(){
   const pn=document.getElementById('lowPanel');if(pn)pn.hidden=true;
   const b=document.getElementById('lowBell');if(b)b.setAttribute('aria-expanded','false');
 }
-function lowGo(){
-  const t=lowOpenTarget();lowPanelClose();if(!t)return;
+function lowGo(kind){
+  const t=lowOpenTarget(kind);lowPanelClose();if(!t)return;
   state.view=t.view;
+  if(t.view==='sublimation'){window._smTab='stock';window._smStkG='all';}
   if(t.view==='inventory'){window._invTab='report';window._invMsPre='low';}
   closeSidebar();render();
 }
 function lowPanelFill(){
-  const pn=lowPanelEl(),L=_lowList,t=lowOpenTarget(),n=L.length;
-  if(!n){pn.innerHTML='<div class="lpHead ok">✓ No low stock</div><div class="lpSub">Every fabric with an MSL is at or above it.</div>';return;}
-  const rows=L.slice(0,50).map(x=>'<div class="lpRow"><b>'+esc(x.fabric)+'</b><span>'+esc(x.color)+(x.gsm?' · '+esc(x.gsm)+' GSM':'')+'</span><em>'+(x.st.c==='out'?'Out of stock':nf(x.stock,2)+' '+x.st.u+' left')+' / MSL '+nf(x.st.lv,2)+' '+x.st.u+'</em></div>').join('');
-  pn.innerHTML='<div class="lpHead">⚠ MSL low <span>'+nf(n,0)+' fabric'+(n===1?'':'s')+'</span></div><div class="lpList">'+rows+(n>50?'<div class="lpMore">+ '+nf(n-50,0)+' more — open the list to see all</div>':'')+'</div>'+
-    (t?'<button class="btn sm primary lpGo" id="lowGo" type="button">'+esc(t.label)+' →</button>':'');
-  const g=pn.querySelector('#lowGo');if(g)g.onclick=lowGo;
+  const pn=lowPanelEl(),L=_lowList,n=L.length;
+  if(!n){pn.innerHTML='<div class="lpHead ok">✓ No low stock</div><div class="lpSub">Every item with an MSL is at or above it.</div>';return;}
+  const nF=L.filter(x=>x.kind!=='sub').length,nS=n-nF;
+  const row=x=>x.kind==='sub'
+    ?'<div class="lpRow"><b>'+esc(x.label)+'</b><span>Sublimation P/T</span><em>'+(x.st.c==='out'?'Out of stock':nf(x.stock,2)+' '+x.st.u+' left')+' / MSL '+nf(x.st.lv,2)+' '+x.st.u+'</em></div>'
+    :'<div class="lpRow"><b>'+esc(x.fabric)+'</b><span>'+esc(x.color)+(x.gsm?' · '+esc(x.gsm)+' GSM':'')+'</span><em>'+(x.st.c==='out'?'Out of stock':nf(x.stock,2)+' '+x.st.u+' left')+' / MSL '+nf(x.st.lv,2)+' '+x.st.u+'</em></div>';
+  const tf=nF?lowOpenTarget():null,ts=nS?lowOpenTarget('sub'):null;
+  pn.innerHTML='<div class="lpHead">⚠ MSL low <span>'+nf(n,0)+' item'+(n===1?'':'s')+(nF&&nS?' · '+nf(nF,0)+' fabric · '+nf(nS,0)+' sublimation':'')+'</span></div><div class="lpList">'+L.slice(0,50).map(row).join('')+(n>50?'<div class="lpMore">+ '+nf(n-50,0)+' more — open the list to see all</div>':'')+'</div>'+
+    (tf?'<button class="btn sm primary lpGo" id="lowGo" type="button">'+esc(tf.label)+' →</button>':'')+
+    (ts?'<button class="btn sm primary lpGo" id="lowGoSub" type="button"'+(tf?' style="margin-top:6px"':'')+'>'+esc(ts.label)+' →</button>':'');
+  const g=pn.querySelector('#lowGo');if(g)g.onclick=()=>lowGo();
+  const g2=pn.querySelector('#lowGoSub');if(g2)g2.onclick=()=>lowGo('sub');
 }
 function lowStopRing(){clearTimeout(_lowRingTm);const b=document.getElementById('lowBell');if(b)b.classList.remove('ring');}
 function lowPanelToggle(){
@@ -5854,12 +6237,12 @@ function lowRing(){
 }
 function lowBellPaint(){
   const w=document.getElementById('lowBellWrap'),b=document.getElementById('lowBell');if(!w||!b)return;
-  const show=!!state.currentUser&&canAccess('inventory');
+  const show=!!state.currentUser&&(canAccess('inventory')||canAccess('sublimation'));
   w.style.display=show?'inline-flex':'none';
   const n=show?_lowList.length:0;
   b.classList.toggle('low',n>0);
   const c=document.getElementById('lowBellCnt');if(c)c.textContent=n>99?'99+':String(n);
-  b.title=n?(n+' fabric'+(n===1?'':'s')+' below MSL - click to see'):'No low stock';
+  b.title=n?(n+' item'+(n===1?'':'s')+' below MSL - click to see'):'No low stock';
   b.setAttribute('aria-label',b.title);
   if(!n)lowStopRing();
   const pn=document.getElementById('lowPanel');if(pn&&!pn.hidden)lowPanelFill();
@@ -5868,7 +6251,7 @@ function lowCheck(){
   const u=state.currentUser;
   if(!u||!INV_READY){lowBellPaint();return;}
   if(_lowUid!==u.id){_lowUid=u.id;_lowLast=0;_lowList=[];}   /* a different person signed in: start fresh */
-  if(!canAccess('inventory')){_lowList=[];lowBellPaint();return;}
+  if(!canAccess('inventory')&&!canAccess('sublimation')){_lowList=[];lowBellPaint();return;}
   _lowList=lowStockList();
   lowBellPaint();
   if(!_lowList.length){_lowLast=0;return;}           /* nothing is low: bell stays quiet */
@@ -6635,7 +7018,7 @@ VIEWS.inventory=function(root){
           card('Fabric utilisation','Issued minus what came back unused',gauge,'#27ae60',false,.4)+
           card('Busiest days of the week','Fabric issued by weekday \u00b7 the highlighted bar is the busiest day',cols,'#f0a500',false,.5)+
         '</div></div>';})();
-      const grpCards='<div data-sf="fabric">'+utilCard+'</div>'+subMatCard+'<div data-sf="fabric"><div class="ow-grid" style="margin-top:14px">'+
+      const grpCards='<div data-sf="fabric">'+utilCard+'</div>'+subMatCard+'<div class="card" id="subMslHost" style="margin-top:14px"></div>'+'<div data-sf="fabric"><div class="ow-grid" style="margin-top:14px">'+
         gh(GR.sub,'Sublimation only','sub')+tc(GR.sub.tr,'sub')+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.sub,'sub'),'#8e44ad')+'</div>'+
         gh(GR.oth,'All other reasons','oth')+tc(GR.oth.tr,'oth')+'<h3 class="ow-h3">By reason (issued)</h3>'+hb(othRsn,'#2e86de')+'<h3 class="ow-h3">Top fabrics (issued)</h3>'+hb(fabTop(GR.oth,'oth'),'#2e86de')+'</div></div></div>';
       /* ---------- drill-down: every number on this page opens its entries ---------- */
@@ -6760,6 +7143,7 @@ VIEWS.inventory=function(root){
         '<div data-sf="fabric"><div class="card" style="margin-top:14px"><h2>Reason summary</h2>'+(reasons.length?'<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Reason</th><th style="text-align:right">Entries</th><th style="text-align:right">Issued</th><th style="text-align:right">Returned</th><th style="text-align:right">Actual used</th></tr></thead><tbody>'+
           reasons.map(r=>'<tr data-dt="'+esc('r:'+r.k)+'"'+(r.k==='TEST PRINT'?' style="font-weight:700"':'')+'><td>'+esc(r.k)+'</td>'+[nf(r.n,0),q(r.iss),q(r.ret),q(r.used)].map(x=>'<td class="ro num">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty-note">No issue entries in this range.</div>')+'</div></div>';
       subMatWidget($('#subMatHost',host));
+      subMslWidget($('#subMslHost',host));
       $$('[data-cu]',host).forEach(el=>{const to=+el.dataset.cu,d=+(el.dataset.dec||0),t0=performance.now(),f=x=>{const p=Math.min(1,(x-t0)/1100),e=1-Math.pow(1-p,3);el.textContent=(to*e).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});if(p<1&&document.body.contains(el))requestAnimationFrame(f);};requestAnimationFrame(f);});
       rowsCsv=[['Fabric','Colour','GSM','Received','Issued','Returned from transfer','Actual used','Returned to WH','Stock as of To']].concat(list.sort((a,b)=>_invColl.compare(a.fabric,b.fabric)).map(o=>[o.fabric,o.color,o.gsm,o.rec,o.iss,o.ret,o.used,o.wh,o.stock].map(x=>typeof x==='number'?round(x,4):x)));
     };
@@ -7409,7 +7793,7 @@ VIEWS.fabrics=function(root){
     const list=GC_FABRICS.filter(f=>!q||f[0].indexOf(q)>=0);
     $('#fmCount').textContent=list.length+' of '+GC_FABRICS.length+' fabrics';
     const M=mslMap(),LW=new Map();
-    lowStockList().forEach(x=>LW.set(x.key,x));   /* fabrics below their MSL are marked LOW */
+    lowStockList().forEach(x=>{if(x.kind!=='sub')LW.set(x.key,x);});   /* fabrics below their MSL are marked LOW */
     $('#fmList').innerHTML=list.length?
       '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Fabric</th><th style="text-align:right">GSM</th><th style="text-align:right" title="Fabric width in inches - used for every kg / metre conversion">Width (in)</th><th>Colour</th><th style="text-align:right">Std consumption / garment</th><th>Unit</th><th style="text-align:right">MSL</th><th>Source</th><th style="width:130px"></th></tr></thead><tbody>'+
       list.map(f=>{const m=M.get(invKey(f[0],f[5]||'White',f[1]));const lw=LW.get(invKey(f[0],f[5]||'White',f[1]));return '<tr'+(lw?' class="fmLowRow"':'')+'><td><b>'+esc(f[0])+'</b>'+(lw?'<span class="fmLowB" title="Stock '+(lw.st.c==='out'?'is zero':nf(lw.stock,2)+' '+lw.st.u)+' - below the MSL of '+nf(lw.st.lv,2)+' '+lw.st.u+'">LOW</span>':'')+'</td><td class="ro">'+nf(f[1],0)+'</td><td class="ro">'+fmW(f)+'</td><td>'+esc(f[5]||'White')+'</td><td class="ro">'+(f[2]>0?nf(f[2],4):'<span class="badge">Auto</span>')+'</td><td style="white-space:nowrap">'+(f[3]==='m'?'m / pc':'kg / pc')+'</td><td style="text-align:right"><div class="fmMslBox"><input class="fmMslIn" type="number" min="0" step="any" inputmode="decimal" placeholder="\u2014" title="Minimum Stock Level \u2014 type a number, press Enter to save (empty = no MSL)" data-mi="'+GC_FABRICS.indexOf(f)+'" data-ov="'+(m&&m.level>0?esc(m.level):'')+'" data-ou="'+(m&&m.uom==='m'?'m':'kg')+'" value="'+(m&&m.level>0?esc(m.level):'')+'"/><select class="fmMslU" title="MSL unit"><option value="kg"'+((!m||m.uom!=='m')?' selected':'')+'>kg</option><option value="m"'+(m&&m.uom==='m'?' selected':'')+'>m</option></select></div></td>'+
@@ -8253,7 +8637,7 @@ async function init(){
   try{localStorage.removeItem('tcSession');}catch(e){}
   renderLogin();           /* login box is on screen now — cloud sync and the big inventory load continue behind it */
   if(CLOUD.on)showLoginMsg('Sign in to securely connect to shared cloud data.','info');
-  bootHeavy();
+  window._invBootP=bootHeavy();
   /* coming back to this page from the browser's back/forward cache must not skip the sign-in either */
   window.addEventListener('pageshow',e=>{if(e.persisted&&state.currentUser){state.currentUser=null;updateUserBadge();renderLogin();}});
   /* auto-lock after AUTO_LOCK_MIN minutes of no mouse, keyboard, touch or scroll activity */
@@ -8412,7 +8796,14 @@ function load(){
 }
 function save(){if(koRO())return Promise.resolve();return dbPut('meta',{id:KEY,value:{v:1,rows:KO.rows}});}
 /* cloud sync hook: re-read the rows after another PC's entries arrived */
-window.__koReload=function(){KO.loaded=false;KO.loading=null;return load().then(()=>{if(state.view!==ID)return;const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;render();});};
+window.__koReload=function(){KO.loaded=false;KO.loading=null;return load();};
+window.__koPaint=function(){   /* false = person is busy, try again */
+  if(state.view!==ID)return true;
+  const a=document.activeElement,tb=$k('koBody'),m=$k('modalRoot');
+  if(KO.tab==='orders'&&tb){if(a&&tb.contains(a))return false;fillLists();drawTable();return true;}
+  if((a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))||(m&&m.innerHTML.trim()))return false;
+  render();return true;
+};
 
 /* ---------- 4b. a Data & Backup restore calls loadAll() — forget the cached rows so this screen re-reads the freshly restored ones ---------- */
 (function(){
