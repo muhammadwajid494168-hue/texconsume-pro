@@ -1698,8 +1698,10 @@ async function dbAllBig(store){
 }
 function dbPut(store,val){
   if(!dbOK)return Promise.resolve(val);
-  return new Promise(res=>{const r=tx(store,'readwrite').put(val);r.onsuccess=()=>res(val);r.onerror=()=>res(val);});
+  return new Promise(res=>{let r;try{r=tx(store,'readwrite').put(val);}catch(e){dbFail(e);res(val);return;}r.onsuccess=()=>res(val);r.onerror=()=>{dbFail(r.error);res(val);};});
 }
+let _dbFailT=0;
+function dbFail(e){const n=Date.now();if(n-_dbFailT<8000)return;_dbFailT=n;try{toast('Browser could NOT save this change ('+((e&&e.name)||'storage error')+'). Free up space / allow site storage, otherwise it is lost on reload.','err');}catch(x){}}
 function dbDel(store,key){
   if(!dbOK)return Promise.resolve();
   return new Promise(res=>{const r=tx(store,'readwrite').delete(key);r.onsuccess=()=>res();r.onerror=()=>res();});
@@ -1766,7 +1768,7 @@ function cloudEnq(c,id,val,mode){
 }
 function cloudPersist(){if(CLOUD.on)_dbPut0('meta',{id:'cloudQueue',value:Array.from(CLOUD.q.values())});}
 /* every local write to a synced store is also queued for the cloud */
-dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);if(store==='meta'&&val&&TCS_KEYS[val.id])tcsOnMeta(val);return _dbPut0(store,val);};
+dbPut=function(store,val){if(store==='inv')invBump();if(CLOUD.on&&val&&val.id!=null)cloudEnq(store,val.id,val);if(store==='meta'&&val&&val.id==='fabricMaster')fmLS(val.value);if(store==='meta'&&val&&TCS_KEYS[val.id])tcsOnMeta(val);return _dbPut0(store,val);};
 dbDel=function(store,key){if(store==='inv')invBump();if(CLOUD.on)cloudEnq(store,key,null,'row');return _dbDel0(store,key);};
 dbPutMany=function(store,list){if(store==='inv')invBump();if(CLOUD.on&&list)list.forEach(v=>{if(v&&v.id!=null)cloudEnq(store,v.id,v);});return _dbPutMany0(store,list);};
 dbBulk=function(store,list,op,prog,mode){
@@ -1786,7 +1788,7 @@ dbClear=async function(store){
    kind 'tcsync') and every login on every PC / email receives them. Nothing existing is changed: the screens still read and write
    their local record exactly as before; this layer only copies the differences (added / edited / deleted entries) both ways.
    ===================================================================== */
-const TCS_KEYS={knitOrders:1,subUsageLog:1,subStock:1};
+const TCS_KEYS={knitOrders:1,subUsageLog:1,subStock:1,fabricMaster:1};
 const TCS={snap:null};
 let _tcsP=Promise.resolve();
 async function tcsLoadSnap(){
@@ -1799,6 +1801,7 @@ function tcsUnits(key,value){   /* one unit per entry: id -> {p:part, i:entry id
     if(key==='knitOrders'){if(value&&Array.isArray(value.rows))value.rows.forEach(r=>{if(r&&r.id!=null)add('tcs_knit_'+r.id,'knit',r.id,r);});}
     else if(key==='subStock'){if(value)['rcv','use'].forEach(p=>(Array.isArray(value[p])?value[p]:[]).forEach(r=>{if(r&&r.id!=null)add('tcs_'+p+'_'+r.id,p,r.id,r);}));}
     else if(key==='subUsageLog'){if(value&&typeof value==='object'&&!Array.isArray(value))Object.keys(value).forEach(k=>add('tcs_log_'+k,'log',k,value[k]));}
+    else if(key==='fabricMaster'){if(Array.isArray(value)&&value.length)add('tcs_fab_all','fab','all',value);}
   }catch(e){}
   return m;
 }
@@ -1822,7 +1825,7 @@ async function tcsSeed(force){
     try{if(window.koPresLoad)await window.koPresLoad();}catch(e){}   /* opens Knitted Orders data once so the old FGS dates get wiped right after sign-in */
     await tcsLoadSnap();if(force)TCS.snap={};
     const meta=await _dbAll0('meta');
-    for(const k of Object.keys(TCS_KEYS)){const m=meta.find(x=>x.id===k);if(m)await tcsDiff(k,tcsUnits(k,m.value));}
+    for(const k of Object.keys(TCS_KEYS)){if(k==='fabricMaster'&&!force)continue;const m=meta.find(x=>x.id===k);if(m)await tcsDiff(k,tcsUnits(k,m.value));}
   }catch(e){}
 }
 /* split the shared-entry records out of a pull so they never touch the real inventory */
@@ -1838,11 +1841,12 @@ async function tcsApply(T){
   const kv=get('knitOrders'),ko={v:1,rows:(kv&&Array.isArray(kv.rows))?kv.rows.slice():[]};
   const lv=get('subUsageLog'),sl=(lv&&typeof lv==='object'&&!Array.isArray(lv))?Object.assign({},lv):{};
   const sv=get('subStock'),sk={rcv:(sv&&Array.isArray(sv.rcv))?sv.rcv.slice():[],use:(sv&&Array.isArray(sv.use))?sv.use.slice():[]};
-  const dirty={},idx=(a,id)=>a.findIndex(x=>x&&String(x.id)===String(id));
+  let fabNew=null;const dirty={},idx=(a,id)=>a.findIndex(x=>x&&String(x.id)===String(id));
   const snapSet=(k,id,h)=>{(TCS.snap[k]=TCS.snap[k]||{})[id]=h;};
   const snapDel=(k,id)=>{if(TCS.snap[k])delete TCS.snap[k][id];};
   T.put.forEach(o=>{
     if(!o||o.v===undefined||o.i===undefined)return;const id=o.id,h=simpleHash(JSON.stringify(o.v));
+    if(o.p==='fab'){if(Array.isArray(o.v)&&o.v.length){fabNew=o.v;dirty.fabricMaster=1;snapSet('fabricMaster',id,h);}return;}
     if(o.p==='knit'){const j=idx(ko.rows,o.i);if(j<0)ko.rows.push(o.v);else ko.rows[j]=o.v;dirty.knitOrders=1;snapSet('knitOrders',id,h);}
     else if(o.p==='rcv'||o.p==='use'){const a=sk[o.p],j=idx(a,o.i);if(j<0)a.push(o.v);else a[j]=o.v;dirty.subStock=1;snapSet('subStock',id,h);}
     else if(o.p==='log'){sl[o.i]=o.v;dirty.subUsageLog=1;snapSet('subUsageLog',id,h);}
@@ -1857,12 +1861,14 @@ async function tcsApply(T){
   if(dirty.knitOrders)await _dbPut0('meta',{id:'knitOrders',value:ko});
   if(dirty.subUsageLog){await _dbPut0('meta',{id:'subUsageLog',value:sl});try{SUB_LOG=sl;}catch(e){}}
   if(dirty.subStock){await _dbPut0('meta',{id:'subStock',value:sk});try{SUB_STK=sk;}catch(e){}}
+  if(fabNew){fmLS(fabNew);await _dbPut0('meta',{id:'fabricMaster',value:fabNew});try{applyFabricMaster(fabNew);}catch(e){}}
   await _dbPut0('meta',{id:'tcsSnap',value:TCS.snap});
   tcsRefresh(dirty);
 }
 function tcsRefresh(d){
   try{
     if(d.knitOrders&&window.__koReload)window.__koReload();
+    if(d.fabricMaster&&state.view==='fabrics'){const a0=document.activeElement,m0=document.getElementById('modalRoot');if(!(a0&&/^(INPUT|SELECT|TEXTAREA)$/.test(a0.tagName))&&!(m0&&m0.innerHTML.trim()))render();}
     if((d.subStock||d.subUsageLog)&&state.view==='sublimation'){
       const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return;
       const mr=document.getElementById('modalRoot');if(mr&&mr.innerHTML.trim())return;
@@ -1999,7 +2005,7 @@ async function cloudFlush(){
     while(CLOUD.q.size){
       const batch=Array.from(CLOUD.q.values()).slice(0,300);
       await cloudCall({op:'push',recs:batch});
-      batch.forEach(x=>{const k=cloudKey(x.c,x.id);if(CLOUD.q.get(k)===x){CLOUD.q.delete(k);CLOUD.echo.set(k,x.j);}});
+      batch.forEach(x=>{const k=cloudKey(x.c,x.id);if(CLOUD.q.get(k)===x){CLOUD.q.delete(k);CLOUD.echo.set(k,x.j);if(CLOUD.pulling&&CLOUD.skip)CLOUD.skip.add(k);}});
       cloudPersist();cloudChip();
     }
     CLOUD.err='';
@@ -2009,6 +2015,14 @@ async function cloudFlush(){
     else{clearTimeout(_cloudFT);_cloudFT=setTimeout(cloudFlush,15000);}
   }
   finally{CLOUD.flushing=false;cloudChip();}
+}
+async function tcsSeedFab(){
+  if(!CLOUD.on||!CLOUD.token)return;
+  try{await tcsLoadSnap();
+    if(TCS.snap.fabricMaster&&TCS.snap.fabricMaster.tcs_fab_all)return;   /* cloud already gave us a list, or we already uploaded ours */
+    const m=(await _dbAll0('meta')).find(x=>x.id==='fabricMaster');
+    if(m&&Array.isArray(m.value)&&m.value.length)await tcsDiff('fabricMaster',tcsUnits('fabricMaster',m.value));
+  }catch(e){}
 }
 function cloudAssign(t,s){Object.keys(t).forEach(k=>{if(!(k in s))delete t[k];});Object.assign(t,s);}
 /* put changes received from the cloud into the in-memory state (existing row objects are updated in place) */
@@ -2049,7 +2063,7 @@ function cloudNotify(ch){
 /* fetch everything changed on the cloud since our cursor */
 async function cloudPull(seen){
   if(!CLOUD.on||CLOUD.pulling)return 0;
-  CLOUD.pulling=true;const changed=new Set();
+  CLOUD.pulling=true;CLOUD.skip=new Set();const changed=new Set();
   try{
     for(let guard=0;guard<1000;guard++){
       const cols=state.currentUser&&state.currentUser.role==='admin'?CLOUD_STORES:['inv'];
@@ -2066,7 +2080,7 @@ async function cloudPull(seen){
         CLOUD.cur[x.c]=Math.max(CLOUD.cur[x.c]||0,x.u);
         const k=cloudKey(x.c,x.id);
         if(seen)seen.add(k);
-        if(CLOUD.q.has(k))continue;                                   /* our newer change is still waiting to be sent */
+        if(CLOUD.q.has(k)||(CLOUD.skip&&CLOUD.skip.has(k)))continue;                                   /* our newer change is still waiting to be sent */
         const e=CLOUD.echo.get(k);if(e!==undefined&&e===x.j){CLOUD.echo.delete(k);continue;}   /* our own write coming back */
         if(x.d)(D[x.c]=D[x.c]||[]).push(x.id);
         else{let o;try{o=JSON.parse(x.j);}catch(er){continue;}(P[x.c]=P[x.c]||[]).push(o);}
@@ -2082,7 +2096,7 @@ async function cloudPull(seen){
     CLOUD.last=Date.now();CLOUD.err='';
     if(CLOUD.live&&changed.size)cloudNotify(changed);
     return changed.size;
-  }finally{CLOUD.pulling=false;}
+  }finally{CLOUD.pulling=false;CLOUD.skip=null;}
 }
 /* first connection of this browser: take the cloud's data, then upload whatever only exists on this PC */
 async function cloudBind(){
@@ -2124,7 +2138,7 @@ async function cloudSyncNow(){
   cloudChip('sync');
   try{
     if(!CLOUD.bound){if(await cloudBind()&&!state.currentUser)renderLogin();}
-    else await cloudPull();
+    else{const l0=CLOUD.last;await cloudPull();if(CLOUD.last>l0)await tcsSeedFab();}
   }catch(e){CLOUD.err=String(e.message||e);if(e.code==='SESSION_INVALID')cloudForceSignOut(e.message);}
   await cloudFlush();cloudChip();
 }
@@ -2187,7 +2201,7 @@ async function loadAll(){
   }
   const meta=await dbAll('meta');
   const fmm=meta.find(x=>x.id==='fabricMaster');
-  if(fmm&&Array.isArray(fmm.value))applyFabricMaster(fmm.value);   /* admin's Fabric Master replaces the built-in list everywhere */
+  {const lsf=fmLSGet();if(lsf)applyFabricMaster(lsf);else if(fmm&&Array.isArray(fmm.value))applyFabricMaster(fmm.value);}   /* admin's Fabric Master replaces the built-in list everywhere */
   const th=meta.find(x=>x.id==='theme');if(th)state.theme=th.value;
   const dc=meta.find(x=>x.id==='decimals');if(dc)state.decimals=dc.value;
   const sul=meta.find(x=>x.id==='subUsageLog');SUB_LOG=(sul&&sul.value&&typeof sul.value==='object'&&!Array.isArray(sul.value))?sul.value:{};
@@ -7340,6 +7354,46 @@ async function saveFabricMaster(){
   _invWC.clear();try{invBump();}catch(e){}   /* width / GSM changed: every kg <-> metre conversion is recalculated */
   await dbPut('meta',{id:'fabricMaster',value:GC_FABRICS.map(r=>r.slice())});
 }
+function fmLS(rows){try{localStorage.setItem('tcFabricMaster',JSON.stringify({t:Date.now(),rows:rows}));}catch(e){}}
+function fmLSGet(){try{const o=JSON.parse(localStorage.getItem('tcFabricMaster')||'null');return o&&Array.isArray(o.rows)&&o.rows.length?o.rows:null;}catch(e){return null;}}
+/* Inventory follows the Fabric Master: name, GSM and Colour of an entry always come from its master row.
+   oldName = name before an edit; extra = wrongly typed names the Admin is fixing now; all = check every entry. Returns how many entries were corrected. */
+async function invAlignFab(oldName,newName,extra,all){
+  if(!INV_READY||!state.inv)return 0;
+  const nz=x=>String(x==null?'':x).trim().toUpperCase(),from=new Map();
+  if(!all){
+    const nn=nz(newName);if(nn)from.set(nn,nn);
+    (extra||[]).forEach(x=>{const k=nz(x);if(k&&nn)from.set(k,nn);});
+    const on=nz(oldName);if(on&&nn&&on!==nn&&!GC_FABRICS.some(x=>nz(x[0])===on))from.set(on,nn);   /* renamed in the master: its entries move to the new name */
+  }
+  const ch=[];
+  ['opening','receiving','issue','return'].forEach(k=>(state.inv[k]||[]).forEach(r=>{
+    const n=nz(r.fabric),t=all?n:from.get(n);if(!t)return;
+    const f=invFabFind(t);if(!f)return;
+    const col=String(f[5]||'White');
+    if(r.fabric!==f[0]||Number(r.gsm)!==Number(f[1])||String(r.color||'')!==col){r.fabric=f[0];r.gsm=f[1];r.color=col;ch.push(r);}
+  }));
+  if(ch.length)await dbPutMany('inv',ch);
+  return ch.length;
+}
+/* fabrics typed in Inventory that are not in the Fabric Master (+ how many known-fabric entries differ from the master) */
+function fmUnreg(){
+  const out={list:[],mis:0},M=new Map();
+  ['opening','receiving','issue','return'].forEach(k=>(state.inv[k]||[]).forEach(r=>{
+    const raw=String(r.fabric==null?'':r.fabric).trim();if(!raw)return;
+    const n=raw.toUpperCase(),f=invFabFind(n);
+    if(f){if(r.fabric!==f[0]||Number(r.gsm)!==Number(f[1])||String(r.color||'')!==String(f[5]||'White'))out.mis++;return;}
+    let o=M.get(n);if(!o){o={name:n,names:new Set(),cnt:0,by:'',last:'',gsm:new Map(),color:new Map()};M.set(n,o);}
+    o.names.add(raw);o.cnt++;
+    const g=parseFloat(r.gsm);if(g>0)o.gsm.set(g,(o.gsm.get(g)||0)+1);
+    const c=String(r.color||'').trim();if(c)o.color.set(c,(o.color.get(c)||0)+1);
+    const d=String(r.date||'');if(!o.last||d>=o.last){o.last=d;o.by=String(r.by||'');}
+  }));
+  const best=m=>{let b='',c=0;m.forEach((v,k)=>{if(v>c){c=v;b=k;}});return b;};
+  M.forEach(o=>out.list.push({name:o.name,names:Array.from(o.names),cnt:o.cnt,by:o.by,last:o.last,gsm:best(o.gsm),color:best(o.color)||'White'}));
+  out.list.sort((a,b)=>b.cnt-a.cnt||a.name.localeCompare(b.name));
+  return out;
+}
 VIEWS.fabrics=function(root){
   if(!state.currentUser||(state.currentUser.role!=='admin'&&state.currentUser.role!=='viewer')){   /* View Only may look at it (every edit is refused) */
     root.innerHTML='<div class="empty-note">Admin access only.</div>';return;
@@ -7347,11 +7401,11 @@ VIEWS.fabrics=function(root){
   root.innerHTML=
     '<div class="page-head"><div><h1>Fabric Master</h1><p class="sub">Add, edit or remove company fabrics here. The Fabric, Knitted, Dyed and Garment Consumption pickers all read this one list, so a change shows up everywhere straight away. Each fabric has its <b>Name, GSM, Width (inches), Colour and MSL</b> \u2014 every kg \u2194 metre calculation (Inventory, Fabric, Knitted, Dyed and Garment Consumption) uses the GSM and Width saved here. The Minimum Stock Level (MSL) for Inventory is also set here now \u2014 type it straight into the MSL column (press Enter to save and jump to the next row) or use Edit.</p></div>'+
     '<div class="head-actions"><button class="btn ghost" id="fmReset">Reset to company list</button><button class="btn primary" id="fmAdd">+ Add Fabric</button></div></div>'+
-    '<div class="card"><div class="row" style="margin-bottom:10px"><input id="fmQ" placeholder="Search fabric…" style="max-width:260px"/><span class="pill" id="fmCount"></span></div><div id="fmList"></div></div>';
+    '<div id="fmUnreg"></div><div class="card"><div class="row" style="margin-bottom:10px"><input id="fmQ" placeholder="Search fabric…" style="max-width:260px"/><span class="pill" id="fmCount"></span></div><div id="fmList"></div></div>';
   const fabKey=f=>f[0]+'|'+Number(f[1])+'|'+String(f[5]||'White').trim().toUpperCase();
   const baseKeys=new Set(GC_FABRICS_BASE.map(fabKey));
   const draw=()=>{
-    const q=($('#fmQ').value||'').trim().toUpperCase();
+    try{unDraw();}catch(e){console.error(e);}const q=($('#fmQ').value||'').trim().toUpperCase();
     const list=GC_FABRICS.filter(f=>!q||f[0].indexOf(q)>=0);
     $('#fmCount').textContent=list.length+' of '+GC_FABRICS.length+' fabrics';
     const M=mslMap(),LW=new Map();
@@ -7372,6 +7426,35 @@ VIEWS.fabrics=function(root){
     });
   };
   /* MSL typed straight into the table: saves on Enter / leaving the box / changing the unit - no Edit window needed */
+  /* Admin only: fabrics that someone typed in Inventory but that are not in the Fabric Master. "Add" opens the full form pre-filled; saving it also corrects those Inventory entries. */
+  function unDraw(){
+    const host=$('#fmUnreg');if(!host)return;
+    if(!isAdminUser()){host.innerHTML='';return;}
+    if(!INV_READY){host.innerHTML='<div class="card tight"><span class="sub">Checking Inventory entries against the Fabric Master\u2026 (inventory is still loading)</span></div>';setTimeout(()=>{if(document.body.contains(host))unDraw();},1500);return;}
+    const ck=window._invVer+'|'+GC_FABRICS.length;
+    if(host.dataset.ck===ck)return;
+    host.dataset.ck=ck;
+    const R=fmUnreg();host._U=R.list;
+    if(!R.list.length&&!R.mis){host.innerHTML='';return;}
+    let h='<div class="card" style="border-left:4px solid #d97706;margin-bottom:12px">';
+    if(R.list.length){
+      h+='<h3 style="margin:0 0 4px">\u26a0 Fabrics used in Inventory but missing from the Fabric Master ('+R.list.length+')</h3>'+
+        '<p class="sub" style="margin:0 0 10px">A user typed these names in Inventory. Press <b>Add</b> to open the full form with everything filled in (you can correct the name, GSM, width, colour or MSL there). When you save, every one of those Inventory entries is corrected to the Fabric Master details automatically.</p>'+
+        '<div class="tbl-scroll"><table class="tbl"><thead><tr><th>Fabric as typed</th><th style="text-align:right">Entries</th><th>Last entered by</th><th style="text-align:right">GSM seen</th><th>Colour seen</th><th style="width:90px"></th></tr></thead><tbody>'+
+        R.list.map((u,i)=>'<tr><td><b>'+esc(u.name)+'</b>'+(u.names.some(x=>x!==u.name)?'<div class="sub">also typed: '+esc(u.names.filter(x=>x!==u.name).join(', '))+'</div>':'')+'</td><td class="ro">'+nf(u.cnt,0)+'</td><td>'+esc(u.by||'\u2014')+(u.last?'<div class="sub">'+esc(u.last)+'</div>':'')+'</td><td class="ro">'+(u.gsm?nf(u.gsm,0):'\u2014')+'</td><td>'+esc(u.color)+'</td><td><button class="btn sm primary" data-ua="'+i+'">+ Add</button></td></tr>').join('')+
+        '</tbody></table></div>';
+    }
+    if(R.mis)h+='<div class="row" style="margin-top:'+(R.list.length?'12':'0')+'px;gap:10px;align-items:center"><span class="sub">'+nf(R.mis,0)+' Inventory entr'+(R.mis===1?'y has':'ies have')+' a fabric name, GSM or colour that differs from the Fabric Master.</span><button class="btn sm" id="fmSyncAll">Fix them from the Fabric Master</button></div>';
+    host.innerHTML=h+'</div>';
+    host.onclick=async e=>{
+      const b=e.target.closest('[data-ua]');
+      if(b){const u=(host._U||[])[+b.dataset.ua];if(u)openFabricModal(null,draw,{name:u.name,gsm:u.gsm||'',color:u.color,width:fmDefW(u.name),names:u.names.concat([u.name])});return;}
+      if(e.target.closest('#fmSyncAll')){
+        if(!confirm('Update every Inventory entry so its fabric name, GSM and colour match the Fabric Master?'))return;
+        const n=await invAlignFab(null,null,null,true);toast(n+' Inventory entr'+(n===1?'y':'ies')+' corrected','ok');draw();
+      }
+    };
+  }
   const fmL=$('#fmList');
   const fmMslSave=async tr=>{
     const inp=tr&&tr.querySelector('.fmMslIn'),sel=tr&&tr.querySelector('.fmMslU');
@@ -7399,20 +7482,20 @@ VIEWS.fabrics=function(root){
   $('#fmReset').onclick=async()=>{
     if(!confirm('Reset the fabric list to the original company list? Fabrics you added or edited will be lost.'))return;
     applyFabricMaster(GC_FABRICS_BASE);
-    await dbDel('meta','fabricMaster');draw();toast('Fabric list reset','ok');
+    await saveFabricMaster();draw();toast('Fabric list reset','ok');
   };
   draw();
 };
-function openFabricModal(f,after){
+function openFabricModal(f,after,pre){
   const editing=!!f;
   const oldKey=editing?invKey(f[0],f[5]||'White',f[1]):null;
   const oldMsl=oldKey?mslMap().get(oldKey):null;
   modal(editing?'Edit Fabric':'Add Fabric',
     '<div class="form-grid">'+
-      '<div class="field"><label>Fabric name</label><input id="fmName" value="'+esc(f?f[0]:'')+'" placeholder="e.g. FRENCH TERRY"/><span class="hint">Saved in capital letters, same as the company list</span></div>'+
-      '<div class="field"><label>GSM</label><input id="fmGsm" type="number" min="0" step="any" value="'+esc(f?f[1]:'')+'"/><span class="hint">Auto-fills GSM when this fabric is picked</span></div>'+
-      '<div class="field"><label>Width (inches)</label><input id="fmWidth" type="number" min="0" step="any" value="'+esc(f?fmW(f):64)+'" placeholder="e.g. 64"/><span class="hint">Used with GSM for every kg \u2194 metre conversion. Fusing is normally 50, other fabrics 64</span></div>'+
-      '<div class="field"><label>Colour</label><input id="fmColor" value="'+esc(f?(f[5]||'White'):'White')+'" placeholder="e.g. White" list="fmColList"/><span class="hint">Auto-fills Colour in Inventory — only the Admin sets this here</span></div>'+
+      '<div class="field"><label>Fabric name</label><input id="fmName" value="'+esc(f?f[0]:(pre&&pre.name)||'')+'" placeholder="e.g. FRENCH TERRY"/><span class="hint">Saved in capital letters, same as the company list</span></div>'+
+      '<div class="field"><label>GSM</label><input id="fmGsm" type="number" min="0" step="any" value="'+esc(f?f[1]:(pre&&pre.gsm)||'')+'"/><span class="hint">Auto-fills GSM when this fabric is picked</span></div>'+
+      '<div class="field"><label>Width (inches)</label><input id="fmWidth" type="number" min="0" step="any" value="'+esc(f?fmW(f):(pre&&pre.width)||64)+'" placeholder="e.g. 64"/><span class="hint">Used with GSM for every kg \u2194 metre conversion. Fusing is normally 50, other fabrics 64</span></div>'+
+      '<div class="field"><label>Colour</label><input id="fmColor" value="'+esc(f?(f[5]||'White'):(pre&&pre.color)||'White')+'" placeholder="e.g. White" list="fmColList"/><span class="hint">Auto-fills Colour in Inventory — only the Admin sets this here</span></div>'+
       '<datalist id="fmColList">'+Array.from(new Set(GC_FABRICS.map(x=>x[5]||'White'))).map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist>'+
       '<div class="field"><label>Minimum Stock Level</label><input id="fmMsl" type="number" min="0" step="any" value="'+(oldMsl&&oldMsl.level>0?esc(oldMsl.level):'')+'" placeholder="e.g. 50"/><span class="hint">Leave empty for no MSL. Inventory\u2019s Stock Report shows LOW / NEAR MSL / OK against this.</span></div>'+
       '<div class="field"><label>MSL Unit</label><select id="fmMslU"><option value="kg"'+((!oldMsl||oldMsl.uom!=='m')?' selected':'')+'>KG</option><option value="m"'+(oldMsl&&oldMsl.uom==='m'?' selected':'')+'>Meter</option></select></div>'+
@@ -7434,13 +7517,13 @@ function openFabricModal(f,after){
     if(mslRaw!==''){mslVal=Number(mslRaw);if(!isFinite(mslVal)||mslVal<0){toast('Type a number for the Minimum Stock Level, or leave it empty','err');return;}}
     /* same fabric name AND same GSM AND same Colour = duplicate, not added; a different GSM, Colour or name is added */
     if(GC_FABRICS.some(x=>x[0]===name&&Number(x[1])===gsm&&String(x[5]||'White').trim().toUpperCase()===color.toUpperCase()&&(!f||x!==f))){toast('This fabric with '+gsm+' GSM and colour '+color+' already exists','err');return;}
-    if(editing){f[0]=name;f[1]=gsm;f[5]=color;f[6]=width;}   /* consumption + unit of an existing fabric are kept as they are */
+    const oldName=editing?f[0]:null;if(editing){f[0]=name;f[1]=gsm;f[5]=color;f[6]=width;}   /* consumption + unit of an existing fabric are kept as they are */
     else GC_FABRICS.push([name,gsm,0,'kg',0,color,width]);   /* consumption 0 = automatic */
     await saveFabricMaster();
     const newKey=invKey(name,color,gsm);
     if(oldKey&&oldKey!==newKey)await mslSave({key:oldKey},0,'kg');   /* name/GSM/Colour changed: the old MSL slot is cleared, the new one below takes over */
     await mslSave({key:newKey,fabric:name,color,gsm},mslVal,mslU);
-    closeModal();if(after)after();toast('Fabric saved — now available in every fabric list','ok');
+    let fixed=0;try{fixed=await invAlignFab(oldName,name,pre&&pre.names);}catch(e){}closeModal();if(after)after();if(fixed)toast(fixed+' Inventory entr'+(fixed===1?'y':'ies')+' corrected from the Fabric Master','ok');toast('Fabric saved — now available in every fabric list','ok');
   };
 }
 
@@ -8158,6 +8241,8 @@ function applyTheme(){
 }
 async function init(){
   await openDB();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+  if(!dbOK)setTimeout(()=>{try{toast('Browser storage is blocked: everything you change is kept in memory only and is LOST on reload. Use a normal (non-private) window.','err');}catch(e){}},900);
   await cloudInit(true);   /* local part only (queue, cursor, bound flag): instant */
   await loadAll();         /* everything except the inventory rows: instant */
   if(!state.machines.length){state.machines=defaultMachines();for(const m of state.machines)await dbPut('machines',m);}
